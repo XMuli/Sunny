@@ -8,6 +8,7 @@
 #include "communication.h"
 #include "configjson.h"
 
+#include <QLibrary>
 #pragma pack(push, 1)  // 强制1字节对齐
 struct OCRResult
 {
@@ -68,52 +69,70 @@ void printOCRResult(const OCRResult* result)
 
 const char* ocr_image(const QString& img_path = "")
 {
-    std::wstring dll_path = L"D:/projects/myapp-template/bin/myocr.dll";
-    HINSTANCE hDll = LoadLibraryW(dll_path.c_str());
-    if (!hDll)
+    // std::wstring dll_path = L"D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/myocr.dll";
+    // HINSTANCE hDll = LoadLibraryW(dll_path.c_str());
+    // if (!hDll)
+    // {
+    //     qDebug() << "加载 DLL 失败";
+    //     return nullptr;
+    // }
+
+    // 创建 QLibrary 对象
+    QLibrary hDll("D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/myocr.dll");
+
+    // 加载 DLL
+    if (!hDll.load())
     {
-        qDebug() << "加载 DLL 失败";
+        qDebug() << "加载 DLL 失败：" << hDll.errorString();
         return nullptr;
     }
 
-    AddFunction add = reinterpret_cast<AddFunction>(GetProcAddress(hDll, "add"));
-    OCRFunction ocr = reinterpret_cast<OCRFunction>(GetProcAddress(hDll, "ImageProcess"));
-    FreeOCRFunction freeOcr = reinterpret_cast<FreeOCRFunction>(GetProcAddress(hDll, "FreeOCRResult"));
+    AddFunction add = reinterpret_cast<AddFunction>(hDll.resolve("add"));
+    OCRFunction ocr = reinterpret_cast<OCRFunction>(hDll.resolve("ImageProcess"));
+    FreeOCRFunction freeOcr = reinterpret_cast<FreeOCRFunction>(hDll.resolve("FreeOCRResult"));
+
+
+    // AddFunction add = reinterpret_cast<AddFunction>(GetProcAddress(hDll, "add"));
+    // OCRFunction ocr = reinterpret_cast<OCRFunction>(GetProcAddress(hDll, "ImageProcess"));
+    // FreeOCRFunction freeOcr = reinterpret_cast<FreeOCRFunction>(GetProcAddress(hDll, "FreeOCRResult"));
 
     if (!add || !ocr || !freeOcr)
     {
         qDebug() << "获取函数地址失败";
-        FreeLibrary(hDll);
+        // FreeLibrary(hDll);
+        hDll.unload();
         return nullptr;
     }
 
-    const char* dir = "D:/projects/myapp-template/bin/imgs";
+    const char* dir = "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs";
     OCRResult* result = ocr(dir);
 
     qDebug() << "-------------EXE--->" << result << result->num_images;
+    // 在 DLL 和 EXE 内部分别执行
+    std::cout << std::endl << "Size of OCRResult: " << sizeof(OCRResult) << std::endl;
+    std::cout << "Offset of num_images: " << offsetof(OCRResult, num_images) << std::endl;
+
+    unsigned char* raw_data = reinterpret_cast<unsigned char*>(result);    // 也可以逐字节打印 OCRResult 的内存内容
+    for (size_t i = 0; i < sizeof(OCRResult); ++i) std::cout << std::hex << (int)raw_data[i] << " ";
+    std::cout << std::endl;
 
     printOCRResult(result);
 
     if (result)
-    {
         freeOcr(result);
-    }
     else
-    {
         qDebug() << "OCR 处理失败或没有结果。";
-    }
 
     int sum = add(1, 2);
     qDebug() << "加法结果:" << sum;
 
-    FreeLibrary(hDll);
+    // FreeLibrary(hDll);  // 执行这一行就会崩溃； 但是改用下面的 Qt 加载和卸载则不会崩溃
+    // hDll.unload();   // 一样会崩溃， 操
+
     return "result";
 }
 int main(int argc, char *argv[])
 {
-    QTextStream out(stdout);
-    out.setCodec("UTF-8"); // Ensure QTextStream uses UTF-8 encoding
-
     QApplication a(argc, argv);
 
     ocr_image("");

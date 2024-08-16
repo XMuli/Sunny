@@ -37,6 +37,9 @@ set(basics_files
     basics/communication.cpp
     basics/configjson.h
     basics/configjson.cpp
+
+    ocr/offline_ocr/paddleocr.h
+    ocr/offline_ocr/paddleocr.cpp
 )
 
 set(xwidgets_files
@@ -159,7 +162,8 @@ message("-->qm_files: ${qm_files}")
 # link_directories(${trage_runtime_output_dir})                                                    # ②添加链接库路径
 #***************************************************************************************************************************
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
+    )
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 
 # 按实际目录结构显示项目结构

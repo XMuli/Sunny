@@ -5,6 +5,7 @@
 #include <QImage>
 #include <QTimer>
 #include <QLabel>
+#include "../../ocr/offline_ocr/paddleocr.h"
 #include "json.hpp"
 using ordered_json = nlohmann::ordered_json;
 
@@ -20,6 +21,7 @@ public:
 private:
     void initUI();
     void updateZoomLabel();
+    void loadImageOCR(QString imageFile);
     QString replaceLastTwoSlashesSubstring(const QString &imageFile);
 
 signals:
@@ -32,6 +34,8 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
 
 private slots:
     void onLoadImage(void);

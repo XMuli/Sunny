@@ -5,7 +5,10 @@
 #include <QPainter>
 #include <QFileDialog>
 #include <QDebug>
-#include "../../ocr/offline_ocr/paddleocr.h"
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include <QUrl>
 
 ImageView::ImageView(QWidget *parent)
     : QWidget(parent)
@@ -121,6 +124,31 @@ void ImageView::mouseReleaseEvent(QMouseEvent *event)
     this->setCursor(Qt::ArrowCursor);
 }
 
+void ImageView::dragEnterEvent(QDragEnterEvent *event)
+{
+    // 只接受文件类型的拖放
+    if (event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+    } else {
+        event->ignore();
+    }
+}
+
+void ImageView::dropEvent(QDropEvent *event)
+{
+    const QList<QUrl> urls = event->mimeData()->urls();
+    if (!urls.isEmpty()) {
+        QString filePath = urls.first().toLocalFile();
+        QFile file(filePath);
+        if (file.exists()) {
+            qDebug() << "Dropped file:" << filePath;
+            // 你可以在这里调用 onLoadImage() 或者直接加载图片
+            loadImageOCR(filePath);
+            this->update();
+        }
+    }
+}
+
 void ImageView::setPixmap(const QPixmap &newPix)
 {
     m_pix = newPix;
@@ -133,6 +161,7 @@ void ImageView::initUI()
     m_labZoom->raise();
     m_labZoom->hide();
     m_labZoom->move(10, 10);
+    setAcceptDrops(true);  // 启用拖放功能
 
     connect(m_timerLabZoom, &QTimer::timeout, [this]() { m_labZoom->hide();});
 }
@@ -145,6 +174,23 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->stop();       // 取消之前的定时器
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
+
+void ImageView::loadImageOCR(QString imageFile)
+{
+    static PaddleOCR paddleOCR;
+    ordered_json j = paddleOCR.ocrText(imageFile);
+    emit sigPaddleOCRFinish(j);
+
+    if (!j.empty()) {
+        const QString& newImageFile = replaceLastTwoSlashesSubstring(imageFile);
+        QFile file(newImageFile);
+        if (file.exists())
+            imageFile = newImageFile;
+    }
+
+    m_pix.load(imageFile);
+}
+
 
 QString ImageView::replaceLastTwoSlashesSubstring(const QString &imageFile)
 {
@@ -173,25 +219,17 @@ QString ImageView::replaceLastTwoSlashesSubstring(const QString &imageFile)
 
 void ImageView::onLoadImage(void)
 {
-    QString imageFile = QFileDialog::getOpenFileName(this, "Open Image", "./", tr("Images (*.png *.bpm *.jpg)"));
+    // QString imageFile = QFileDialog::getOpenFileName(this, "Open Image", "./", tr("Images (*.png *.bpm *.jpg)"));
 
-    QFile file(imageFile);
-    if (!file.exists())
-        return;
+    // QFile file(imageFile);
+    // if (!file.exists())
+    //     return;
+
+    QString imageFile = QFileDialog::getExistingDirectory(this, "Open Image");
 
     qDebug() << "imageFile:" << imageFile;
-    static PaddleOCR paddleOCR;
-    ordered_json j = paddleOCR.ocrText(imageFile);
-    emit sigPaddleOCRFinish(j);
+    loadImageOCR(imageFile);
 
-    if (!j.empty()) {
-        const QString& newImageFile = replaceLastTwoSlashesSubstring(imageFile);
-        QFile file(newImageFile);
-        if (file.exists())
-            imageFile = newImageFile;
-    }
-
-    m_pix.load(imageFile);
 }
 
 void ImageView::onZoomInImage(void)

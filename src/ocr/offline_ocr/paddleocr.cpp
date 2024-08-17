@@ -17,16 +17,32 @@ PaddleOCR::~PaddleOCR()
     freeDll();
 }
 
+void printMemory(const char* data, size_t size) {
+    QDebug dbg = QDebug(QtDebugMsg);
+    dbg << "Memory content in hexadecimal:";
+
+    for (size_t i = 0; i < size; ++i) {
+        dbg.noquote() << QString::asprintf("%02X", static_cast<unsigned char>(data[i]));
+        if ((i + 1) % 16 == 0) dbg << "";  // Print a new line every 16 bytes
+    }
+}
 const ordered_json PaddleOCR::ocrText(const QString &dir)
 {
     ordered_json j;
     if (!m_ocrFun || !m_freePtrFun) return j;
 
     const bool bSingular = QFileInfo(dir).isFile() && QFileInfo(dir).exists();
-    const char* result  = m_ocrFun(dir.toStdString().data(), bSingular);
+
+    qDebug() << dir << dir.data() << dir.toUtf8().constData() << dir.toLatin1().constData() << dir.toLocal8Bit().constData();
+
+    QByteArray toLocal8BitData = dir.toLocal8Bit();
+    printMemory(toLocal8BitData.constData(), toLocal8BitData.size());
+    qDebug() << "-----------------#1" << toLocal8BitData.constData() << toLocal8BitData.size();
+
+    const char* result  = m_ocrFun(dir.toLocal8Bit().constData(), bSingular);
     if (result) {
         j = ordered_json::parse(result);
-        // qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
+        qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
 
         m_freePtrFun(result);
     } else {

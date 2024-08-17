@@ -42,7 +42,7 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     const char* result  = m_ocrFun(dir.toLocal8Bit().constData(), bSingular);
     if (result) {
         j = ordered_json::parse(result);
-        qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
+        // qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
 
         m_freePtrFun(result);
     } else {

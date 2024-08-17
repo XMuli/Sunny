@@ -166,6 +166,8 @@ add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
     )
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 
+
+
 # 按实际目录结构显示项目结构
 set(src_root_path ${CMAKE_CURRENT_SOURCE_DIR})                                                 # default root path curr path （CMakeList.txt）
 # file(GLOB_RECURSE source_lists LIST_DIRECTORIES false "${src_root_path}/*")
@@ -185,6 +187,7 @@ target_compile_definitions(${project_name} PRIVATE XPROJECT_VERSION="${project_v
 target_compile_definitions(${project_name} PRIVATE XARCH_BIT="${arch_bit}")
 target_compile_definitions(${project_name} PRIVATE XCOMPILER="${CMAKE_HOST_SYSTEM_PROCESSOR}")  # i386/i686/x86_64/unknown  Win: AMD64
 target_compile_definitions(${project_name} PRIVATE XCOMPILER_ID="${CMAKE_CXX_COMPILER_ID}")     # Clang/GCC/MSVC or GNU
+target_compile_definitions(${project_name} PRIVATE  UNICODE _UNICODE)
 
 message("------------1. Qt install path, base build and generate macro------------")
 message("Qt5_DIR:" ${Qt5_DIR})

@@ -9,14 +9,17 @@
 #include "configjson.h"
 
 #include "ocr/offline_ocr/paddleocr.h"
+#include "ui/ocr/xocrwidget.h"
 
 
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-    PaddleOCR paddleOCR;
-    paddleOCR.ocrText();
+    XOcrWidget xOcrWidget;
+    xOcrWidget.show();
+
+
 
     return a.exec();
 }

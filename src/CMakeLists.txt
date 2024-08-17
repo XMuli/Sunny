@@ -44,8 +44,10 @@ set(basics_files
 
 set(xwidgets_files
     xwidgets/include/licenseui.h
+    xwidgets/include/imageview.h
     xwidgets/sources/licenseui.cpp
     xwidgets/sources/licenseui.ui
+    xwidgets/sources/imageview.cpp
 )
 
 set(src_files
@@ -64,6 +66,9 @@ set(src_files
     ui/setting/sub_general.ui
     ui/setting/sub_update.ui
     ui/setting/sub_about.ui
+    ui/ocr/xocrwidget.h
+    ui/ocr/xocrwidget.cpp
+    ui/ocr/xocrwidget.ui
 
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片

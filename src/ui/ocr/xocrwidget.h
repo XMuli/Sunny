@@ -1,4 +1,4 @@
-#ifndef XOCRWIDGET_H
+﻿#ifndef XOCRWIDGET_H
 #define XOCRWIDGET_H
 
 #include <QWidget>

@@ -1,4 +1,4 @@
-#ifndef PADDLEOCR_H
+﻿#ifndef PADDLEOCR_H
 #define PADDLEOCR_H
 #include <QApplication>
 #include <QObject>
@@ -7,6 +7,7 @@
 using ordered_json = nlohmann::ordered_json;
 
 typedef const char* (*ImageOCR)(const char* image_dir, const bool bSingular);
+typedef const char* (*ImageOCRArgs)(const bool& bSingular, int argc, char** argv);
 typedef void (*FreePtr)(const char* p);
 
 class PaddleOCR : public QObject
@@ -27,6 +28,7 @@ private:
 private:
     QLibrary      m_hDll;
     ImageOCR      m_ocrFun;
+    ImageOCRArgs  m_ocrFunArgs;
     FreePtr       m_freePtrFun;
 };
 

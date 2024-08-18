@@ -9,7 +9,6 @@
 #include <QDropEvent>
 #include <QMimeData>
 #include <QUrl>
-#include <bitset>
 
 ImageView::ImageView(QWidget *parent)
     : QWidget(parent)
@@ -209,34 +208,31 @@ void printArgvHex(int argc, char** argv) {
 
 void ImageView::loadImageOCR(QString imageFile)
 {
-    // // 你的命令字符串
-    // QString command = "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/more_module/korean_PP-OCRv3_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs中文/2024-08-18_14-05-15.png";
-
-    // // 使用split分割命令字符串
-    // QStringList commandList = command.split(" ");
-
-    // // 将QStringList转换为std::vector<char*>
-    // std::vector<std::string> stringList;
-    // std::vector<char*> args;
-
-    // for (const QString& str : commandList) {
-    //     // 将QString转换为ANSI编码的std::string
-    //     std::string ansiStr = str.toLocal8Bit().constData();
-    //     stringList.push_back(ansiStr);  // 将std::string存入vector
-    //     args.push_back(stringList.back().data());  // 获取std::string的数据指针
-    // }
-
-    // // 计算argc
-    // int argc = args.size();
-    // char** argv = args.data();
-
-    // // 使用printArgvHex函数输出argv内容及其内存的十六进制表示
-    // printArgvHex(argc, argv);
-
-
     static PaddleOCR paddleOCR;
-    // ordered_json j = paddleOCR.ocrTextArgs(imageFile, argc, argv);
+
+#if 1
     ordered_json j = paddleOCR.ocrText(imageFile);
+#else
+    // 尝试命令行方式调用，可以修改指定文 检测和识别的件夹
+    QString command = "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/more_module/korean_PP-OCRv3_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs/中文1.jpg";
+    QStringList commandList = command.split(" ");
+    // commandList << "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs/中文1.jpg";
+
+    std::vector<std::string> stringList;
+    std::vector<char*> args;
+
+    for (const QString& str : commandList) {
+        std::string ansiStr = str.toLocal8Bit().constData();  // 此处需要传递 ANSI 编码格式 (即toLocal8Bit)
+        stringList.push_back(ansiStr);  // 将std::string存入vector
+        args.push_back(stringList.back().data());  // 获取std::string的数据指针
+    }
+
+    int argc = args.size();
+    char** argv = args.data();
+
+    printArgvHex(argc, argv);
+    ordered_json j = paddleOCR.ocrTextArgs(imageFile, argc, argv);
+#endif
 
     emit sigPaddleOCRFinish(j);
 

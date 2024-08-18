@@ -1,4 +1,4 @@
-#include "xocrwidget.h"
+﻿#include "xocrwidget.h"
 #include "ui_xocrwidget.h"
 #include <QShortcut>
 #include <QDebug>
@@ -73,7 +73,6 @@ void XOcrWidget::on_splitter_splitterMoved(int pos, int index)
 
 void XOcrWidget::onPaddleOCRFinish(ordered_json j)
 {
-    // qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump(4));
     setRightText(paddleOCRJsonFormat(j));
 }
 

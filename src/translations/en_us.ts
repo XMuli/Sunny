@@ -2,6 +2,34 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>ImageView</name>
+    <message>
+        <location filename="../xwidgets/sources/imageview.cpp" line="36"/>
+        <source>Load Image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../xwidgets/sources/imageview.cpp" line="41"/>
+        <source>Zoom In</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../xwidgets/sources/imageview.cpp" line="45"/>
+        <source>Zoom Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../xwidgets/sources/imageview.cpp" line="49"/>
+        <source>Preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../xwidgets/sources/imageview.cpp" line="171"/>
+        <source>Zoom: %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LicenseUI</name>
     <message>
         <location filename="../xwidgets/sources/licenseui.ui" line="14"/>
@@ -94,17 +122,17 @@ The birth of this project is inseparable from these open source software</source
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/settingui.cpp" line="78"/>
+        <location filename="../ui/setting/settingui.cpp" line="90"/>
         <source>%1-bit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/settingui.cpp" line="79"/>
+        <location filename="../ui/setting/settingui.cpp" line="91"/>
         <source>Version %1 (%2) - %3 %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/settingui.cpp" line="88"/>
+        <location filename="../ui/setting/settingui.cpp" line="100"/>
         <source>Select Font</source>
         <translation type="unfinished"></translation>
     </message>
@@ -178,62 +206,62 @@ The birth of this project is inseparable from these open source software</source
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="70"/>
+        <location filename="../ui/setting/sub_update.ui" line="76"/>
         <source>Join the Insider Program</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="77"/>
+        <location filename="../ui/setting/sub_update.ui" line="83"/>
         <source>day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="100"/>
+        <location filename="../ui/setting/sub_update.ui" line="106"/>
         <source>Proxy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="106"/>
+        <location filename="../ui/setting/sub_update.ui" line="112"/>
         <source>Server:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="114"/>
+        <location filename="../ui/setting/sub_update.ui" line="120"/>
         <source>No Proxy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="119"/>
+        <location filename="../ui/setting/sub_update.ui" line="125"/>
         <source>System Proxy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="124"/>
+        <location filename="../ui/setting/sub_update.ui" line="130"/>
         <source>HTTP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="129"/>
+        <location filename="../ui/setting/sub_update.ui" line="135"/>
         <source>SOCKS5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="137"/>
+        <location filename="../ui/setting/sub_update.ui" line="143"/>
         <source>:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="157"/>
+        <location filename="../ui/setting/sub_update.ui" line="163"/>
         <source>Test</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="183"/>
+        <location filename="../ui/setting/sub_update.ui" line="195"/>
         <source>Proxy type:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="246"/>
+        <location filename="../ui/setting/sub_update.ui" line="258"/>
         <source>Check for updates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -273,6 +301,14 @@ The birth of this project is inseparable from these open source software</source
     <message>
         <location filename="../ui/tray/tray.cpp" line="143"/>
         <source>Quit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>XOcrWidget</name>
+    <message>
+        <location filename="../ui/ocr/xocrwidget.ui" line="14"/>
+        <source>Extract Text</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

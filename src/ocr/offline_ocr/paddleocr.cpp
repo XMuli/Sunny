@@ -1,4 +1,4 @@
-#include "paddleocr.h"
+﻿#include "paddleocr.h"
 #include <QDebug>
 #include <QFileInfo>
 
@@ -33,6 +33,34 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     if (!m_ocrFun || !m_freePtrFun) return j;
 
     const bool bSingular = QFileInfo(dir).isFile() && QFileInfo(dir).exists();
+#if Q_DEBUG
+    qDebug() << dir << dir.data() << dir.toUtf8().constData() << dir.toLatin1().constData() << dir.toLocal8Bit().constData();
+    QByteArray toLocal8BitData = dir.toLocal8Bit();
+    printMemory(toLocal8BitData.constData(), toLocal8BitData.size());
+    qDebug() << "-----------------#1" << toLocal8BitData.constData() << toLocal8BitData.size();
+#endif
+
+    const char* result  = m_ocrFun(dir.toLocal8Bit().constData(), bSingular);
+    if (result) {
+        j = ordered_json::parse(result);
+
+#if Q_DEBUG
+    qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
+#endif
+        m_freePtrFun(result);
+    } else {
+        qWarning() << "Failed to get JSON result.";
+    }
+
+    return j;
+}
+
+const ordered_json PaddleOCR::ocrTextArgs(const QString &dir,int argc, char **argv)
+{
+    ordered_json j;
+    if (!m_ocrFun || !m_freePtrFun) return j;
+
+    const bool bSingular = QFileInfo(dir).isFile() && QFileInfo(dir).exists();
 
     qDebug() << dir << dir.data() << dir.toUtf8().constData() << dir.toLatin1().constData() << dir.toLocal8Bit().constData();
 
@@ -40,7 +68,7 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     printMemory(toLocal8BitData.constData(), toLocal8BitData.size());
     qDebug() << "-----------------#1" << toLocal8BitData.constData() << toLocal8BitData.size();
 
-    const char* result  = m_ocrFun(dir.toLocal8Bit().constData(), bSingular);
+    const char* result  = m_ocrFunArgs(bSingular, argc, argv);
     if (result) {
         j = ordered_json::parse(result);
         qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
@@ -61,11 +89,15 @@ bool PaddleOCR::loadDll()
     }
 
     m_ocrFun = reinterpret_cast<ImageOCR>(m_hDll.resolve("ImageOcrProcess"));
+    m_ocrFunArgs = reinterpret_cast<ImageOCRArgs>(m_hDll.resolve("ImageOcrProcessWithArgs"));
     m_freePtrFun = reinterpret_cast<FreePtr>(m_hDll.resolve("FreeReturnPtr"));
 
 
     if (!m_ocrFun) {
         qDebug() << "获取函数地址失败, m_ocrFun:" << m_ocrFun;
+        return false;
+    } else if (!m_ocrFunArgs) {
+        qDebug() << "获取函数地址失败, m_freePtrFun:" << m_ocrFunArgs;
         return false;
     } else if (!m_freePtrFun) {
         qDebug() << "获取函数地址失败, m_freePtrFun:" << m_freePtrFun;

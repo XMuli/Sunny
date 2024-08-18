@@ -1,4 +1,4 @@
-#ifndef IMAGEVIEW_H
+﻿#ifndef IMAGEVIEW_H
 #define IMAGEVIEW_H
 
 #include <QWidget>

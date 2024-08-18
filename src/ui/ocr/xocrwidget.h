@@ -26,6 +26,8 @@ private slots:
     void onPaddleOCRFinish(ordered_json j);
 
 private:
+    QString paddleOCRJsonFormat(ordered_json& j);
+private:
     Ui::XOcrWidget *ui;
 };
 

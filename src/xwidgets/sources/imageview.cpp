@@ -1,4 +1,4 @@
-#include "imageview.h"
+﻿#include "imageview.h"
 #include <QMenu>
 #include <QContextMenuEvent>
 #include <QStyleOption>
@@ -9,6 +9,7 @@
 #include <QDropEvent>
 #include <QMimeData>
 #include <QUrl>
+#include <bitset>
 
 ImageView::ImageView(QWidget *parent)
     : QWidget(parent)
@@ -175,10 +176,68 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
 
+#include <QString>
+#include <QStringList>
+#include <QByteArray>
+#include <QDebug>
+#include <iostream>
+#include <vector>
+#include <cstring>  // for std::strlen
+
+// 定义输出内存内容的函数
+void printMemory2(const char* data, size_t size) {
+    QDebug dbg = QDebug(QtDebugMsg);
+    dbg << "Memory content in hexadecimal:";
+
+    for (size_t i = 0; i < size; ++i) {
+        dbg.noquote() << QString::asprintf("%02x", static_cast<unsigned char>(data[i]));
+        if ((i + 1) % 16 == 0) dbg << "";  // 每16字节换行
+    }
+    dbg << "";  // 最后一行结束后换行
+}
+
+// 定义打印argv内容及其内存的函数
+void printArgvHex(int argc, char** argv) {
+    for (int i = 0; i < argc; ++i) {
+        qDebug() << "argv[" << i << "] content:" << argv[i];
+        printMemory2(argv[i], std::strlen(argv[i]));
+    }
+
+    qDebug() << "\n";
+}
+
+
 void ImageView::loadImageOCR(QString imageFile)
 {
+    // // 你的命令字符串
+    // QString command = "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/more_module/korean_PP-OCRv3_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs中文/2024-08-18_14-05-15.png";
+
+    // // 使用split分割命令字符串
+    // QStringList commandList = command.split(" ");
+
+    // // 将QStringList转换为std::vector<char*>
+    // std::vector<std::string> stringList;
+    // std::vector<char*> args;
+
+    // for (const QString& str : commandList) {
+    //     // 将QString转换为ANSI编码的std::string
+    //     std::string ansiStr = str.toLocal8Bit().constData();
+    //     stringList.push_back(ansiStr);  // 将std::string存入vector
+    //     args.push_back(stringList.back().data());  // 获取std::string的数据指针
+    // }
+
+    // // 计算argc
+    // int argc = args.size();
+    // char** argv = args.data();
+
+    // // 使用printArgvHex函数输出argv内容及其内存的十六进制表示
+    // printArgvHex(argc, argv);
+
+
     static PaddleOCR paddleOCR;
+    // ordered_json j = paddleOCR.ocrTextArgs(imageFile, argc, argv);
     ordered_json j = paddleOCR.ocrText(imageFile);
+
     emit sigPaddleOCRFinish(j);
 
     if (!j.empty()) {

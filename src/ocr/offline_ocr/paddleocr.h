@@ -17,6 +17,7 @@ public:
     virtual ~PaddleOCR();
 
     const ordered_json ocrText(const QString& dir = qApp->applicationDirPath() + "/imgs");
+    const ordered_json ocrTextArgs(const QString &dir, int argc, char** argv);
 
 private:
     bool loadDll();
@@ -24,9 +25,9 @@ private:
 
 
 private:
-    QLibrary m_hDll;
-    ImageOCR m_ocrFun;
-    FreePtr  m_freePtrFun;
+    QLibrary      m_hDll;
+    ImageOCR      m_ocrFun;
+    FreePtr       m_freePtrFun;
 };
 
 #endif // PADDLEOCR_H

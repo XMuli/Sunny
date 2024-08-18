@@ -22,10 +22,11 @@ void printMemory(const char* data, size_t size) {
     dbg << "Memory content in hexadecimal:";
 
     for (size_t i = 0; i < size; ++i) {
-        dbg.noquote() << QString::asprintf("%02X", static_cast<unsigned char>(data[i]));
+        dbg.noquote() << QString::asprintf("%02x", static_cast<unsigned char>(data[i]));
         if ((i + 1) % 16 == 0) dbg << "";  // Print a new line every 16 bytes
     }
 }
+
 const ordered_json PaddleOCR::ocrText(const QString &dir)
 {
     ordered_json j;
@@ -42,7 +43,7 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     const char* result  = m_ocrFun(dir.toLocal8Bit().constData(), bSingular);
     if (result) {
         j = ordered_json::parse(result);
-        // qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
+        qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
 
         m_freePtrFun(result);
     } else {
@@ -61,6 +62,8 @@ bool PaddleOCR::loadDll()
 
     m_ocrFun = reinterpret_cast<ImageOCR>(m_hDll.resolve("ImageOcrProcess"));
     m_freePtrFun = reinterpret_cast<FreePtr>(m_hDll.resolve("FreeReturnPtr"));
+
+
     if (!m_ocrFun) {
         qDebug() << "获取函数地址失败, m_ocrFun:" << m_ocrFun;
         return false;

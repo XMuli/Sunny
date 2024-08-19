@@ -37,11 +37,13 @@ protected:
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
 
-private slots:
+public slots:
     void onLoadImage(void);
     void onZoomInImage(void);
     void onZoomOutImage(void);
     void onPresetImage(void);
+    void onRotateImage(void);
+    void onSaveAsImage(void);
 
 private:
     QPixmap        m_pix;

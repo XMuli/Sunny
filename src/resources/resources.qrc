@@ -11,5 +11,16 @@
         <file>licenses/tripartite/nlohmann_json_MIT_LICENSE.txt</file>
         <file>licenses/tripartite/README.txt</file>
         <file>licenses/tripartite/Skycoder42_QHotkey_LICENSE.txt</file>
+        <file>images/ocrui/edit.svg</file>
+        <file>images/ocrui/extract_text.svg</file>
+        <file>images/ocrui/next.svg</file>
+        <file>images/ocrui/original_size.svg</file>
+        <file>images/ocrui/previous.svg</file>
+        <file>images/ocrui/rotate.svg</file>
+        <file>images/ocrui/save.svg</file>
+        <file>images/ocrui/shrink.svg</file>
+        <file>images/ocrui/translate.svg</file>
+        <file>images/ocrui/zoom.svg</file>
+        <file>images/ocrui/original.svg</file>
     </qresource>
 </RCC>

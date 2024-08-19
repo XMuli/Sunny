@@ -24,7 +24,6 @@ private:
     bool loadDll();
     void freeDll();
 
-
 private:
     QLibrary      m_hDll;
     ImageOCR      m_ocrFun;

@@ -59,11 +59,13 @@ const ordered_json PaddleOCR::ocrTextArgs(int argc, char **argv)
     ordered_json j;
     if (!m_ocrFun || !m_freePtrFun) return j;
 
-
     const char* result  = m_ocrFunArgs(argc, argv);
     if (result) {
         j = ordered_json::parse(result);
+
+#if Q_DEBUG
         qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());
+#endif
 
         m_freePtrFun(result);
     } else {

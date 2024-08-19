@@ -9,6 +9,8 @@
 #include <QDropEvent>
 #include <QMimeData>
 #include <QUrl>
+#include <QTransform>
+#include <QDateTime>
 
 ImageView::ImageView(QWidget *parent)
     : QWidget(parent)
@@ -208,6 +210,7 @@ void printArgvHex(int argc, char** argv) {
 
 void ImageView::loadImageOCR(QString imageFile)
 {
+    qDebug() << "imageFile:" << imageFile;
     static PaddleOCR paddleOCR;
 
 #if 0
@@ -223,7 +226,6 @@ void ImageView::loadImageOCR(QString imageFile)
     commandList << "--image_dir=" + imageFile;
     commandList << "--rec_batch_num=1";
     commandList << "--cpu_threads=1";
-
 
     std::vector<std::string> stringList;
     std::vector<char*> args;
@@ -242,7 +244,6 @@ void ImageView::loadImageOCR(QString imageFile)
 #endif
 
     emit sigPaddleOCRFinish(j);
-
     if (!j.empty()) {
         const QString& newImageFile = replaceLastTwoSlashesSubstring(imageFile);
         QFile file(newImageFile);
@@ -251,6 +252,13 @@ void ImageView::loadImageOCR(QString imageFile)
     }
 
     m_pix.load(imageFile);
+
+    QString imageName = QDateTime::currentDateTime().toString("yyyyMMddHHmmss");
+    QFileInfo fileInfo(imageFile);
+    if (fileInfo.isFile() && fileInfo.exists())
+        imageName = fileInfo.baseName();
+
+    setProperty("loadImageName", imageName);
 }
 
 
@@ -288,10 +296,7 @@ void ImageView::onLoadImage(void)
     //     return;
 
     QString imageFile = QFileDialog::getExistingDirectory(this, "Open Image");
-
-    qDebug() << "imageFile:" << imageFile;
     loadImageOCR(imageFile);
-
 }
 
 void ImageView::onZoomInImage(void)
@@ -316,5 +321,28 @@ void ImageView::onPresetImage(void)
     m_YPtInterval = 0;
     updateZoomLabel();
     this->update();
+}
+
+// 图片旋转
+void ImageView::onRotateImage(void)
+{
+    QTransform transform;
+    transform.rotate(90);
+
+    // 创建旋转后的 QPixmap
+    QPixmap rotatedPixmap = m_pix.transformed(transform);
+    m_pix = rotatedPixmap;
+    update();
+}
+
+void ImageView::onSaveAsImage()
+{
+    if (m_pix.isNull()) return;
+    const QString& fileter(tr("Image Files(*.png);;Image Files(*.jpg);;Image Files(*.jpeg);;Image Files(*.bmp);;Image Files(*.gif);;All Files(*.*)"));
+    QString fileName = QFileDialog::getSaveFileName(this, tr("Save Image"), property("loadImageName").toString(), fileter);
+
+    // 如果用户选择了文件名
+    if (!fileName.isEmpty())
+        m_pix.save(fileName);
 }
 

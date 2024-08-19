@@ -10,14 +10,17 @@ OcrUI::OcrUI(QWidget *parent)
 {
     ui->setupUi(this);
 
-    // // 设置Splitter的大小比例
-    // const auto& width =  rect().width() - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
-    // QList<int> sizes;
-    // const int& left = CJ_GET("advanced.info.ocr_split.left").get<int>();
-    // const int& right = CJ_GET("advanced.info.ocr_split.right").get<int>();
-    // const int all = left + right;
-    // sizes <<  width * double(1.0 * left/all) << width * double(1.0 * right/all);
-    // ui->splitter->setSizes(sizes);
+    ui->menubar->hide();
+    ui->statusbar->hide();
+
+    // 设置Splitter的大小比例
+    const auto& width =  rect().width() - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
+    QList<int> sizes;
+    const int& left = CJ_GET("advanced.info.ocr_split.left").get<int>();
+    const int& right = CJ_GET("advanced.info.ocr_split.right").get<int>();
+    const int all = left + right;
+    sizes <<  width * double(1.0 * left/all) << width * double(1.0 * right/all);
+    ui->splitter->setSizes(sizes);
 
     //    ui->splitter->setStretchFactor(0, 1);
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_Plus),  this, [this](){onZoomIn();});
@@ -26,9 +29,13 @@ OcrUI::OcrUI(QWidget *parent)
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_Minus),  this, [this](){onZoomOut();});          // QKeySequence::ZoomIn  ZoomOut
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_N),  this, [this](){onNormalSize();});
 
-    // connect(ui->Image, &ImageView::sigPaddleOCRFinish, this, &OcrUI::onPaddleOCRFinish);
 
-
+    connect(ui->Image, &ImageView::sigPaddleOCRFinish, this, &OcrUI::onPaddleOCRFinish);
+    connect(ui->actionRotate, &QAction::triggered, ui->Image, &ImageView::onRotateImage);
+    connect(ui->actionZoom, &QAction::triggered, ui->Image, &ImageView::onZoomInImage);
+    connect(ui->actionShrink, &QAction::triggered, ui->Image, &ImageView::onZoomOutImage);
+    connect(ui->actionOriginal_Size, &QAction::triggered, ui->Image, &ImageView::onPresetImage);
+    connect(ui->actionSave_as, &QAction::triggered, ui->Image, &ImageView::onSaveAsImage);
     // move(left, right);
 }
 

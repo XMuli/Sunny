@@ -1,8 +1,9 @@
 ﻿#include "xocrwidget.h"
+#include "communication.h"
 #include "ui_xocrwidget.h"
 #include <QShortcut>
 #include <QDebug>
-#include "communication.h"
+#include "configjson.h"
 
 XOcrWidget::XOcrWidget(QWidget *parent)
     : QWidget(parent)
@@ -13,8 +14,8 @@ XOcrWidget::XOcrWidget(QWidget *parent)
     // 设置Splitter的大小比例
     const auto& width =  rect().width() - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
     QList<int> sizes;
-    const int& left = 100; //CJ_GET("advanced.non_ui_user_experience.ocr_splitter_left").get<int>();
-    const int& right = 100; //CJ_GET("advanced.non_ui_user_experience.ocr_splitter_right").get<int>();
+    const int& left = CJ_GET("advanced.info.ocr_split.left").get<int>();
+    const int& right = CJ_GET("advanced.info.ocr_split.right").get<int>();
     const int all = left + right;
     sizes <<  width * double(1.0 * left/all) << width * double(1.0 * right/all);
     ui->splitter->setSizes(sizes);
@@ -27,10 +28,14 @@ XOcrWidget::XOcrWidget(QWidget *parent)
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_N),  this, [this](){onNormalSize();});
 
     connect(ui->Image, &ImageView::sigPaddleOCRFinish, this, &XOcrWidget::onPaddleOCRFinish);
+
+
+    // move(left, right);
 }
 
 XOcrWidget::~XOcrWidget()
 {
+    CJ.onSyncToFile();
     delete ui;
 }
 
@@ -67,8 +72,8 @@ void XOcrWidget::on_splitter_splitterMoved(int pos, int index)
         right = sizes[1];
     }
 
-    // CJ_SET("advanced.non_ui_user_experience.ocr_splitter_left", left);
-    // CJ_SET("advanced.non_ui_user_experience.ocr_splitter_right", right);
+    CJ_SET("advanced.info.ocr_split.left", left);
+    CJ_SET("advanced.info.ocr_split.right", right);
 }
 
 void XOcrWidget::onPaddleOCRFinish(ordered_json j)

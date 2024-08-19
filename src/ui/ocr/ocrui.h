@@ -1,21 +1,21 @@
-﻿#ifndef XOCRWIDGET_H
-#define XOCRWIDGET_H
+#ifndef OCRUI_H
+#define OCRUI_H
 
-#include <QWidget>
+#include <QMainWindow>
 #include "json.hpp"
 using ordered_json = nlohmann::ordered_json;
 
 namespace Ui {
-class XOcrWidget;
+class OcrUI;
 }
 
-class XOcrWidget : public QWidget
+class OcrUI : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    explicit XOcrWidget(QWidget *parent = nullptr);
-    ~XOcrWidget();
+    explicit OcrUI(QWidget *parent = nullptr);
+    ~OcrUI();
 
     void setLeftPixmap(const QPixmap& pix);
     void setRightText(const QString& text);
@@ -27,8 +27,9 @@ private slots:
 
 private:
     QString paddleOCRJsonFormat(ordered_json& j);
+
 private:
-    Ui::XOcrWidget *ui;
+    Ui::OcrUI *ui;
 };
 
-#endif // XOCRWIDGET_H
+#endif // OCRUI_H

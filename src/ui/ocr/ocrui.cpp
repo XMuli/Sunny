@@ -1,24 +1,23 @@
-﻿#include "xocrwidget.h"
-#include "communication.h"
-#include "ui_xocrwidget.h"
+#include "ocrui.h"
+#include "ui_ocrui.h"
 #include <QShortcut>
 #include <QDebug>
 #include "configjson.h"
 
-XOcrWidget::XOcrWidget(QWidget *parent)
-    : QWidget(parent)
-    , ui(new Ui::XOcrWidget)
+OcrUI::OcrUI(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::OcrUI)
 {
     ui->setupUi(this);
 
-    // 设置Splitter的大小比例
-    const auto& width =  rect().width() - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
-    QList<int> sizes;
-    const int& left = CJ_GET("advanced.info.ocr_split.left").get<int>();
-    const int& right = CJ_GET("advanced.info.ocr_split.right").get<int>();
-    const int all = left + right;
-    sizes <<  width * double(1.0 * left/all) << width * double(1.0 * right/all);
-    ui->splitter->setSizes(sizes);
+    // // 设置Splitter的大小比例
+    // const auto& width =  rect().width() - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
+    // QList<int> sizes;
+    // const int& left = CJ_GET("advanced.info.ocr_split.left").get<int>();
+    // const int& right = CJ_GET("advanced.info.ocr_split.right").get<int>();
+    // const int all = left + right;
+    // sizes <<  width * double(1.0 * left/all) << width * double(1.0 * right/all);
+    // ui->splitter->setSizes(sizes);
 
     //    ui->splitter->setStretchFactor(0, 1);
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_Plus),  this, [this](){onZoomIn();});
@@ -27,37 +26,38 @@ XOcrWidget::XOcrWidget(QWidget *parent)
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_Minus),  this, [this](){onZoomOut();});          // QKeySequence::ZoomIn  ZoomOut
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_N),  this, [this](){onNormalSize();});
 
-    connect(ui->Image, &ImageView::sigPaddleOCRFinish, this, &XOcrWidget::onPaddleOCRFinish);
+    // connect(ui->Image, &ImageView::sigPaddleOCRFinish, this, &OcrUI::onPaddleOCRFinish);
 
 
     // move(left, right);
 }
 
-XOcrWidget::~XOcrWidget()
+OcrUI::~OcrUI()
 {
     CJ.onSyncToFile();
     delete ui;
 }
 
-void XOcrWidget::setLeftPixmap(const QPixmap &pix)
+
+void OcrUI::setLeftPixmap(const QPixmap &pix)
 {
     if (pix.isNull()) return;
     ui->Image->setPixmap(pix);
 }
 
-void XOcrWidget::setRightText(const QString &text)
+void OcrUI::setRightText(const QString &text)
 {
     if (text.isEmpty()) return;
     ui->textEdit->setText(text);
 }
 
-void XOcrWidget::appendRightText(const QString &text)
+void OcrUI::appendRightText(const QString &text)
 {
     // ui->textEdit->append(text);
     ui->textEdit->insertPlainText(text);
 }
 
-void XOcrWidget::on_splitter_splitterMoved(int pos, int index)
+void OcrUI::on_splitter_splitterMoved(int pos, int index)
 {
     Q_UNUSED(pos);
     Q_UNUSED(index);
@@ -76,12 +76,12 @@ void XOcrWidget::on_splitter_splitterMoved(int pos, int index)
     CJ_SET("advanced.info.ocr_split.right", right);
 }
 
-void XOcrWidget::onPaddleOCRFinish(ordered_json j)
+void OcrUI::onPaddleOCRFinish(ordered_json j)
 {
     setRightText(paddleOCRJsonFormat(j));
 }
 
-QString XOcrWidget::paddleOCRJsonFormat(ordered_json &j) {
+QString OcrUI::paddleOCRJsonFormat(ordered_json &j) {
     QString result;
     int line_threshold = 5; // 误差阈值
 

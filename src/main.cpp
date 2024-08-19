@@ -9,7 +9,7 @@
 #include "configjson.h"
 
 #include "ocr/offline_ocr/paddleocr.h"
-#include "ui/ocr/xocrwidget.h"
+#include "ui/ocr/ocrui.h"
 
 #include <QApplication>
 #include "ui/main/mainwin.h"
@@ -36,8 +36,8 @@ int main(int argc, char *argv[])
     // TRAY;
     // TRAY.openWindow();
 
-    XOcrWidget xOcrWidget;
-    xOcrWidget.show();
+    OcrUI ocrUI;
+    ocrUI.show();
 
 
     return a.exec();

@@ -32,7 +32,6 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     ordered_json j;
     if (!m_ocrFun || !m_freePtrFun) return j;
 
-    const bool bSingular = QFileInfo(dir).isFile() && QFileInfo(dir).exists();
 #if Q_DEBUG
     qDebug() << dir << dir.data() << dir.toUtf8().constData() << dir.toLatin1().constData() << dir.toLocal8Bit().constData();
     QByteArray toLocal8BitData = dir.toLocal8Bit();
@@ -40,7 +39,7 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     qDebug() << "-----------------#1" << toLocal8BitData.constData() << toLocal8BitData.size();
 #endif
 
-    const char* result  = m_ocrFun(dir.toLocal8Bit().constData(), bSingular);
+    const char* result  = m_ocrFun(dir.toLocal8Bit().constData());
     if (result) {
         j = ordered_json::parse(result);
 
@@ -55,20 +54,13 @@ const ordered_json PaddleOCR::ocrText(const QString &dir)
     return j;
 }
 
-const ordered_json PaddleOCR::ocrTextArgs(const QString &dir,int argc, char **argv)
+const ordered_json PaddleOCR::ocrTextArgs(int argc, char **argv)
 {
     ordered_json j;
     if (!m_ocrFun || !m_freePtrFun) return j;
 
-    const bool bSingular = QFileInfo(dir).isFile() && QFileInfo(dir).exists();
 
-    qDebug() << dir << dir.data() << dir.toUtf8().constData() << dir.toLatin1().constData() << dir.toLocal8Bit().constData();
-
-    QByteArray toLocal8BitData = dir.toLocal8Bit();
-    printMemory(toLocal8BitData.constData(), toLocal8BitData.size());
-    qDebug() << "-----------------#1" << toLocal8BitData.constData() << toLocal8BitData.size();
-
-    const char* result  = m_ocrFunArgs(bSingular, argc, argv);
+    const char* result  = m_ocrFunArgs(argc, argv);
     if (result) {
         j = ordered_json::parse(result);
         qDebug().noquote() << "---------json: "<< QString::fromStdString(j.dump());

@@ -210,13 +210,20 @@ void ImageView::loadImageOCR(QString imageFile)
 {
     static PaddleOCR paddleOCR;
 
-#if 1
+#if 0
     ordered_json j = paddleOCR.ocrText(imageFile);
 #else
     // 尝试命令行方式调用，可以修改指定文 检测和识别的件夹
-    QString command = "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/more_module/korean_PP-OCRv3_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs/中文1.jpg";
-    QStringList commandList = command.split(" ");
-    // commandList << "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs/中文1.jpg";
+    // QString command = "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/ppocr.exe --det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs中文/中文1.jpg";
+    // QStringList commandList = command.split(" ");
+
+    QStringList commandList;
+    commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
+    commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
+    commandList << "--image_dir=" + imageFile;
+    commandList << "--rec_batch_num=1";
+    commandList << "--cpu_threads=1";
+
 
     std::vector<std::string> stringList;
     std::vector<char*> args;
@@ -231,7 +238,7 @@ void ImageView::loadImageOCR(QString imageFile)
     char** argv = args.data();
 
     printArgvHex(argc, argv);
-    ordered_json j = paddleOCR.ocrTextArgs(imageFile, argc, argv);
+    ordered_json j = paddleOCR.ocrTextArgs(argc, argv);
 #endif
 
     emit sigPaddleOCRFinish(j);

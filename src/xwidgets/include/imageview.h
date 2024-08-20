@@ -21,8 +21,10 @@ public:
 private:
     void initUI();
     void updateZoomLabel();
-    void loadImageOCR(QString imageFile);
-    QString replaceLastTwoSlashesSubstring(const QString &imageFile);
+    void loadImageOCR(QString imageFile, QString imageFileOutput);
+    QString replaceLastTwoSlashesSubstring(QString imageFile);
+    void switchPixmap(const bool& showOrigin);
+
 
 signals:
     void sigPaddleOCRFinish(ordered_json j);

@@ -29,12 +29,12 @@
             "last_open":{
                 "x": 0,
                 "y": 0,
-                "width": 0,
-                "height": 0
+                "width": 1200,
+                "height": 900
             },
             "ocr_split": {
-                "left": 750,
-                "right": 250
+                "left": 775,
+                "right": 425
             }
         },
         "customize_ui_parameters": {},

@@ -145,7 +145,7 @@ void ImageView::dropEvent(QDropEvent *event)
         if (file.exists()) {
             qDebug() << "Dropped file:" << filePath;
             // 你可以在这里调用 onLoadImage() 或者直接加载图片
-            loadImageOCR(filePath);
+            loadImageOCR(filePath, "");
             this->update();
         }
     }
@@ -208,9 +208,12 @@ void printArgvHex(int argc, char** argv) {
 }
 
 
-void ImageView::loadImageOCR(QString imageFile)
+void ImageView::loadImageOCR(QString imageFile, QString imageFileOutput)
 {
-    qDebug() << "imageFile:" << imageFile;
+    imageFileOutput =  "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/output1";
+    qDebug() << "imageFile:" << imageFile << "imageFileOutput:" << imageFileOutput;
+    if (imageFile.isEmpty()) return;
+
     static PaddleOCR paddleOCR;
 
 #if 0
@@ -224,8 +227,9 @@ void ImageView::loadImageOCR(QString imageFile)
     commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
     commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
     commandList << "--image_dir=" + imageFile;
-    commandList << "--rec_batch_num=1";
-    commandList << "--cpu_threads=1";
+    commandList << "--output=" + imageFileOutput;
+    // commandList << "--rec_batch_num=1";
+    // commandList << "--cpu_threads=1";
 
     std::vector<std::string> stringList;
     std::vector<char*> args;
@@ -243,48 +247,62 @@ void ImageView::loadImageOCR(QString imageFile)
     ordered_json j = paddleOCR.ocrTextArgs(argc, argv);
 #endif
 
-    emit sigPaddleOCRFinish(j);
-    if (!j.empty()) {
-        const QString& newImageFile = replaceLastTwoSlashesSubstring(imageFile);
-        QFile file(newImageFile);
-        if (file.exists())
-            imageFile = newImageFile;
-    }
-
-    m_pix.load(imageFile);
-
-    QString imageName = QDateTime::currentDateTime().toString("yyyyMMddHHmmss");
+    QString imageName = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
     QFileInfo fileInfo(imageFile);
     if (fileInfo.isFile() && fileInfo.exists())
-        imageName = fileInfo.baseName();
+        imageName = fileInfo.fileName();
 
     setProperty("loadImageName", imageName);
+    setProperty("image_dir", imageFile);
+    setProperty("image_output_dir", imageFileOutput);
+
+    emit sigPaddleOCRFinish(j);
+    switchPixmap(j.empty());
 }
 
 
-QString ImageView::replaceLastTwoSlashesSubstring(const QString &imageFile)
+QString ImageView::replaceLastTwoSlashesSubstring(QString imageFile)
 {
-    // 找到最后两个斜杠的位置
-    int lastSlashIndex = imageFile.lastIndexOf('/');
-    if (lastSlashIndex == -1) {
-        // 如果没有斜杠，则返回原始字符串
-        return imageFile;
+    QFileInfo fileInfo(imageFile);
+    if (fileInfo.isFile() && fileInfo.exists()) {
+        imageFile = fileInfo.absoluteFilePath();
+
+        // 找到最后两个斜杠的位置
+        int lastSlashIndex = imageFile.lastIndexOf('/');
+        if (lastSlashIndex == -1) {
+            // 如果没有斜杠，则返回原始字符串
+            return imageFile;
+        }
+
+        // 提取斜杠之间的子字符串
+        QString beforeLastSlash = imageFile.left(lastSlashIndex + 1); // 包含第二个斜杠的部分
+
+        // 构造新的路径字符串
+        QString newPath = beforeLastSlash + "output";
+        return newPath;
+
+    } else {
+
+        // 构造新的路径字符串
+        QString newPath = imageFile + "/output";
+        return newPath;
     }
 
-    int secondLastSlashIndex = imageFile.left(lastSlashIndex).lastIndexOf('/');
-    if (secondLastSlashIndex == -1) {
-        // 如果只有一个斜杠，则返回原始字符串
-        return imageFile;
-    }
 
-    // 提取斜杠之间的子字符串
-    QString beforeLastSlash = imageFile.left(secondLastSlashIndex + 1); // 包含第二个斜杠的部分
-    QString afterLastSlash = imageFile.mid(lastSlashIndex + 1); // 包含最后一个斜杠后面的部分
 
-    // 构造新的路径字符串
-    QString newPath = beforeLastSlash + "output" + '/' + afterLastSlash;
+}
 
-    return newPath;
+void ImageView::switchPixmap(const bool &showOrigin)
+{
+    const auto& imageFile = property("image_dir").toString();
+    const auto& imageFileOutput = property("image_output_dir").toString() + "/" + property("loadImageName").toString();
+
+    QString path = showOrigin ? imageFile : imageFileOutput;
+    QFile file(path);
+    if (file.exists()) m_pix.load(path);
+    else m_pix.load(imageFile);
+
+    update();
 }
 
 void ImageView::onLoadImage(void)
@@ -296,7 +314,7 @@ void ImageView::onLoadImage(void)
     //     return;
 
     QString imageFile = QFileDialog::getExistingDirectory(this, "Open Image");
-    loadImageOCR(imageFile);
+    loadImageOCR(imageFile, "");
 }
 
 void ImageView::onZoomInImage(void)

@@ -13,13 +13,16 @@ OcrUI::OcrUI(QWidget *parent)
     ui->menubar->hide();
     ui->statusbar->hide();
 
+    const int& width = CJ_GET("advanced.info.last_open.width").get<int>();
+    const int& right = CJ_GET("advanced.info.last_open.height").get<int>();
+    resize(width, right);
     // 设置Splitter的大小比例
-    const auto& width =  rect().width() - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
+    const auto& allWidth =  width - ui->horizontalLayout->margin() * 2; // ui->splitter->width();
+    const double& leftRate = CJ_GET("advanced.info.ocr_split.left").get<double>();
+    const double& rightRate = CJ_GET("advanced.info.ocr_split.right").get<double>();
+    const double& allRRate = leftRate + rightRate;
     QList<int> sizes;
-    const int& left = CJ_GET("advanced.info.ocr_split.left").get<int>();
-    const int& right = CJ_GET("advanced.info.ocr_split.right").get<int>();
-    const int all = left + right;
-    sizes <<  width * double(1.0 * left/all) << width * double(1.0 * right/all);
+    sizes <<  allWidth * double(1.0 * leftRate/allRRate) << allWidth * double(1.0 * rightRate/allRRate);
     ui->splitter->setSizes(sizes);
 
     //    ui->splitter->setStretchFactor(0, 1);
@@ -73,7 +76,7 @@ void OcrUI::on_splitter_splitterMoved(int pos, int index)
     QList<int> sizes = splitter->sizes();
 
     int left = 3;
-    int right = 1;
+    int right = 2;
     if (sizes.count() == 2) {
         left = sizes[0];
         right = sizes[1];
@@ -138,4 +141,12 @@ QString OcrUI::paddleOCRJsonFormat(ordered_json &j) {
     }
 
     return result.trimmed(); // 移除结果末尾的多余换行符
+}
+
+void OcrUI::resizeEvent(QResizeEvent *event)
+{
+    QSize size = event->size();
+    CJ_SET("advanced.info.last_open.width", size.width());
+    CJ_SET("advanced.info.last_open.height", size.height());
+    QMainWindow::resizeEvent(event); // 确保调用基类的实现
 }

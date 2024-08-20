@@ -2,6 +2,7 @@
 #define OCRUI_H
 
 #include <QMainWindow>
+#include <QResizeEvent>
 #include "json.hpp"
 using ordered_json = nlohmann::ordered_json;
 
@@ -28,8 +29,13 @@ private slots:
 private:
     QString paddleOCRJsonFormat(ordered_json& j);
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     Ui::OcrUI *ui;
+
+
 };
 
 #endif // OCRUI_H

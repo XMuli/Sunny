@@ -40,6 +40,7 @@ protected:
     void dropEvent(QDropEvent *event) override;
 
 public slots:
+    void onSwitchImage(void);
     void onLoadImage(void);
     void onZoomInImage(void);
     void onZoomOutImage(void);
@@ -54,6 +55,7 @@ private:
     int            m_YPtInterval = 0;
     QPoint         m_OldPos;
     bool           m_Pressed = false;
+    bool           m_showOrigin;    // 识别后绿框和原图切换
     QLabel*        m_labZoom;
     QTimer*        m_timerLabZoom;
 };

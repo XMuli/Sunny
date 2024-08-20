@@ -33,7 +33,9 @@ OcrUI::OcrUI(QWidget *parent)
     // new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_N),  this, [this](){onNormalSize();});
 
 
+
     connect(ui->Image, &ImageView::sigPaddleOCRFinish, this, &OcrUI::onPaddleOCRFinish);
+    connect(ui->actionOriginal_Image, &QAction::triggered, ui->Image, &ImageView::onSwitchImage);
     connect(ui->actionRotate, &QAction::triggered, ui->Image, &ImageView::onRotateImage);
     connect(ui->actionZoom, &QAction::triggered, ui->Image, &ImageView::onZoomInImage);
     connect(ui->actionShrink, &QAction::triggered, ui->Image, &ImageView::onZoomOutImage);

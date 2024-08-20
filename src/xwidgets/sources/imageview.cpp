@@ -11,6 +11,7 @@
 #include <QUrl>
 #include <QTransform>
 #include <QDateTime>
+#include "test.h"
 
 ImageView::ImageView(QWidget *parent)
     : QWidget(parent)
@@ -19,6 +20,7 @@ ImageView::ImageView(QWidget *parent)
     , m_YPtInterval(0)
     , m_OldPos(QPoint())
     , m_Pressed(false)
+    , m_showOrigin(false)
     , m_labZoom(new QLabel(this))
     , m_timerLabZoom(new QTimer(this))
 {
@@ -151,6 +153,12 @@ void ImageView::dropEvent(QDropEvent *event)
     }
 }
 
+void ImageView::onSwitchImage()
+{
+    m_showOrigin = !m_showOrigin;
+    switchPixmap(m_showOrigin);
+}
+
 void ImageView::setPixmap(const QPixmap &newPix)
 {
     m_pix = newPix;
@@ -176,37 +184,6 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->stop();       // 取消之前的定时器
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
-
-#include <QString>
-#include <QStringList>
-#include <QByteArray>
-#include <QDebug>
-#include <iostream>
-#include <vector>
-#include <cstring>  // for std::strlen
-
-// 定义输出内存内容的函数
-void printMemory2(const char* data, size_t size) {
-    QDebug dbg = QDebug(QtDebugMsg);
-    dbg << "Memory content in hexadecimal:";
-
-    for (size_t i = 0; i < size; ++i) {
-        dbg.noquote() << QString::asprintf("%02x", static_cast<unsigned char>(data[i]));
-        if ((i + 1) % 16 == 0) dbg << "";  // 每16字节换行
-    }
-    dbg << "";  // 最后一行结束后换行
-}
-
-// 定义打印argv内容及其内存的函数
-void printArgvHex(int argc, char** argv) {
-    for (int i = 0; i < argc; ++i) {
-        qDebug() << "argv[" << i << "] content:" << argv[i];
-        printMemory2(argv[i], std::strlen(argv[i]));
-    }
-
-    qDebug() << "\n";
-}
-
 
 void ImageView::loadImageOCR(QString imageFile, QString imageFileOutput)
 {
@@ -258,6 +235,7 @@ void ImageView::loadImageOCR(QString imageFile, QString imageFileOutput)
 
     emit sigPaddleOCRFinish(j);
     switchPixmap(j.empty());
+    m_showOrigin = j.empty();
 }
 
 
@@ -287,9 +265,6 @@ QString ImageView::replaceLastTwoSlashesSubstring(QString imageFile)
         QString newPath = imageFile + "/output";
         return newPath;
     }
-
-
-
 }
 
 void ImageView::switchPixmap(const bool &showOrigin)

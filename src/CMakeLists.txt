@@ -169,6 +169,7 @@ message("-->qm_files: ${qm_files}")
 #***************************************************************************************************************************
 
 add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
+    test/test.h test/test.cpp
     )
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 
@@ -181,6 +182,7 @@ file(GLOB_RECURSE source_lists LIST_DIRECTORIES false "${src_root_path}/*.cpp" "
 source_group(TREE ${src_root_path} FILES ${source_lists})
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/ui/include")                                    # 修复 Qt Design 使用提升自定义控件后， MinGW 找不到而编译失败; 且 MSVC 和 MinGW 使用提升时候，都不需要加上 相对路径
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/basics")
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/test")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/xwidgets/include")
 include_directories("${CMAKE_SOURCE_DIR}/tripartite/QHotkey")
 include_directories("${CMAKE_SOURCE_DIR}/tripartite/include/json")

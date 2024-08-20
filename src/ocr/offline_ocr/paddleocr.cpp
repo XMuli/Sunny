@@ -17,16 +17,6 @@ PaddleOCR::~PaddleOCR()
     freeDll();
 }
 
-void printMemory(const char* data, size_t size) {
-    QDebug dbg = QDebug(QtDebugMsg);
-    dbg << "Memory content in hexadecimal:";
-
-    for (size_t i = 0; i < size; ++i) {
-        dbg.noquote() << QString::asprintf("%02x", static_cast<unsigned char>(data[i]));
-        if ((i + 1) % 16 == 0) dbg << "";  // Print a new line every 16 bytes
-    }
-}
-
 const ordered_json PaddleOCR::ocrText(const QString &dir)
 {
     ordered_json j;

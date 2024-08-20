@@ -33,7 +33,14 @@
        <enum>Qt::Orientation::Horizontal</enum>
       </property>
       <widget class="ImageView" name="Image" native="true"/>
-      <widget class="QTextEdit" name="textEdit"/>
+      <widget class="QTextEdit" name="textEdit">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+      </widget>
      </widget>
     </item>
    </layout>
@@ -159,6 +166,9 @@
    </property>
   </action>
   <action name="actionEdit">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../../resources/resources.qrc">
      <normaloff>:/images/ocrui/edit.svg</normaloff>:/images/ocrui/edit.svg</iconset>

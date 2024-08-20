@@ -25,6 +25,7 @@ public:
 private slots:
     void on_splitter_splitterMoved(int pos, int index);
     void onPaddleOCRFinish(ordered_json j);
+    void onEditEnable(bool enable);
 
 private:
     QString paddleOCRJsonFormat(ordered_json& j);

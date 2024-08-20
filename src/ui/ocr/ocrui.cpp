@@ -12,6 +12,11 @@ OcrUI::OcrUI(QWidget *parent)
 
     ui->menubar->hide();
     ui->statusbar->hide();
+    ui->actionPrevious->setVisible(false);
+    ui->actionNext->setVisible(false);
+    ui->actionNext->setVisible(false);
+    ui->actionTranslate->setVisible(false);
+    ui->actionExtract_Text->setVisible(false);
 
     const int& width = CJ_GET("advanced.info.last_open.width").get<int>();
     const int& right = CJ_GET("advanced.info.last_open.height").get<int>();
@@ -40,6 +45,7 @@ OcrUI::OcrUI(QWidget *parent)
     connect(ui->actionZoom, &QAction::triggered, ui->Image, &ImageView::onZoomInImage);
     connect(ui->actionShrink, &QAction::triggered, ui->Image, &ImageView::onZoomOutImage);
     connect(ui->actionOriginal_Size, &QAction::triggered, ui->Image, &ImageView::onPresetImage);
+    connect(ui->actionEdit, &QAction::triggered, this, &OcrUI::onEditEnable);
     connect(ui->actionSave_as, &QAction::triggered, ui->Image, &ImageView::onSaveAsImage);
     // move(left, right);
 }
@@ -91,6 +97,11 @@ void OcrUI::on_splitter_splitterMoved(int pos, int index)
 void OcrUI::onPaddleOCRFinish(ordered_json j)
 {
     setRightText(paddleOCRJsonFormat(j));
+}
+
+void OcrUI::onEditEnable(bool enable)
+{
+    ui->textEdit->setReadOnly(!enable);
 }
 
 QString OcrUI::paddleOCRJsonFormat(ordered_json &j) {

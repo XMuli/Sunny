@@ -2,6 +2,14 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
+    <name>Capture</name>
+    <message>
+        <location filename="../ui/capture/capture.ui" line="14"/>
+        <source>Capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LicenseUI</name>
     <message>
         <location filename="../xwidgets/sources/licenseui.ui" line="14"/>
@@ -71,6 +79,11 @@ The birth of this project is inseparable from these open source software</source
         <source>Version Update</source>
         <translation>版本更新</translation>
     </message>
+    <message>
+        <location filename="../basics/xapphelper.cpp" line="108"/>
+        <source>CRASH</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingUI</name>
@@ -95,17 +108,17 @@ The birth of this project is inseparable from these open source software</source
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../ui/setting/settingui.cpp" line="78"/>
+        <location filename="../ui/setting/settingui.cpp" line="90"/>
         <source>%1-bit</source>
         <translation>%1-位</translation>
     </message>
     <message>
-        <location filename="../ui/setting/settingui.cpp" line="79"/>
+        <location filename="../ui/setting/settingui.cpp" line="91"/>
         <source>Version %1 (%2) - %3 %4</source>
         <translation>版本 %1 (%2) - %3 %4</translation>
     </message>
     <message>
-        <location filename="../ui/setting/settingui.cpp" line="88"/>
+        <location filename="../ui/setting/settingui.cpp" line="100"/>
         <source>Select Font</source>
         <translation>选择字体</translation>
     </message>
@@ -179,62 +192,62 @@ The birth of this project is inseparable from these open source software</source
         <translation>每隔</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="70"/>
+        <location filename="../ui/setting/sub_update.ui" line="76"/>
         <source>Join the Insider Program</source>
         <translation>获取预览体验计划</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="77"/>
+        <location filename="../ui/setting/sub_update.ui" line="83"/>
         <source>day</source>
         <translation>天</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="100"/>
+        <location filename="../ui/setting/sub_update.ui" line="106"/>
         <source>Proxy</source>
         <translation>代理</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="106"/>
+        <location filename="../ui/setting/sub_update.ui" line="112"/>
         <source>Server:</source>
         <translation>服务器:</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="114"/>
+        <location filename="../ui/setting/sub_update.ui" line="120"/>
         <source>No Proxy</source>
         <translation>不使用系统代理</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="119"/>
+        <location filename="../ui/setting/sub_update.ui" line="125"/>
         <source>System Proxy</source>
         <translation>系统代理</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="124"/>
+        <location filename="../ui/setting/sub_update.ui" line="130"/>
         <source>HTTP</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="129"/>
+        <location filename="../ui/setting/sub_update.ui" line="135"/>
         <source>SOCKS5</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="137"/>
+        <location filename="../ui/setting/sub_update.ui" line="143"/>
         <source>:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="157"/>
+        <location filename="../ui/setting/sub_update.ui" line="163"/>
         <source>Test</source>
         <translation>测试</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="183"/>
+        <location filename="../ui/setting/sub_update.ui" line="195"/>
         <source>Proxy type:</source>
         <translation>代理类型:</translation>
     </message>
     <message>
-        <location filename="../ui/setting/sub_update.ui" line="246"/>
+        <location filename="../ui/setting/sub_update.ui" line="258"/>
         <source>Check for updates</source>
         <translation>检查更新</translation>
     </message>

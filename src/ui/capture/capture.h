@@ -5,6 +5,18 @@
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QPointer>
+#include <QScreen>
+#include <QPixmap>
+#include <QWidget>
+#include <QScreen>
+#include <QList>
+#include <QMouseEvent>
+#include <QWheelEvent>
+#include <QKeyEvent>
+#include <QPaintEvent>
+#include <QRect>
+#include <QPointer>
+#include <QPushButton>
 
 namespace Ui {
 class Capture;
@@ -19,14 +31,30 @@ public:
     ~Capture();
 
 private:
+    void originalPixmap();
+
+private:
     void initUI();
+    QScreen* currentScreen(const QPoint &pos = QCursor::pos()) const;
+
     void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
 
 private:
-    QPointer<QGraphicsScene>   m_scene;
+
+    QPushButton * m_btn;
+
 
 private:
     Ui::Capture *ui;
+    QList<QScreen *>              m_screens;
+    QScreen*                      m_mainScrn;
+    QPixmap                       m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
+    QRect                         m_vdRect;             // virtual Desktop Rect;
+
+    QPointer<QGraphicsScene>      m_scene;
+    QGraphicsPixmapItem*          m_bakgPixItem;
+
+
 };
 
 #endif // CAPTURE_H

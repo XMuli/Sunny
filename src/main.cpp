@@ -1,12 +1,13 @@
 ﻿#include <QApplication>
+#include <QSystemSemaphore>
 #include "ui/main/mainwin.h"
 #include "ui/setting/settingui.h"
+#include "ui/capture/capture.h"
 #include "ui/tray/tray.h"
 #include "communication.h"
 #include "configjson.h"
 #include "basics/xapphelper.h"
 
-#include <QSystemSemaphore>
 int main(int argc, char *argv[])
 {
     qApp->setAttribute(Qt::AA_UseHighDpiPixmaps);
@@ -28,7 +29,10 @@ int main(int argc, char *argv[])
 
     COMM.loadTranslation("");
     TRAY;
-    TRAY.openWindow();
+    // TRAY.openWindow();
+
+    Capture capture;
+    capture.show();
 
     systemSemaphore.release();
     return a.exec();

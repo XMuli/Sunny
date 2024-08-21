@@ -161,7 +161,9 @@ message("-->qm_files: ${qm_files}")
 # link_directories(${trage_runtime_output_dir})                                                    # ②添加链接库路径
 #***************************************************************************************************************************
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
+    ui/capture/capture.h ui/capture/capture.cpp ui/capture/capture.ui
+    ui/capture/item/axesitem.h ui/capture/item/axesitem.cpp)
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 
 # 按实际目录结构显示项目结构

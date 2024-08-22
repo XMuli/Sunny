@@ -12,7 +12,7 @@
 #include <QApplication>
 #include <QShortcut>
 #include <QKeySequence>
-#include "xtoolbutton.h"
+#include "../helper/paintbarhelper.h"
 
 ToolBar::ToolBar(QWidget *parent)
     : QWidget(parent)
@@ -57,6 +57,11 @@ void ToolBar::initUI()
             tb->setIconSize(size);
             tb->setFixedSize(size);
         }
+
+        if (tb->parent() == ui->topDlg) {
+            qDebug() << "tb:" << tb;
+            connect(tb, &QToolButton::clicked, this, &ToolBar::onTopBtn);
+        }
     }
 
     for (auto& line : findChildren<QFrame*>()) {
@@ -69,10 +74,38 @@ void ToolBar::initUI()
     adjustSize();
 }
 
-// 默认返回主屏幕的缩放比
-double dpiScale(const QScreen *scrn)
+// bSpik: true-btn需要跳过统一逻辑，单独执行自己的逻辑修改 icon, false-全部都设置为回复默认; ret: true-有按钮处理选中按下  false-全部都没有按下
+// 通过自定义 paintBtns-Exclusive 规则，改变自生 icon 的颜色
+void ToolBar::paintBtnsExclusive(const QToolButton *btn, const bool &bSpik)
 {
-    double scal = scrn ? scrn->logicalDotsPerInch() / double(96) : 1;
-    // qDebug() << "scrn:" << scrn << "DPIScale:" << scal;
-    return scal;
+    QList<XToolButton*> childButtons = this->findChildren<XToolButton*>();  //
+    for (auto& tb : childButtons) {
+
+        // 仅传入进来的 btn 状态相反变化，而其余的都需要置为未选中状态
+        if (tb->isCheckable()) {
+            const QString path = ":/images/top_bar/" + tb->text();
+            const QIcon origIcon(path);
+            const QIcon newIcon(changedSVGColor(path, highlightColor(), tb->iconSize()));
+
+            if (bSpik && btn && btn == tb) {
+                tb->setIcon(tb->isChecked() ? newIcon : origIcon);
+            } else {
+                tb->setChecked(false);
+                tb->setIcon(QIcon(origIcon));
+            }
+        }
+    }
+}
+
+void ToolBar::onTopBtn()
+{
+    QToolButton* btn = qobject_cast<QToolButton*>(sender());
+    if (!btn) return;
+
+    if (btn->isCheckable()) {
+        paintBtnsExclusive(btn, true);
+    }
+
+    adjustSize();
+    qDebug() << "------------->onBtnReleased:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
 }

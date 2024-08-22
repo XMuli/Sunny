@@ -29,14 +29,16 @@ public:
 
 private:
     void initUI();
+    void paintBtnsExclusive(const QToolButton* btn = nullptr, const bool& bSpik = true);
+
+public slots:
+    void onTopBtn();
 
 private:
     Ui::ToolBar    *ui;
     Ui::TopBar     *ui_top_bar;
     Ui::BottomBar  *ui_bottom_bar;
 };
-
-double dpiScale(const QScreen* scrn = qGuiApp->primaryScreen());
 
 
 #endif // TOOLBAR_H

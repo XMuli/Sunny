@@ -20,7 +20,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(qt_moduls Widgets Xml)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
+set(qt_moduls Widgets Xml Svg)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
 set(qt_version_moduls)
 foreach(it ${qt_moduls})
     list(APPEND qt_version_moduls Qt${QT_VERSION_MAJOR}::${it})
@@ -46,12 +46,16 @@ set(xwidgets_files
     xwidgets/include/xcolorbutton.h
     xwidgets/include/colorpicker.h
     xwidgets/include/licenseui.h
+    xwidgets/include/horspacerline.h
+    xwidgets/include/verspacerline.h
 
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
     xwidgets/sources/colorpicker.cpp
     xwidgets/sources/licenseui.cpp
     xwidgets/sources/licenseui.ui
+    xwidgets/sources/horspacerline.cpp
+    xwidgets/sources/verspacerline.cpp
 )
 
 set(src_files
@@ -59,8 +63,6 @@ set(src_files
 
     ui/capture/capture.h
     ui/capture/capture.cpp
-    # ui/capture/item/tgraphicsview.h
-    # ui/capture/item/tgraphicsview.cpp
 
     ui/capture/item/zgraphicsview.h
     ui/capture/item/zgraphicsview.cpp
@@ -68,10 +70,14 @@ set(src_files
     ui/capture/item/axesitem.cpp
     ui/capture/tool_bar/topbar.ui
     ui/capture/tool_bar/bottombar.ui
-
     ui/capture/tool_bar/toolbar.h
     ui/capture/tool_bar/toolbar.cpp
     ui/capture/tool_bar/toolbar.ui
+
+    ui/capture/helper/absbtnsctrl.h
+    ui/capture/helper/absbtnsctrl.cpp
+    ui/capture/helper/paintbarhelper.h
+    ui/capture/helper/paintbarhelper.cpp
 
     ui/test/mydebugui.h
     ui/test/mydebugui.cpp

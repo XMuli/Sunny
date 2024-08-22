@@ -1,4 +1,4 @@
-#include "capture.h"
+﻿#include "capture.h"
 #include "ui_capture.h"
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
@@ -8,6 +8,7 @@
 #include <QPaintEvent>
 #include <QPainterPath>
 #include <QPainter>
+#include <QString>
 #include <QTimer>
 #include <QDebug>
 #include <QIcon>
@@ -23,11 +24,12 @@
 #include <QKeySequence>
 #include <QCursor>
 #include <QThread>
+#include <QGraphicsProxyWidget>
 #include "item/axesitem.h"
 
 Capture::Capture(QWidget *parent)
     : QWidget(parent)
-    , m_btn(new QPushButton("this is btn", this))
+    , m_btn(new QPushButton("this is btn", nullptr))
     , ui(new Ui::Capture)
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())
@@ -42,9 +44,15 @@ Capture::Capture(QWidget *parent)
 
     originalPixmap();
 
-    m_btn->move(100, 100);
-    m_btn->show();
+    // m_btn->resize(1200, 400);
+    // m_btn->move(100, 100);
+    // m_btn->show();
+
+    QGraphicsProxyWidget* proxy = m_scene->addWidget(m_btn);
+    proxy->setZValue(10);  // Ensure it's above other items
     m_btn->raise();
+
+
 }
 
 Capture::~Capture()
@@ -81,12 +89,12 @@ void Capture::initUI()
 #if defined(Q_OS_WIN) ||  defined(Q_OS_LINUX)
 
 #ifdef QT_DEBUG
-    // setWindowFlags(windowFlags() | Qt::FramelessWindowHint);  // | Qt::WindowStaysOnTopHint
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);  // | Qt::WindowStaysOnTopHint
 #else
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 #endif
 
-    // #ifdef HALF_SCRN_DEVELOP
+    #ifdef HALF_SCRN_DEVELOP
     setWindowFlag(Qt::WindowStaysOnTopHint, false);
     if (m_screens.size() == 1) {
         m_vdRect.setWidth(m_vdRect.width() / 2);
@@ -98,7 +106,7 @@ void Capture::initUI()
             }
         }
     }
-    // #endif
+    #endif
 
     setFixedSize(m_vdRect.size());  // fix: 在 Ubuntu 22.04 顶部状态栏和任务栏，全屏位置错误
     move(m_vdRect.topLeft());
@@ -116,12 +124,16 @@ void Capture::initUI()
     qDebug() << "#2-->" << m_vdRect << "   " << this->rect();
 #endif
 
+
+    setMouseTracking(true);
     // view + scene -------------------------------
     auto& view = ui->view;
     view->setScene(m_scene);
     // view->setCursor(Qt::CrossCursor);   //设置鼠标光标
-    // view->setMouseTracking(true);       //设置鼠标跟踪
-    view->setDragMode(QGraphicsView::RubberBandDrag);   //设置拖动模式, 可以框选图形
+    view->setMouseTracking(true);       //设置鼠标跟踪
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);  // 关闭水平和垂直滚动条
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setDragMode(QGraphicsView::RubberBandDrag);            //设置拖动模式, 可以框选图形
     view->setRubberBandSelectionMode(Qt::ContainsItemShape);
 
     view->setRenderHint(QPainter::Antialiasing);
@@ -139,10 +151,6 @@ void Capture::initUI()
     // Add AxesItem to the scene
     AxesItem* axesItem = new AxesItem();
     m_scene->addItem(axesItem);
-
-
-
-
 }
 
 void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
@@ -164,6 +172,28 @@ void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
     // item->setSelected(true);
 }
 
+void Capture::mouseMoveEvent(QMouseEvent *e)
+{
+    auto p1 = e->pos();
+    auto p2 = e->globalPos();
+    QScreen* scrn = qGuiApp->screenAt(p2);
+
+    // 将 p1 和 p2 转换为字符串
+    QString p1Str = QString("(%1, %2)").arg(p1.x()).arg(p1.y());
+    QString p2Str = QString("(%1, %2)").arg(p2.x()).arg(p2.y());
+    // 将 scrn 指针转换为字符串
+    QString scrnStr = QString::asprintf("%p", scrn);
+    QString text = QString("scrn: %1  p1:%2   p2:%3").arg(scrnStr).arg(p1Str).arg(p2Str);
+    m_btn->setText(text);
+    m_btn->update();
+
+    // update();
+    // repaint();  // 强制刷新整个窗口
+
+    // qDebug() << "----------->scrn:" << scrn << p1 << p2;
+
+}
+
 QScreen *Capture::currentScreen(const QPoint &pos) const
 {
     QScreen* scrn = qGuiApp->screenAt(pos);
@@ -176,10 +206,12 @@ QScreen *Capture::currentScreen(const QPoint &pos) const
 
     //if (!scrn) curScrn = qGuiApp->primaryScreen();
 
-    if (!scrn) {
-        QMessageBox::warning(nullptr, "ScreenShot::currentScreen", "Gets that the current screen is empty!");
-        qDebug() << "Gets that the current screen is empty";
-    }
+    // if (!scrn) {
+    //     QMessageBox::warning(nullptr, "ScreenShot::currentScreen", "Gets that the current screen is empty!");
+    //     qDebug() << "Gets that the current screen is empty";
+    // }
+
+    qDebug() << "----------->scrn:" << scrn << pos;
 
     return scrn;
 }

@@ -1,4 +1,4 @@
-#ifndef CAPTURE_H
+﻿#ifndef CAPTURE_H
 #define CAPTURE_H
 
 #include <QWidget>
@@ -39,8 +39,13 @@ private:
 
     void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
 
-private:
+protected:
+    // [核心: 窗口的绘画的坐标都是 (0, 0) 开始； 对于绝对坐标，可以考虑转换为 相对坐标来计算 ！！！ 统一]
+    // void mousePressEvent(QMouseEvent *e) override;
+    // void mouseReleaseEvent(QMouseEvent *e) override;
+    void mouseMoveEvent(QMouseEvent *e) override;
 
+private:
     QPushButton * m_btn;
 
 

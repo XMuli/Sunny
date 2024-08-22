@@ -172,6 +172,7 @@ bool acrylicEffectEnable();
 
 QString formatToFileName(const QString& name);
 
+void paintBtnsExclusive(const QWidget* parent = nullptr, const QString dir = "", const QToolButton* btn = nullptr, const bool& bSpik = true);
 
 
 #endif // PAINTBARHELPER_H

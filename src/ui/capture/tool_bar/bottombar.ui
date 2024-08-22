@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>740</width>
+    <width>1551</width>
     <height>68</height>
    </rect>
   </property>
@@ -30,7 +30,7 @@
     <number>0</number>
    </property>
    <item>
-    <widget class="QWidget" name="widget" native="true">
+    <widget class="GroupDlg" name="grp_rectangle" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_2">
       <property name="spacing">
        <number>0</number>
@@ -48,9 +48,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton">
+       <widget class="XToolButton" name="tb_rectangle">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">rectangle.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -59,9 +59,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_2">
+       <widget class="XToolButton" name="tb_rectangle_fill">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">rectangle_fill.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -73,7 +73,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_2" native="true">
+    <widget class="GroupDlg" name="grp_ellipse" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout">
       <property name="spacing">
        <number>0</number>
@@ -91,9 +91,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_3">
+       <widget class="XToolButton" name="tb_ellipse">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">ellipse.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -102,9 +102,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_4">
+       <widget class="XToolButton" name="tb_ellipse_fill">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">ellipse_fill.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -116,7 +116,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_3" native="true">
+    <widget class="GroupDlg" name="grp_arrow" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_3">
       <property name="spacing">
        <number>0</number>
@@ -134,9 +134,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_5">
+       <widget class="XToolButton" name="tb_arrow">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">arrow.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -145,9 +145,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_6">
+       <widget class="XToolButton" name="tb_line">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">line.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -156,9 +156,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_7">
+       <widget class="XToolButton" name="tb_arrow_bloken">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">arrow_bloken.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -170,7 +170,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_4" native="true">
+    <widget class="GroupDlg" name="grp_marken_pen" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_4">
       <property name="spacing">
        <number>0</number>
@@ -188,9 +188,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_8">
+       <widget class="XToolButton" name="tb_marken_pen_ellipse_fill">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">ellipse_fill.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -199,9 +199,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_9">
+       <widget class="XToolButton" name="tb_marken_pen_rectangle_fill">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">rectangle_fill.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -213,7 +213,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_5" native="true">
+    <widget class="GroupDlg" name="grp_mosaic" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_5">
       <property name="spacing">
        <number>0</number>
@@ -231,9 +231,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_10">
+       <widget class="XToolButton" name="tb_mosaic">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">mosaic.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -242,9 +242,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_11">
+       <widget class="XToolButton" name="tb_blur">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">blur.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -269,7 +269,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QSlider" name="horizontalSlider">
+       <widget class="QSlider" name="slider_mosaic">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -288,14 +288,14 @@
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="label">
+       <widget class="QLabel" name="lab1">
         <property name="text">
          <string>Val</string>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QSlider" name="horizontalSlider_2">
+       <widget class="QSlider" name="slider_blur">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
           <horstretch>0</horstretch>
@@ -314,7 +314,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="label_2">
+       <widget class="QLabel" name="lab2">
         <property name="text">
          <string>Val</string>
         </property>
@@ -324,7 +324,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_6" native="true">
+    <widget class="GroupDlg" name="grp_text" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_6">
       <property name="spacing">
        <number>0</number>
@@ -342,9 +342,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_15">
+       <widget class="XToolButton" name="tb_bold">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">bold.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -353,9 +353,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_12">
+       <widget class="XToolButton" name="tb_italic">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">italic.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -364,9 +364,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_13">
+       <widget class="XToolButton" name="tb_outline">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">outline.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -375,9 +375,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_14">
+       <widget class="XToolButton" name="tb_underline">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">underline.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -386,9 +386,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_16">
+       <widget class="XToolButton" name="tb_strikeout">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">strikeout.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -400,7 +400,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_7" native="true">
+    <widget class="GroupDlg" name="grp_serial" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_7">
       <property name="spacing">
        <number>0</number>
@@ -418,9 +418,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_17">
+       <widget class="XToolButton" name="tb_serial_number">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">serial_number.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -429,9 +429,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_18">
+       <widget class="XToolButton" name="tb_serial_letter">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">serial_letter.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -443,7 +443,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="widget_8" native="true">
+    <widget class="GroupDlg" name="grp_point" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_8">
       <property name="spacing">
        <number>0</number>
@@ -461,9 +461,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="XToolButton" name="toolButton_19">
+       <widget class="XToolButton" name="tb_point_small">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">point_small.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -472,9 +472,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_20">
+       <widget class="XToolButton" name="tb_point_medium">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">point_medium.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -483,9 +483,9 @@
        </widget>
       </item>
       <item>
-       <widget class="XToolButton" name="toolButton_21">
+       <widget class="XToolButton" name="tb_point_large">
         <property name="text">
-         <string notr="true"/>
+         <string notr="true">point_large.svg</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
@@ -524,6 +524,12 @@
    <class>ColorPicker</class>
    <extends>QWidget</extends>
    <header>colorpicker.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>GroupDlg</class>
+   <extends>QWidget</extends>
+   <header>groupdlg.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>

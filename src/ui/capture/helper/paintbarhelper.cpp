@@ -252,3 +252,32 @@ QString formatToFileName(const QString &name)
 }
 
 
+/*!
+ * \brief paintBtnsExclusive
+ * \param dlg btn 所在的父对象
+ * \param dir btn 的 text 存储着 .svg 的文件名，而其前面的 资源前缀，则需要靠 dir 传递进来
+ * \param btn [核心参数] 界面点击按下的某个 QToolButton
+ * \param bSpik true-btn需要跳过统一逻辑，单独执行自己的逻辑修改 icon, false-全部都设置为回复默认; ret: true-有按钮处理选中按下  false-全部都没有按下
+ * \see 通过自定义 paintBtns-Exclusive 规则，改变自生 icon 的颜色
+ */
+void paintBtnsExclusive(const QWidget *parent, const QString dir, const QToolButton *btn, const bool &bSpik)
+{
+    if (!parent || dir.isEmpty() || !btn) return;
+    QList<QToolButton*> childButtons = parent->findChildren<QToolButton*>();
+    for (auto& tb : childButtons) {
+
+        // 仅传入进来的 btn 状态相反变化，而其余的都需要置为未选中状态
+        if (tb->isCheckable()) {
+            const QString path = dir + tb->text();
+            const QIcon origIcon(path);
+            const QIcon newIcon(changedSVGColor(path, highlightColor(), tb->iconSize()));
+
+            if (bSpik && btn && btn == tb) {
+                tb->setIcon(tb->isChecked() ? newIcon : origIcon);
+            } else {
+                tb->setChecked(false);
+                tb->setIcon(QIcon(origIcon));
+            }
+        }
+    }
+}

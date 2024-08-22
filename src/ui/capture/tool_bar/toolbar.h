@@ -29,7 +29,6 @@ public:
 
 private:
     void initUI();
-    void paintBtnsExclusive(const QToolButton* btn = nullptr, const bool& bSpik = true);
 
 public slots:
     void onTopBtn();

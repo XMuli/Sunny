@@ -25,6 +25,9 @@ ToolBar::ToolBar(QWidget *parent)
     ui_bottom_bar->setupUi(ui->bottomDlg);
 
     initUI();
+
+    // QTimer::singleShot(10, this, [this](){ ui_bottom_bar->tb_rectangle->setChecked(true); }); // fix: 点击 text 时， 时间太短 pickColor 控件还没有 adjustSize() 调整好
+
 }
 
 ToolBar::~ToolBar()
@@ -37,7 +40,6 @@ ToolBar::~ToolBar()
 
 #define ICON_SIZE 32          // 32 48   在 100% 缩放上 32px 比较合适，然后实际大小乘以主屏幕的屏幕缩放比
 #define ICON_PADDING 4        //  4,  ICON_SIZE /4 更好看;  对应 absbtnsctrl.h 里还有一份
-
 
 void ToolBar::initUI()
 {
@@ -69,42 +71,28 @@ void ToolBar::initUI()
         else line->setFixedHeight(ICON_SIZE - 2 * ICON_PADDING);
     }
 
-    // ui_bottom_bar->colorPickerDlg->set
+    ui_bottom_bar->grp_rectangle->setExclusive();
+    ui_bottom_bar->grp_ellipse->setExclusive();
+    ui_bottom_bar->grp_arrow->setExclusive();
+    ui_bottom_bar->grp_marken_pen->setExclusive();
+    ui_bottom_bar->grp_mosaic->setExclusive();
+    ui_bottom_bar->grp_rectangle->setExclusive();
+    ui_bottom_bar->grp_text->onlyTextEditDlg();
+    ui_bottom_bar->grp_serial->setExclusive();
+    ui_bottom_bar->grp_point->setExclusive();
+
 
     adjustSize();
 }
 
-// bSpik: true-btn需要跳过统一逻辑，单独执行自己的逻辑修改 icon, false-全部都设置为回复默认; ret: true-有按钮处理选中按下  false-全部都没有按下
-// 通过自定义 paintBtns-Exclusive 规则，改变自生 icon 的颜色
-void ToolBar::paintBtnsExclusive(const QToolButton *btn, const bool &bSpik)
-{
-    QList<XToolButton*> childButtons = this->findChildren<XToolButton*>();  //
-    for (auto& tb : childButtons) {
-
-        // 仅传入进来的 btn 状态相反变化，而其余的都需要置为未选中状态
-        if (tb->isCheckable()) {
-            const QString path = ":/images/top_bar/" + tb->text();
-            const QIcon origIcon(path);
-            const QIcon newIcon(changedSVGColor(path, highlightColor(), tb->iconSize()));
-
-            if (bSpik && btn && btn == tb) {
-                tb->setIcon(tb->isChecked() ? newIcon : origIcon);
-            } else {
-                tb->setChecked(false);
-                tb->setIcon(QIcon(origIcon));
-            }
-        }
-    }
-}
 
 void ToolBar::onTopBtn()
 {
     QToolButton* btn = qobject_cast<QToolButton*>(sender());
     if (!btn) return;
 
-    if (btn->isCheckable()) {
-        paintBtnsExclusive(btn, true);
-    }
+    if (btn->isCheckable())
+        paintBtnsExclusive(ui->topDlg, ":/images/top_bar/", btn, true);
 
     adjustSize();
     qDebug() << "------------->onBtnReleased:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();

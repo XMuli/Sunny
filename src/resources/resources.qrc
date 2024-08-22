@@ -11,5 +11,49 @@
         <file>licenses/tripartite/nlohmann_json_MIT_LICENSE.txt</file>
         <file>licenses/tripartite/README.txt</file>
         <file>licenses/tripartite/Skycoder42_QHotkey_LICENSE.txt</file>
+        <file>images/top_bar/arrow.svg</file>
+        <file>images/top_bar/cancel.svg</file>
+        <file>images/top_bar/copy.svg</file>
+        <file>images/top_bar/ellipse.svg</file>
+        <file>images/top_bar/eraser.svg</file>
+        <file>images/top_bar/gif.svg</file>
+        <file>images/top_bar/marker_pen.svg</file>
+        <file>images/top_bar/mosaic.svg</file>
+        <file>images/top_bar/ocr_text.svg</file>
+        <file>images/top_bar/pencil.svg</file>
+        <file>images/top_bar/pin.svg</file>
+        <file>images/top_bar/rectangle.svg</file>
+        <file>images/top_bar/redo.svg</file>
+        <file>images/top_bar/save.svg</file>
+        <file>images/top_bar/scroll_capture.svg</file>
+        <file>images/top_bar/serial.svg</file>
+        <file>images/top_bar/text.svg</file>
+        <file>images/top_bar/translate.svg</file>
+        <file>images/top_bar/undo.svg</file>
+        <file>images/bottom_top/arrow.svg</file>
+        <file>images/bottom_top/arrow_bloken.svg</file>
+        <file>images/bottom_top/blur.svg</file>
+        <file>images/bottom_top/bold.svg</file>
+        <file>images/bottom_top/ellipse.svg</file>
+        <file>images/bottom_top/ellipse_fill.svg</file>
+        <file>images/bottom_top/italic.svg</file>
+        <file>images/bottom_top/line.svg</file>
+        <file>images/bottom_top/mosaic.svg</file>
+        <file>images/bottom_top/ocr_text_copy.svg</file>
+        <file>images/bottom_top/ocr_text_edit.svg</file>
+        <file>images/bottom_top/ocr_text_model_switch.svg</file>
+        <file>images/bottom_top/ocr_text_translate.svg</file>
+        <file>images/bottom_top/ocr_text_update.svg</file>
+        <file>images/bottom_top/outline.svg</file>
+        <file>images/bottom_top/point_large.svg</file>
+        <file>images/bottom_top/point_medium.svg</file>
+        <file>images/bottom_top/point_small.svg</file>
+        <file>images/bottom_top/rectangle.svg</file>
+        <file>images/bottom_top/rectangle_fill.svg</file>
+        <file>images/bottom_top/serial_letter.svg</file>
+        <file>images/bottom_top/serial_number.svg</file>
+        <file>images/bottom_top/source_language.svg</file>
+        <file>images/bottom_top/strikeout.svg</file>
+        <file>images/bottom_top/underline.svg</file>
     </qresource>
 </RCC>

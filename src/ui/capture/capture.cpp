@@ -1,5 +1,5 @@
-﻿#include "capture.h"
-#include "ui_capture.h"
+#include "capture.h"
+#include <QVBoxLayout>
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
 #include <QApplication>
@@ -29,63 +29,34 @@
 
 Capture::Capture(QWidget *parent)
     : QWidget(parent)
-    , m_btn(new QPushButton("this is btn", nullptr))
-    , ui(new Ui::Capture)
+    , m_view(new ZGraphicsView(this))
+    , m_scene(new QGraphicsScene(this))
+    , m_bakgPixItem(new QGraphicsPixmapItem())
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())
     , m_vdRect(m_mainScrn->virtualGeometry())
-    , m_scene(new QGraphicsScene(this))
-    , m_bakgPixItem(new QGraphicsPixmapItem())
+    , m_btn(new QPushButton("Coordinates", nullptr))
 {
-    ui->setupUi(this);
-    // setAttribute(Qt::WA_DeleteOnClose, true);   // 启用这一行，关闭窗口就报错
-
     initUI();
-
     originalPixmap();
-
-    // m_btn->resize(1200, 400);
-    // m_btn->move(100, 100);
-    // m_btn->show();
 
     QGraphicsProxyWidget* proxy = m_scene->addWidget(m_btn);
     proxy->setZValue(10);  // Ensure it's above other items
+    m_btn->resize(1000, 50);
+    m_btn->move(100, 200);
     m_btn->raise();
 
-
+    connect(m_view, &ZGraphicsView::sigMouseMove, this, &Capture::onMouseMove);
 }
 
 Capture::~Capture()
 {
-    delete ui;
-    if (m_scene) {
-        m_scene->clearSelection();
-        m_scene->clear();
-        m_scene->deleteLater();
-    }
-}
-
-void Capture::originalPixmap()
-{
-    if (m_origPix.isNull()) {
-        m_origPix =  m_mainScrn->grabWindow(qApp->desktop()->winId(), m_vdRect.x(), m_vdRect.y(), m_vdRect.width(), m_vdRect.height());
-        qDebug() << "originalPixmap()， &m_origPix:" << &m_origPix << "m_origPix:" << m_origPix;
-
-        m_bakgPixItem->setPixmap(m_origPix);
-        m_bakgPixItem->setZValue(-1);           // 确保背景项在最底层
-        m_scene->addItem(m_bakgPixItem);
-        ui->view->setScene(m_scene);
-        ui->view->setGeometry(0, 0, width(), height());
-    } else {
-        m_scene->removeItem(m_bakgPixItem);   // 应该是用不上的
-    }
-
+    // m_view + m_scene: The view and scene are managed by the parent, no need to delete explicitly
 }
 
 void Capture::initUI()
 {
-    resize(1200, 900);
-
+    // resize(1200, 900);
 #if defined(Q_OS_WIN) ||  defined(Q_OS_LINUX)
 
 #ifdef QT_DEBUG
@@ -94,7 +65,7 @@ void Capture::initUI()
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 #endif
 
-    #ifdef HALF_SCRN_DEVELOP
+#ifdef HALF_SCRN_DEVELOP
     setWindowFlag(Qt::WindowStaysOnTopHint, false);
     if (m_screens.size() == 1) {
         m_vdRect.setWidth(m_vdRect.width() / 2);
@@ -106,7 +77,7 @@ void Capture::initUI()
             }
         }
     }
-    #endif
+#endif
 
     setFixedSize(m_vdRect.size());  // fix: 在 Ubuntu 22.04 顶部状态栏和任务栏，全屏位置错误
     move(m_vdRect.topLeft());
@@ -124,21 +95,30 @@ void Capture::initUI()
     qDebug() << "#2-->" << m_vdRect << "   " << this->rect();
 #endif
 
+    //-------------------------------------------------
+    // Create a layout and add the view to it
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->addWidget(m_view);
+    layout->setContentsMargins(0, 0, 0, 0); // Optional: Remove margins
+    layout->setSpacing(0); // Optional: Remove spacing
+    setLayout(layout);
 
-    setMouseTracking(true);
-    // view + scene -------------------------------
-    auto& view = ui->view;
-    view->setScene(m_scene);
-    // view->setCursor(Qt::CrossCursor);   //设置鼠标光标
-    view->setMouseTracking(true);       //设置鼠标跟踪
-    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);  // 关闭水平和垂直滚动条
-    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setDragMode(QGraphicsView::RubberBandDrag);            //设置拖动模式, 可以框选图形
-    view->setRubberBandSelectionMode(Qt::ContainsItemShape);
+    // Ensure the view resizes with the widget
+    // m_view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    // Set up the scene and view
+    m_view->setScene(m_scene);
+    m_view->setRenderHint(QPainter::Antialiasing);
+    m_view->setRenderHint(QPainter::SmoothPixmapTransform);
+    // m_view->setCursor(Qt::CrossCursor);                          //设置鼠标光标
+    m_view->setMouseTracking(true);                              //设置鼠标跟踪
+    m_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);   // 关闭水平和垂直滚动条
+    m_view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_view->setDragMode(QGraphicsView::RubberBandDrag);             //设置拖动模式, 可以框选图形
+    m_view->setRubberBandSelectionMode(Qt::ContainsItemShape);
 
-    view->setRenderHint(QPainter::Antialiasing);
-    view->setRenderHint(QPainter::SmoothPixmapTransform);
-    m_scene->setSceneRect(0, 0, size().width(), size().height());
+    // Optionally set up initial scene size or background
+    m_scene->setSceneRect(0, 0, width(), height()); // Example size
+    m_view->setSceneRect(m_scene->sceneRect());
 
     // Create ResizableGraphicsItem
     QGraphicsRectItem* rectItem = new QGraphicsRectItem();
@@ -147,51 +127,24 @@ void Capture::initUI()
     rectItem->setBrush(Qt::blue);
     m_scene->addItem(rectItem);
 
-
     // Add AxesItem to the scene
     AxesItem* axesItem = new AxesItem();
     m_scene->addItem(axesItem);
+
 }
 
-void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
+void Capture::originalPixmap()
 {
-    item->setFlags(QGraphicsItem::ItemIsMovable         //可移动
-                   | QGraphicsItem::ItemIsSelectable    //可选中
-                   | QGraphicsItem::ItemIsFocusable);   //可以获得焦点
-    // item->setZValue(++frontZ);      //叠放顺序号
+    if (m_origPix.isNull()) {
+        m_origPix =  m_mainScrn->grabWindow(qApp->desktop()->winId(), m_vdRect.x(), m_vdRect.y(), m_vdRect.width(), m_vdRect.height());
+        qDebug() << "originalPixmap()， &m_origPix:" << &m_origPix << "m_origPix:" << m_origPix;
 
-    // quint32 v1=QRandomGenerator::global()->bounded(boundValue);
-    // quint32 v2=QRandomGenerator::global()->bounded(boundValue);
-    // item->setPos(10, 10);    //在场景中的位置
-
-    // item->setData(ItemId,++seqNum);             //图形项编号
-    // item->setData(ItemDesciption,desciption);   //图形项描述
-
-    // m_scene->addItem(item);       //添加到场景
-    m_scene->clearSelection();
-    // item->setSelected(true);
-}
-
-void Capture::mouseMoveEvent(QMouseEvent *e)
-{
-    auto p1 = e->pos();
-    auto p2 = e->globalPos();
-    QScreen* scrn = qGuiApp->screenAt(p2);
-
-    // 将 p1 和 p2 转换为字符串
-    QString p1Str = QString("(%1, %2)").arg(p1.x()).arg(p1.y());
-    QString p2Str = QString("(%1, %2)").arg(p2.x()).arg(p2.y());
-    // 将 scrn 指针转换为字符串
-    QString scrnStr = QString::asprintf("%p", scrn);
-    QString text = QString("scrn: %1  p1:%2   p2:%3").arg(scrnStr).arg(p1Str).arg(p2Str);
-    m_btn->setText(text);
-    m_btn->update();
-
-    // update();
-    // repaint();  // 强制刷新整个窗口
-
-    // qDebug() << "----------->scrn:" << scrn << p1 << p2;
-
+        m_bakgPixItem->setPixmap(m_origPix);
+        m_bakgPixItem->setZValue(-1);           // 确保背景项在最底层
+        m_scene->addItem(m_bakgPixItem);
+    } else {
+        // m_scene->removeItem(m_bakgPixItem);   // 应该是用不上的
+    }
 }
 
 QScreen *Capture::currentScreen(const QPoint &pos) const
@@ -215,3 +168,29 @@ QScreen *Capture::currentScreen(const QPoint &pos) const
 
     return scrn;
 }
+
+void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
+{
+    item->setFlags(QGraphicsItem::ItemIsMovable         //可移动
+                   | QGraphicsItem::ItemIsSelectable    //可选中
+                   | QGraphicsItem::ItemIsFocusable);   //可以获得焦点
+    // item->setZValue(++frontZ);      //叠放顺序号
+
+    // item->setData(ItemId,++seqNum);             //图形项编号
+    // item->setData(ItemDesciption,desciption);   //图形项描述
+
+    // m_scene->addItem(item);       //添加到场景
+    m_scene->clearSelection();
+    // item->setSelected(true);
+}
+
+void Capture::onMouseMove(QMouseEvent *e)
+{
+    QPoint point=e->pos();  //QGraphicsView的坐标
+    QPointF scenePos = m_view->mapToScene(point);
+
+    m_btn->setText(QString("Relative: (%1, %2)\nAbsolute: (%3, %4)")
+                       .arg(e->x()).arg(e->y())
+                       .arg(scenePos.x()).arg(scenePos.y()));
+}
+

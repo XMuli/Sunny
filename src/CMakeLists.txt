@@ -50,6 +50,20 @@ set(xwidgets_files
 set(src_files
     main.cpp
 
+    ui/capture/capture.h
+    ui/capture/capture.cpp
+    # ui/capture/item/tgraphicsview.h
+    # ui/capture/item/tgraphicsview.cpp
+
+    ui/capture/item/zgraphicsview.h
+    ui/capture/item/zgraphicsview.cpp
+    ui/capture/item/axesitem.h
+    ui/capture/item/axesitem.cpp
+
+    ui/test/mydebugui.h
+    ui/test/mydebugui.cpp
+    ui/test/mydebugui.ui
+
     ui/tray/tray.h
     ui/tray/tray.cpp
 
@@ -161,10 +175,7 @@ message("-->qm_files: ${qm_files}")
 # link_directories(${trage_runtime_output_dir})                                                    # ②添加链接库路径
 #***************************************************************************************************************************
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
-    ui/capture/capture.h ui/capture/capture.cpp ui/capture/capture.ui
-    ui/capture/item/axesitem.h ui/capture/item/axesitem.cpp
-    ui/test/mydebugui.h ui/test/mydebugui.cpp ui/test/mydebugui.ui)
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 
 # 按实际目录结构显示项目结构

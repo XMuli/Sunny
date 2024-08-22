@@ -36,6 +36,7 @@ int main(int argc, char* argv[])
     // capture.show();
 
     ToolBar toolBar;
+    // toolBar.adjustSize();
     toolBar.show();
 
     systemSemaphore.release();

@@ -20,7 +20,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(qt_moduls Widgets)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
+set(qt_moduls Widgets Xml)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
 set(qt_version_moduls)
 foreach(it ${qt_moduls})
     list(APPEND qt_version_moduls Qt${QT_VERSION_MAJOR}::${it})
@@ -42,7 +42,14 @@ set(basics_files
 )
 
 set(xwidgets_files
+    xwidgets/include/xtoolbutton.h
+    xwidgets/include/xcolorbutton.h
+    xwidgets/include/colorpicker.h
     xwidgets/include/licenseui.h
+
+    xwidgets/sources/xtoolbutton.cpp
+    xwidgets/sources/xcolorbutton.cpp
+    xwidgets/sources/colorpicker.cpp
     xwidgets/sources/licenseui.cpp
     xwidgets/sources/licenseui.ui
 )
@@ -59,11 +66,12 @@ set(src_files
     ui/capture/item/zgraphicsview.cpp
     ui/capture/item/axesitem.h
     ui/capture/item/axesitem.cpp
+    ui/capture/tool_bar/topbar.ui
+    ui/capture/tool_bar/bottombar.ui
+
     ui/capture/tool_bar/toolbar.h
     ui/capture/tool_bar/toolbar.cpp
     ui/capture/tool_bar/toolbar.ui
-    ui/capture/tool_bar/topbar.ui
-    ui/capture/tool_bar/bottombar.ui
 
     ui/test/mydebugui.h
     ui/test/mydebugui.cpp

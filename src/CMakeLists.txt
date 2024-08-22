@@ -59,6 +59,11 @@ set(src_files
     ui/capture/item/zgraphicsview.cpp
     ui/capture/item/axesitem.h
     ui/capture/item/axesitem.cpp
+    ui/capture/tool_bar/toolbar.h
+    ui/capture/tool_bar/toolbar.cpp
+    ui/capture/tool_bar/toolbar.ui
+    ui/capture/tool_bar/topbar.ui
+    ui/capture/tool_bar/bottombar.ui
 
     ui/test/mydebugui.h
     ui/test/mydebugui.cpp

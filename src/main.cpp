@@ -7,6 +7,7 @@
 #include "communication.h"
 #include "configjson.h"
 #include "basics/xapphelper.h"
+#include "ui/capture/tool_bar/toolbar.h"
 
 int main(int argc, char* argv[])
 {
@@ -25,14 +26,17 @@ int main(int argc, char* argv[])
 
     CJ.readFromFile();
     CJ.writeToFile(); // 写入完整的 m_j
-    CJ.initOutputDefaulValue(); // 完整的 m_j = 读取 .josn + 填充为空 path 的一些路径
+    CJ.initOutputDefaulValue(); // 完整的 m_j = 读取 .josn + 填充为空 path 的一些路len径
 
     COMM.loadTranslation("");
     TRAY;
     // TRAY.openWindow();
 
-    Capture capture;
-    capture.show();
+    // Capture capture;
+    // capture.show();
+
+    ToolBar toolBar;
+    toolBar.show();
 
     systemSemaphore.release();
     return a.exec();

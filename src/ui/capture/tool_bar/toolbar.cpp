@@ -104,7 +104,13 @@ QList<QWidget *> ToolBar::childrenBottomDlg()
     return list;
 }
 
-bool ToolBar::topBtnHasChecked()
+QList<VerLineWithSpace *> ToolBar::childrenBottomDlgLine()
+{
+    QList<VerLineWithSpace*> child = ui->bottomDlg->findChildren<VerLineWithSpace*>();
+    return child;
+}
+
+bool ToolBar::dectTopBtnHasChecked()
 {
     for (const auto& it : childrenTopBtn()) {
         if (it->isCheckable() && it->isChecked())
@@ -116,32 +122,47 @@ bool ToolBar::topBtnHasChecked()
 
 void ToolBar::switchBottomDlg(const PaintType type, const bool colorPickVisible)
 {
+    // 隐藏所有 GroupDlg, 和删除所有 VerLineWithSpace 分割线
     for (auto& it : childrenBottomDlg()) it->hide();
-    ui_bottom_bar->grp_point->show();
+    for (auto& it : ui->bottomDlg->findChildren<VerLineWithSpace*>()) {
+        ui_bottom_bar->bottom_dlg_layout->removeWidget(it);
+        it->setParent(nullptr);
+        it->hide();
+        it->deleteLater();
+    }
+
+// w 控件设置可见性为visible， 若 bAddLine为true则其后面添加一个垂直分割线
+#define GROUPDLG_VISABLE_WITH_LINE(w, visible, bAddLine) \
+    w->setVisible(visible); \
+    if (bAddLine) { \
+        auto& layout = ui_bottom_bar->bottom_dlg_layout; \
+        addSpacerLine(layout, layout->indexOf(w) + 1); \
+    }
+
+    GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     ui_bottom_bar->colorPickerDlg->setVisible(colorPickVisible);
 
     if (type == PaintType::PT_rectangle) {
-        ui_bottom_bar->grp_rectangle->show();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_rectangle, true, true);
     } else if (type == PaintType::PT_ellipse) {
-        ui_bottom_bar->grp_ellipse->show();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_ellipse, true, true);
     } else if (type == PaintType::PT_arrow) {
-        ui_bottom_bar->grp_arrow->show();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_arrow, true, true);
     } else if (type == PaintType::PT_pencil) {
-
     } else if (type == PaintType::PT_marker_pen) {
-        ui_bottom_bar->grp_marken_pen->show();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_marken_pen, true, true);
     } else if (type == PaintType::PT_mosaic) {
-        ui_bottom_bar->grp_mosaic->show();
-        ui_bottom_bar->grp_point->hide();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_mosaic, true, false);    // PT_mosaic PT_text PT_serial 复用 point 的分割线，自己就不单独额外创建
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, false, false);
     } else if (type == PaintType::PT_text) {
-        ui_bottom_bar->grp_text->show();
-        ui_bottom_bar->grp_point->hide();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_text, true, false);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, false, false);
     } else if (type == PaintType::PT_serial) {
-        ui_bottom_bar->grp_serial->show();
-        ui_bottom_bar->grp_point->hide();
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_serial, true, false);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, false, false);
     } else if (type == PaintType::PT_point) {
     } else if (type == PaintType::PT_img_translate) {
-    } else if (type == PaintType::PT_rolling_capture) {
+    } else if (type == PaintType::PT_scroll_capture) {
     } else if (type == PaintType::PT_extract_text) {
     } else {
     }
@@ -153,14 +174,16 @@ void ToolBar::onTopBtn()
     QToolButton* btn = qobject_cast<QToolButton*>(sender());
     if (!btn) return;
 
-    if (btn->isCheckable())
+    if (btn->isCheckable()) {
         paintBtnsExclusive(ui->topDlg, ":/images/top_bar/", btn, true);
 
-    PaintType type = static_cast<PaintType>(btn->property("type").toInt());
+        PaintType type = static_cast<PaintType>(btn->property("type").toInt());
+        const bool& topHasChecked = dectTopBtnHasChecked();
+        if (topHasChecked) switchBottomDlg(type, true);
+        ui->bottomDlg->setVisible(topHasChecked);
+    }
 
-    const bool& topBtnChecked = topBtnHasChecked();
-    ui->bottomDlg->setVisible(topBtnChecked);
-    if (topBtnChecked) switchBottomDlg(type, true);
+
     adjustSize();
     qDebug() << "------------->onBtnReleased:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
 }

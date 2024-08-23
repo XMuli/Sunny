@@ -18,6 +18,7 @@
 #include <QSpacerItem>
 #include <QDateTime>
 #include "horspacerline.h"
+#include "verlinewithspace.h"
 #include "verspacerline.h"
 #include "xtoolbutton.h"
 #include "configjson.h"
@@ -192,15 +193,10 @@ QButtonGroup* creatorAbsBtnsCtrl(const Qt::Orientation& orie, QPointer<AbsBtnsCt
     return group;
 }
 
-void addSpacerItem(QBoxLayout *layout, const Qt::Orientation &orie, const int &length)
+void addSpacerItem(QHBoxLayout *layout, QWidget *w, const int &length)
 {
     QSpacerItem *spacer = nullptr;
-    if (orie == Qt::Horizontal)  {
-        spacer = new QSpacerItem(length, 1, QSizePolicy::Expanding, QSizePolicy::Minimum);
-    } else if (orie == Qt::Vertical) {
-        spacer = new QSpacerItem(1, length, QSizePolicy::Minimum, QSizePolicy::Expanding);
-    }
-
+    spacer = new QSpacerItem(length, 1, QSizePolicy::Expanding, QSizePolicy::Minimum);
     layout->addSpacerItem(spacer);
 }
 
@@ -280,4 +276,9 @@ void paintBtnsExclusive(const QWidget *parent, const QString dir, const QToolBut
             }
         }
     }
+}
+
+void addSpacerLine(QHBoxLayout *layout, const int idx, const int &length)
+{
+    layout->insertWidget(idx, new VerLineWithSpace());
 }

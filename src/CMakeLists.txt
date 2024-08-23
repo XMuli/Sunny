@@ -197,6 +197,7 @@ message("-->qm_files: ${qm_files}")
 #***************************************************************************************************************************
 
 add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
+    xwidgets/include/verlinewithspace.h xwidgets/include/verlinewithspace.cpp
     )
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 

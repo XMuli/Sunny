@@ -11,6 +11,7 @@
 #include <QPointer>
 #include <QScreen>
 #include <QGuiApplication>
+#include "verlinewithspace.h"
 #include "../helper/paintbarhelper.h"
 
 namespace Ui {
@@ -32,8 +33,9 @@ private:
     void initUI();
     QList<QToolButton*> childrenTopBtn();
     QList<QWidget*> childrenBottomDlg();
+    QList<VerLineWithSpace*> childrenBottomDlgLine();
 
-    bool topBtnHasChecked();                   // 检测上面按钮是否有被按下
+    bool dectTopBtnHasChecked();                   // 检测上面按钮是否有被按下
     void switchBottomDlg(const PaintType type, const bool colorPickVisible = true);
 
 public slots:

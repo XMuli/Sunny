@@ -42,7 +42,7 @@ enum class PaintType
     PT_point,
 
     PT_img_translate,   // 图片翻译
-    PT_rolling_capture, // 滚动
+    PT_scroll_capture, // 滚动
     PT_extract_text,    // OCR 提取文本
 
     PT_undo,
@@ -164,7 +164,10 @@ void setAttrRecur(QDomElement &elem, QString strtagname, QString strattr, QStrin
 QIcon changedSVGColor(QString path, QColor color, QSize size);
 void addSpacerLine(QGridLayout *layout, const Qt::Orientation &orie, const int &length = ICON_SIZE - 2 * ICON_PADDING, const int &row = 0, const int &col = 0);
 void addSpacerLine(QBoxLayout *layout, const Qt::Orientation &orie, const int &length = ICON_SIZE - 2 * ICON_PADDING);
-void addSpacerItem(QBoxLayout *layout, const Qt::Orientation &orie, const int &length = 0);    // 添加弹簧
+
+void addSpacerLine(QHBoxLayout *layout, const int idx, const int &length = ICON_SIZE - 2 * ICON_PADDING);
+
+void addSpacerItem(QHBoxLayout *layout, QWidget* w, const int &length = 0);    // 添加弹簧
 int countItemsformLayout(const QGridLayout* layout, const Qt::Orientation& orie, const int& idx = 0);
 double dpiScale(const QScreen* scrn = qGuiApp->primaryScreen());
 

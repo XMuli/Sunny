@@ -202,6 +202,20 @@
     </widget>
    </item>
    <item>
+    <widget class="XToolButton" name="tbScrollCapture">
+     <property name="toolTip">
+      <string>Scroll capture</string>
+     </property>
+     <property name="text">
+      <string notr="true">scroll_capture.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/scroll_capture.svg</normaloff>:/images/top_bar/scroll_capture.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
     <widget class="XToolButton" name="tbOcr">
      <property name="toolTip">
       <string>Extract text</string>

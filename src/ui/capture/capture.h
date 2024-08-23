@@ -22,6 +22,7 @@
 #include "item/zgraphicsview.h"
 #include "./tool_bar/toolbar.h"
 #include "./helper/capturehelper.h"
+#include "windowsrect.h" // 引用位置在 Qt 库之后，避免 x11 库冲突
 
 class Capture : public QWidget
 {

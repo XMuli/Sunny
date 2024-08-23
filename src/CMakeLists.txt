@@ -197,14 +197,44 @@ file(GLOB_RECURSE qm_files "${qm_dir}/*.qm")
 message("-->ts_files_name: ${ts_files_name}")
 message("-->ts_files: ${ts_files}")
 message("-->qm_files: ${qm_files}")
+
 #******************************************* 调用 WindowsRect DLL 共 ①~④ 步骤 **********************************************
-# include_directories(${CMAKE_CURRENT_SOURCE_DIR}/windows_rect/include/)                           # ①设置头文件目录
-# link_directories(${trage_runtime_output_dir})                                                    # ②添加链接库路径
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/windows_rect/include/)                           # ①设置头文件目录
+link_directories(${trage_runtime_output_dir})                                                    # ②添加链接库路径
 #***************************************************************************************************************************
+
 
 add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
     )
-target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
+
+
+
+# 依据不同 build type, 生成实际 link 的 real dll 名
+set(dependent_dll_name WindowsRect)  # xwidgets
+set(dependent_dll_real_name)
+foreach(it ${dependent_dll_name})
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        set(it ${it}${CMAKE_DEBUG_POSTFIX})
+    endif()
+    message("--> curr dll {it} name:" "${it}")
+    list(APPEND dependent_dll_real_name "${it}")
+endforeach()
+
+message("--> CMAKE_DEBUG_POSTFIX:${CMAKE_DEBUG_POSTFIX}  dependent_dll_name:${dependent_dll_name} dependent_dll_real_name:${dependent_dll_real_name}")
+message("---@2--> ${CMAKE_CURRENT_SOURCE_DIR}/../windows_rect/include")
+message("---@3--> ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+
+add_dependencies(${project_name} ${dependent_dll_name})                                         # ③添加依赖顺序，确保先构建依赖，此处是 工程名称，而非 dll 名称(没有后缀d)
+target_link_directories(${project_name} PRIVATE ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
+target_link_libraries(${project_name} PRIVATE ${qt_version_moduls} ${dependent_dll_real_name} #[[QHotkey::QHotkey]])  # ④链接 dll 库； 同时需要 .lib 和 .dll 在同一个路径
+# target_include_directories(${project_name} PRIVATE                                              # .cpp 文件可以直接使用 include "文件名.h"，去掉相对路径
+    # ${CMAKE_CURRENT_SOURCE_DIR}/common/include
+    # ${CMAKE_CURRENT_SOURCE_DIR}/ui/include
+    # ${CMAKE_CURRENT_SOURCE_DIR}/ui/commom/communication
+    # ${CMAKE_CURRENT_SOURCE_DIR}/ui/paint_bar/toolbar_level
+    # ${CMAKE_CURRENT_SOURCE_DIR}/../windows_rect/include
+# )
+
 
 # 按实际目录结构显示项目结构
 set(src_root_path ${CMAKE_CURRENT_SOURCE_DIR})                                                 # default root path curr path （CMakeList.txt）
@@ -213,6 +243,7 @@ file(GLOB_RECURSE source_lists LIST_DIRECTORIES false "${src_root_path}/*.cpp" "
 source_group(TREE ${src_root_path} FILES ${source_lists})
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/ui/include")                                    # 修复 Qt Design 使用提升自定义控件后， MinGW 找不到而编译失败; 且 MSVC 和 MinGW 使用提升时候，都不需要加上 相对路径
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/basics")
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/../windows_rect/include")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/xwidgets/include")
 include_directories("${CMAKE_SOURCE_DIR}/tripartite/QHotkey")
 include_directories("${CMAKE_SOURCE_DIR}/tripartite/include/json")

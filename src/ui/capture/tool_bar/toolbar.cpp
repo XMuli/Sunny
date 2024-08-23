@@ -64,10 +64,12 @@ void ToolBar::initUI()
         }
     }
 
-    for (auto& line : findChildren<QFrame*>()) {
-        if (line == ui->verFrame) continue;
-        else line->setFixedHeight(ICON_SIZE - 2 * ICON_PADDING);
-    }
+    for (auto& line : ui->topDlg->findChildren<VerLineWithSpace*>())
+        line->setFixedHeight(ICON_SIZE - 2 * ICON_PADDING);
+
+    const QStringList& fontSize = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16", "20", "24", "32", "40", "48", "60", "72"};
+    ui_bottom_bar->cbb_font_size->addItems(fontSize);
+    ui_bottom_bar->cbb_font_size->setCurrentText(fontSize.at(9));
 
     ui_bottom_bar->grp_rectangle->setExclusive();
     ui_bottom_bar->grp_ellipse->setExclusive();
@@ -77,6 +79,14 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_text->onlyTextEditDlg();
     ui_bottom_bar->grp_serial->setExclusive();
     ui_bottom_bar->grp_point->setExclusive();
+
+    // 用户初次点击查看的效果
+    ui_bottom_bar->grp_ellipse->hide();
+    ui_bottom_bar->grp_arrow->hide();
+    ui_bottom_bar->grp_marken_pen->hide();
+    ui_bottom_bar->grp_mosaic->hide();
+    ui_bottom_bar->grp_text->hide();
+    ui_bottom_bar->grp_serial->hide();
 
     adjustSize();
 }

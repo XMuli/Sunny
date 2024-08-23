@@ -49,6 +49,7 @@ set(xwidgets_files
     xwidgets/include/horspacerline.h
     xwidgets/include/verspacerline.h
     xwidgets/include/groupdlg.h
+    xwidgets/include/verlinewithspace.h
 
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
@@ -58,6 +59,7 @@ set(xwidgets_files
     xwidgets/sources/horspacerline.cpp
     xwidgets/sources/verspacerline.cpp
     xwidgets/sources/groupdlg.cpp
+    xwidgets/sources/verlinewithspace.cpp
 )
 
 set(src_files
@@ -197,7 +199,6 @@ message("-->qm_files: ${qm_files}")
 #***************************************************************************************************************************
 
 add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
-    xwidgets/include/verlinewithspace.h xwidgets/include/verlinewithspace.cpp
     )
 target_link_libraries(${project_name} PRIVATE ${qt_version_moduls})
 

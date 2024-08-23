@@ -49,9 +49,9 @@ private slots:
     void onMouseMove(QMouseEvent *e);      //鼠标移动
 
 private:
-    // void dealMousePressEvent(QMouseEvent *e);
-    // void dealMouseReleaseEvent(QMouseEvent *e);
-    // void dealMouseMoveEvent(QMouseEvent *e);
+    void dealMousePressEvent(QMouseEvent *e);
+    void dealMouseReleaseEvent(QMouseEvent *e);
+    void dealMouseMoveEvent(QMouseEvent *e);
 
 private:
     Ui::CaptureLogDlg*         ui_logDlg;
@@ -63,6 +63,7 @@ private:
     bool                       m_bFistUse;       // true-已经按下; false-还没有按过 是否按下过第一次
     bool                       m_bAutoDetectRect;    // 是否自动监测矩形
     ActionType                 m_actType;         // 当前的操作状态
+    Node                       m_node;               // 一次操作的集合
 
     QList<QScreen *>           m_screens;
     QScreen*                   m_mainScrn;

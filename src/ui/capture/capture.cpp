@@ -34,7 +34,7 @@ Capture::Capture(QWidget *parent)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
     , m_bakgPixItem(new QGraphicsPixmapItem())
-    , m_bar(new ToolBar(nullptr))
+    , m_bar(new ToolBar(nullptr))  // 使用 this 为父对象，则用后面可解透明效果 m_bar->setStyleSheet("background-color: white;");
     , m_bFistUse(true)
     , m_bAutoDetectRect(true)
     , m_actType(ActionType::AT_wait)
@@ -55,12 +55,14 @@ Capture::Capture(QWidget *parent)
      *  QGraphicsRectItem* rectItem = new QGraphicsRectItem(); m_scene->addItem(rectItem);*/
     // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
     // proxy->setZValue(10);  // Ensure it's above other items
+    logDlg->setStyleSheet("background-color: gray;");
     logDlg->resize(600, 1000);
     logDlg->move(100, 1000);
     logDlg->raise();
     logDlg->show();
     //-------------------------------------------------
     m_bar->show();
+    m_bar->raise();
     m_bar->move(300, 300);
 
     connect(m_view, &ZGraphicsView::sigMousePress, this, &Capture::onMousePress);
@@ -219,30 +221,58 @@ void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
 void Capture::onMousePress(QMouseEvent *e)
 {
     if (e->button() != Qt::LeftButton) return;
+    dealMousePressEvent(e);
 
 }
 
 void Capture::onMouseRelease(QMouseEvent *e)
 {
     if (e->button() != Qt::LeftButton) return;
+    dealMouseReleaseEvent(e);
 }
 
 void Capture::onMouseMove(QMouseEvent *e)
 {
     QPoint point=e->pos();  //QGraphicsView的坐标
     QPointF scenePos = m_view->mapToScene(point);
+    dealMouseMoveEvent(e);
 
-#define BOOL_QSTRING(b) b ? "true" : "false"
+    {
+        #define BOOL_QSTRING(b) b ? "true" : "false"
 
-    QString t1 = QString("Relative: (%1, %2)   Absolute: (%3, %4)\n"
-            "m_bFistUse:%5  m_bAutoDetectRect:%6 m_actType:%7\n")
-        .arg(e->x()).arg(e->y()).arg(scenePos.x()).arg(scenePos.y())
-        .arg(m_bFistUse).arg(BOOL_QSTRING(m_bAutoDetectRect)).arg(actionTypeToString(m_actType));
+        QString t1 = QString("Relative: (%1, %2)   Absolute: (%3, %4)\n"
+                             "m_bFistUse:%5  m_bAutoDetectRect:%6 m_actType:%7\n")
+                         .arg(e->x()).arg(e->y()).arg(scenePos.x()).arg(scenePos.y())
+                         .arg(m_bFistUse).arg(BOOL_QSTRING(m_bAutoDetectRect)).arg(actionTypeToString(m_actType));
 
-    QString t2 = QString("hasMouseTracking:%1\n"
-                         "m_view->hasMouseTracking:%2\n")
-                     .arg(BOOL_QSTRING(hasMouseTracking()))
-                     .arg(BOOL_QSTRING(m_view->hasMouseTracking()));
-    ui_logDlg->plainTextEdit->setPlainText(t1 + t2);
+        QString t2 = QString("hasMouseTracking:%1\n"
+                             "m_view->hasMouseTracking:%2\n")
+                         .arg(BOOL_QSTRING(hasMouseTracking()))
+                         .arg(BOOL_QSTRING(m_view->hasMouseTracking()));
+        ui_logDlg->plainTextEdit->setPlainText(t1 + t2);
+
+    }
+
+}
+
+void Capture::dealMousePressEvent(QMouseEvent *e)
+{
+    m_view->setMouseTracking(false);
+    setMouseTracking(false);
+    m_node.p1 = e->pos();
+    m_node.p2 = e->pos();
+    m_node.p3 = e->pos();
+}
+
+void Capture::dealMouseReleaseEvent(QMouseEvent *e)
+{
+    m_node.p2 = e->pos();
+    m_node.p3 = e->pos();
+}
+
+void Capture::dealMouseMoveEvent(QMouseEvent *e)
+{
+    m_node.p2 = e->pos();
+    m_node.p3 = e->pos();
 }
 

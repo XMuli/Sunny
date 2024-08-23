@@ -11,6 +11,7 @@
 #include <QPointer>
 #include <QScreen>
 #include <QGuiApplication>
+#include "../helper/paintbarhelper.h"
 
 namespace Ui {
 class ToolBar;
@@ -29,9 +30,15 @@ public:
 
 private:
     void initUI();
+    QList<QToolButton*> childrenTopBtn();
+    QList<QWidget*> childrenBottomDlg();
+
+    bool topBtnHasChecked();                   // 检测上面按钮是否有被按下
+    void switchBottomDlg(const PaintType type, const bool colorPickVisible = true);
 
 public slots:
     void onTopBtn();
+    void onButtonBtn();
 
 private:
     Ui::ToolBar    *ui;

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1551</width>
+    <width>1961</width>
     <height>68</height>
    </rect>
   </property>
@@ -393,6 +393,16 @@
         <property name="icon">
          <iconset resource="../../../resources/resources.qrc">
           <normaloff>:/images/bottom_top/strikeout.svg</normaloff>:/images/bottom_top/strikeout.svg</iconset>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFontComboBox" name="fcb_font_family"/>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cbb_font_size">
+        <property name="editable">
+         <bool>true</bool>
         </property>
        </widget>
       </item>

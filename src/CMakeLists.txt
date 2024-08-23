@@ -70,6 +70,7 @@ set(src_files
     ui/capture/capture.h
     ui/capture/capture.cpp
 
+
     ui/capture/item/zgraphicsview.h
     ui/capture/item/zgraphicsview.cpp
     ui/capture/item/axesitem.h
@@ -86,6 +87,7 @@ set(src_files
     ui/capture/helper/paintbarhelper.cpp
     ui/capture/helper/capturehelper.h
     ui/capture/helper/capturehelper.cpp
+    ui/capture/helper/capture_log_dlg.ui
 
     ui/test/mydebugui.h
     ui/test/mydebugui.cpp
@@ -204,8 +206,7 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
-    )
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
 
 
 

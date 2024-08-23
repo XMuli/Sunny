@@ -1,4 +1,5 @@
 #include "capture.h"
+#include "./helper/ui_capture_log_dlg.h"
 #include <QVBoxLayout>
 #include <QGraphicsRectItem>
 #include <QGraphicsScene>
@@ -29,24 +30,29 @@
 
 Capture::Capture(QWidget *parent)
     : QWidget(parent)
+    , ui_logDlg(new Ui::CaptureLogDlg)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
     , m_bakgPixItem(new QGraphicsPixmapItem())
     , m_bar(new ToolBar(nullptr))
+    , m_bFistUse(true)
+    , m_bAutoDetectRect(true)
     , m_actType(ActionType::AT_wait)
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())
     , m_vdRect(m_mainScrn->virtualGeometry())
-    , m_btn(new QPushButton("Coordinates", nullptr))
 {
     initUI();
     originalPixmap();
 
-    QGraphicsProxyWidget* proxy = m_scene->addWidget(m_btn);
+
+    QWidget* logDlg = new QWidget(nullptr);
+    ui_logDlg->setupUi(logDlg);
+    QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
     proxy->setZValue(10);  // Ensure it's above other items
-    m_btn->resize(1000, 50);
-    m_btn->move(100, 200);
-    m_btn->raise();
+    logDlg->resize(600, 1000);
+    logDlg->move(100, 1000);
+    logDlg->raise();
 
     //-------------------------------------------------
     m_bar->show();
@@ -55,6 +61,18 @@ Capture::Capture(QWidget *parent)
     connect(m_view, &ZGraphicsView::sigMousePress, this, &Capture::onMousePress);
     connect(m_view, &ZGraphicsView::sigMouseRelease, this, &Capture::onMouseRelease);
     connect(m_view, &ZGraphicsView::sigMouseMove, this, &Capture::onMouseMove);
+
+
+    //-------------------------------------------------
+    // if (m_actType == ActionType::AT_wait) {
+    //     if (m_bAutoDetectRect) {
+    //         m_actType = ActionType::AT_picking_detection_windows_rect;
+    //         setMouseTracking(true);
+    //     } else {
+    //         m_actType = ActionType::AT_picking_custom_rect;
+    //         setMouseTracking(true);
+    //     }
+    // }
 }
 
 Capture::~Capture()
@@ -119,7 +137,7 @@ void Capture::initUI()
     m_view->setRenderHint(QPainter::Antialiasing);
     m_view->setRenderHint(QPainter::SmoothPixmapTransform);
     // m_view->setCursor(Qt::CrossCursor);                          //设置鼠标光标
-    m_view->setMouseTracking(true);                              //设置鼠标跟踪
+    // m_view->setMouseTracking(true);                              //设置鼠标跟踪
     m_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);   // 关闭水平和垂直滚动条
     m_view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_view->setDragMode(QGraphicsView::RubberBandDrag);             //设置拖动模式, 可以框选图形
@@ -195,20 +213,20 @@ void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
 
 void Capture::onMousePress(QMouseEvent *e)
 {
+    if (e->button() != Qt::LeftButton) return;
 
 }
 
 void Capture::onMouseRelease(QMouseEvent *e)
 {
-
+    if (e->button() != Qt::LeftButton) return;
 }
 
 void Capture::onMouseMove(QMouseEvent *e)
 {
     QPoint point=e->pos();  //QGraphicsView的坐标
     QPointF scenePos = m_view->mapToScene(point);
-
-    m_btn->setText(QString("Relative: (%1, %2)\nAbsolute: (%3, %4)")
+    ui_logDlg->plainTextEdit->setPlainText(QString("Relative: (%1, %2)\nAbsolute: (%3, %4)")
                        .arg(e->x()).arg(e->y())
                        .arg(scenePos.x()).arg(scenePos.y()));
 }

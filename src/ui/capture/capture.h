@@ -20,6 +20,8 @@
 #include <QString>
 #include <QDebug>
 #include "item/zgraphicsview.h"
+#include "./tool_bar/toolbar.h"
+#include "./helper/capturehelper.h"
 
 class Capture : public QWidget
 {
@@ -37,12 +39,17 @@ private:
     void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
 
 private slots:
+    void onMousePress(QMouseEvent *e);      // 实际的此函数的重载鼠标相关
+    void onMouseRelease(QMouseEvent *e);      //鼠标移动
     void onMouseMove(QMouseEvent *e);      //鼠标移动
 
 private:
     ZGraphicsView*             m_view;
     QGraphicsScene*            m_scene;
     QGraphicsPixmapItem*       m_bakgPixItem;
+    QPointer<ToolBar>          m_bar;
+
+    ActionType                 m_actType;         // 当前的操作状态
 
     QList<QScreen *>           m_screens;
     QScreen*                   m_mainScrn;

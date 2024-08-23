@@ -50,6 +50,7 @@ set(xwidgets_files
     xwidgets/include/verspacerline.h
     xwidgets/include/groupdlg.h
     xwidgets/include/verlinewithspace.h
+    xwidgets/include/xtextedit.h
 
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
@@ -60,6 +61,7 @@ set(xwidgets_files
     xwidgets/sources/verspacerline.cpp
     xwidgets/sources/groupdlg.cpp
     xwidgets/sources/verlinewithspace.cpp
+    xwidgets/sources/xtextedit.cpp
 )
 
 set(src_files
@@ -82,6 +84,8 @@ set(src_files
     ui/capture/helper/absbtnsctrl.cpp
     ui/capture/helper/paintbarhelper.h
     ui/capture/helper/paintbarhelper.cpp
+    ui/capture/helper/capturehelper.h
+    ui/capture/helper/capturehelper.cpp
 
     ui/test/mydebugui.h
     ui/test/mydebugui.cpp

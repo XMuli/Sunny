@@ -32,12 +32,12 @@ int main(int argc, char* argv[])
     TRAY;
     // TRAY.openWindow();
 
-    // Capture capture;
-    // capture.show();
+    Capture capture;
+    capture.show();
 
-    ToolBar toolBar;
+    // ToolBar toolBar;
     // toolBar.adjustSize();
-    toolBar.show();
+    // toolBar.show();
 
     systemSemaphore.release();
     return a.exec();

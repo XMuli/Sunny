@@ -40,6 +40,8 @@ ToolBar::~ToolBar()
 
 void ToolBar::initUI()
 {
+    setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | windowFlags());
+
     const double& scal = dpiScale(qGuiApp->screenAt(QCursor::pos()));
     const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
 
@@ -193,9 +195,8 @@ void ToolBar::onTopBtn()
         ui->bottomDlg->setVisible(topHasChecked);
     }
 
-
     adjustSize();
-    qDebug() << "------------->onBtnReleased:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
+    qDebug() << "onTopBtn:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
 }
 
 void ToolBar::onButtonBtn()

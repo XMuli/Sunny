@@ -32,6 +32,8 @@ Capture::Capture(QWidget *parent)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
     , m_bakgPixItem(new QGraphicsPixmapItem())
+    , m_bar(new ToolBar(nullptr))
+    , m_actType(ActionType::AT_wait)
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())
     , m_vdRect(m_mainScrn->virtualGeometry())
@@ -46,12 +48,19 @@ Capture::Capture(QWidget *parent)
     m_btn->move(100, 200);
     m_btn->raise();
 
+    //-------------------------------------------------
+    m_bar->show();
+    m_bar->move(300, 300);
+
+    connect(m_view, &ZGraphicsView::sigMousePress, this, &Capture::onMousePress);
+    connect(m_view, &ZGraphicsView::sigMouseRelease, this, &Capture::onMouseRelease);
     connect(m_view, &ZGraphicsView::sigMouseMove, this, &Capture::onMouseMove);
 }
 
 Capture::~Capture()
 {
     // m_view + m_scene: The view and scene are managed by the parent, no need to delete explicitly
+    if (m_bar) m_bar->deleteLater();
 }
 
 void Capture::initUI()
@@ -65,7 +74,7 @@ void Capture::initUI()
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 #endif
 
-#ifdef HALF_SCRN_DEVELOP
+#ifdef QT_DEBUG
     setWindowFlag(Qt::WindowStaysOnTopHint, false);
     if (m_screens.size() == 1) {
         m_vdRect.setWidth(m_vdRect.width() / 2);
@@ -182,6 +191,16 @@ void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
     // m_scene->addItem(item);       //添加到场景
     m_scene->clearSelection();
     // item->setSelected(true);
+}
+
+void Capture::onMousePress(QMouseEvent *e)
+{
+
+}
+
+void Capture::onMouseRelease(QMouseEvent *e)
+{
+
 }
 
 void Capture::onMouseMove(QMouseEvent *e)

@@ -68,9 +68,6 @@ private:
     QScreen*                   m_mainScrn;
     QPixmap                    m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
     QRect                      m_vdRect;             // virtual Desktop Rect;
-    // test
-    // QPushButton*               m_btn;  // test temp
-
 };
 
 #endif // CAPTURE_H

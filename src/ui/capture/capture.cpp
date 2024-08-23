@@ -45,15 +45,20 @@ Capture::Capture(QWidget *parent)
     initUI();
     originalPixmap();
 
-
-    QWidget* logDlg = new QWidget(nullptr);
+    QWidget* logDlg = new QWidget(this);
     ui_logDlg->setupUi(logDlg);
-    QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
-    proxy->setZValue(10);  // Ensure it's above other items
+    /*! 操蛋，如果 view 添加 QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
+     *  那么就会默认实际上有鼠标中跟踪的效果，但是打印又显示 view 鼠标跟踪是 false，就是这么奇怪；
+     *
+     *  注释下面代码就好了，且 添加如下面代码，则不影响 view 鼠标跟踪的开关效果：
+     *  AxesItem* axesItem = new AxesItem(); m_scene->addItem(axesItem);
+     *  QGraphicsRectItem* rectItem = new QGraphicsRectItem(); m_scene->addItem(rectItem);*/
+    // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
+    // proxy->setZValue(10);  // Ensure it's above other items
     logDlg->resize(600, 1000);
     logDlg->move(100, 1000);
     logDlg->raise();
-
+    logDlg->show();
     //-------------------------------------------------
     m_bar->show();
     m_bar->move(300, 300);
@@ -64,15 +69,15 @@ Capture::Capture(QWidget *parent)
 
 
     //-------------------------------------------------
-    // if (m_actType == ActionType::AT_wait) {
-    //     if (m_bAutoDetectRect) {
-    //         m_actType = ActionType::AT_picking_detection_windows_rect;
-    //         setMouseTracking(true);
-    //     } else {
-    //         m_actType = ActionType::AT_picking_custom_rect;
-    //         setMouseTracking(true);
-    //     }
-    // }
+    if (m_actType == ActionType::AT_wait) {
+        if (m_bAutoDetectRect) {
+            m_actType = ActionType::AT_picking_detection_windows_rect;
+            setMouseTracking(true);
+        } else {
+            m_actType = ActionType::AT_picking_custom_rect;
+            setMouseTracking(true);
+        }
+    }
 }
 
 Capture::~Capture()
@@ -137,7 +142,7 @@ void Capture::initUI()
     m_view->setRenderHint(QPainter::Antialiasing);
     m_view->setRenderHint(QPainter::SmoothPixmapTransform);
     // m_view->setCursor(Qt::CrossCursor);                          //设置鼠标光标
-    // m_view->setMouseTracking(true);                              //设置鼠标跟踪
+    m_view->setMouseTracking(true);                              //设置鼠标跟踪
     m_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);   // 关闭水平和垂直滚动条
     m_view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_view->setDragMode(QGraphicsView::RubberBandDrag);             //设置拖动模式, 可以框选图形
@@ -226,8 +231,18 @@ void Capture::onMouseMove(QMouseEvent *e)
 {
     QPoint point=e->pos();  //QGraphicsView的坐标
     QPointF scenePos = m_view->mapToScene(point);
-    ui_logDlg->plainTextEdit->setPlainText(QString("Relative: (%1, %2)\nAbsolute: (%3, %4)")
-                       .arg(e->x()).arg(e->y())
-                       .arg(scenePos.x()).arg(scenePos.y()));
+
+#define BOOL_QSTRING(b) b ? "true" : "false"
+
+    QString t1 = QString("Relative: (%1, %2)   Absolute: (%3, %4)\n"
+            "m_bFistUse:%5  m_bAutoDetectRect:%6 m_actType:%7\n")
+        .arg(e->x()).arg(e->y()).arg(scenePos.x()).arg(scenePos.y())
+        .arg(m_bFistUse).arg(BOOL_QSTRING(m_bAutoDetectRect)).arg(actionTypeToString(m_actType));
+
+    QString t2 = QString("hasMouseTracking:%1\n"
+                         "m_view->hasMouseTracking:%2\n")
+                     .arg(BOOL_QSTRING(hasMouseTracking()))
+                     .arg(BOOL_QSTRING(m_view->hasMouseTracking()));
+    ui_logDlg->plainTextEdit->setPlainText(t1 + t2);
 }
 

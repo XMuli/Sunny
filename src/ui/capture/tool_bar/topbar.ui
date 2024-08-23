@@ -79,7 +79,7 @@
      </property>
      <property name="icon">
       <iconset resource="../../../resources/resources.qrc">
-       <normaloff>:/images/bottom_top/arrow.svg</normaloff>:/images/bottom_top/arrow.svg</iconset>
+       <normaloff>:/images/top_bar/arrow.svg</normaloff>:/images/top_bar/arrow.svg</iconset>
      </property>
      <property name="checkable">
       <bool>true</bool>

@@ -11,6 +11,7 @@
 #include <QPointer>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QDebug>
 #include "colorpicker.h"
 #include "groupdlg.h"
 #include "verlinewithspace.h"
@@ -28,15 +29,28 @@ struct TopBarData
     QToolButton* tb = nullptr;   // 对应的点击按钮
 
     TopBarData(PaintType type, QToolButton* tb = nullptr) : type(type), tb(tb)  {}
+
+    void printfInfo() const {
+        qDebug() << "-------------------TopBarData-------------------";
+        qDebug() << "Type:" << static_cast<int>(type) << "tb:" << tb;
+    }
 };
 
 struct BottomBarData
 {
     PaintType    type;
+    int          id = -1;
+    bool         checked = false;
     GroupDlg*    dlg = nullptr;
     ColorPicker* colorDlg = nullptr;  // nullptr-则是点击GroupDlg; 非nullptr-点击ColorPicker
 
-    BottomBarData(PaintType type, GroupDlg* dlg = nullptr, ColorPicker* colorDlg = nullptr) : type(type), dlg(dlg), colorDlg(colorDlg) {}
+    BottomBarData(PaintType type, int id, bool checked, GroupDlg* dlg = nullptr, ColorPicker* colorDlg = nullptr)
+        : type(type), id(id), checked(checked), dlg(dlg), colorDlg(colorDlg) {}
+
+    void printfInfo() const {
+        qDebug() << "-------------------BottomBarData-------------------";
+        qDebug() << "Type:" << static_cast<int>(type) << "id:" << id << "checked:" << checked << "dlg:" << dlg << "colorDlg:" << colorDlg;
+    }
 };
 
 
@@ -48,9 +62,6 @@ public:
     explicit ToolBar(QWidget *parent = nullptr);
     ~ToolBar();
 
-signals:
-    void sigTopBar(const TopBarData& date);
-    void sigBottomBar(const BottomBarData& date);
 
 private:
     void initUI();
@@ -64,6 +75,11 @@ private:
 public slots:
     void onTopBtn();
     void onBottomBtn(int id, bool checked);
+
+signals:
+    void sigTopBar(const TopBarData& date);
+    void sigBottomBar(const BottomBarData& date);
+
 
 private:
     Ui::ToolBar    *ui;

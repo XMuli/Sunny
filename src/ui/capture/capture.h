@@ -40,6 +40,7 @@ public:
 
 private:
     void initUI();
+    void initConnect();
     void originalPixmap();
     QScreen* currentScreen(const QPoint &pos = QCursor::pos()) const;
 
@@ -61,6 +62,10 @@ private slots:
     void onMousePress(QMouseEvent *e);      // 实际的此函数的重载鼠标相关
     void onMouseRelease(QMouseEvent *e);      //鼠标移动
     void onMouseMove(QMouseEvent *e);      //鼠标移动
+
+public slots:
+    void onTopBar(const TopBarData& date);
+    void onBottomBar(const BottomBarData& date);
 
 private:
     void dealMousePressEvent(QMouseEvent *e);

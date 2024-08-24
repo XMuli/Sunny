@@ -39,17 +39,18 @@ void GroupDlg::onlyTextEditDlg()
     QList<QToolButton*> list = findChildren<QToolButton*>();
     qDebug() << "it:" << list;
 
+    int idx = 1;
     for (QToolButton* it : list) {
-        // m_group->addButton(it);
+        m_group->addButton(it, idx++);
         it->setCheckable(true);
         it->setChecked(false);
 
-        connect(it, &QToolButton::clicked, this, [it](bool checked){
+        connect(it, &QToolButton::clicked, this, [it, this](bool checked){
             const QString path = ":/images/bottom_top/" + it->text();
             QIcon origIcon(path);
             QIcon newIcon(changedSVGColor(path, highlightColor(), it->iconSize()));
-
             it->setIcon(checked ? newIcon : origIcon);
+            emit idToggled(m_group->id(it), it->isChecked());
             qDebug() << "it:" << it << "isCheckable:" << it->isCheckable() << "" << it->isChecked() << "text:" << it->text();
         });
     }

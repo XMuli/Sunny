@@ -194,6 +194,13 @@ void Capture::initUI()
     AxesItem* axesItem = new AxesItem();
     m_scene->addItem(axesItem);
 
+    initConnect();
+}
+
+void Capture::initConnect()
+{
+    connect(m_bar, &ToolBar::sigTopBar, this, &Capture::onTopBar);
+    connect(m_bar, &ToolBar::sigBottomBar, this, &Capture::onBottomBar);
 }
 
 void Capture::originalPixmap()
@@ -344,6 +351,16 @@ void Capture::onMouseMove(QMouseEvent *e)
 {
     dealMouseMoveEvent(e);
     updateView(e);
+}
+
+void Capture::onTopBar(const TopBarData &date)
+{
+    date.printfInfo();
+}
+
+void Capture::onBottomBar(const BottomBarData &date)
+{
+    date.printfInfo();
 }
 
 void Capture::dealMousePressEvent(QMouseEvent *e)

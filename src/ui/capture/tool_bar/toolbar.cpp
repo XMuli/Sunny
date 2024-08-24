@@ -87,6 +87,16 @@ void ToolBar::initUI()
         }
     }
 
+    // 点击二级工具栏时，发射对应信号时候会被使用
+    ui_bottom_bar->grp_rectangle->setProperty("type", int(PaintType::PT_rectangle));
+    ui_bottom_bar->grp_ellipse->setProperty("type", int(PaintType::PT_ellipse));
+    ui_bottom_bar->grp_arrow->setProperty("type", int(PaintType::PT_arrow));
+    ui_bottom_bar->grp_marken_pen->setProperty("type", int(PaintType::PT_marker_pen));
+    ui_bottom_bar->grp_mosaic->setProperty("type", int(PaintType::PT_mosaic));
+    ui_bottom_bar->grp_text->setProperty("type", int(PaintType::PT_text));
+    ui_bottom_bar->grp_serial->setProperty("type", int(PaintType::PT_serial));
+    ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
+
     // 用户初次点击查看的效果
     ui_bottom_bar->grp_ellipse->hide();
     ui_bottom_bar->grp_arrow->hide();
@@ -202,16 +212,19 @@ void ToolBar::onTopBtn()
 
     emit sigTopBar(TopBarData(type, btn));
     adjustSize();
-    qDebug() << "btn:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
+    // qDebug() << "---@1-->btn:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
 }
 
 void ToolBar::onBottomBtn(int id, bool checked)
 {
     GroupDlg* dlg = qobject_cast<GroupDlg*>(sender());
     ColorPicker* colorDlg = qobject_cast<ColorPicker*>(sender());
-    qDebug() << "dlg:" << dlg << "colorDlg:" << colorDlg << "id:" << id << "checked:" << checked;
+    // qDebug() << "---@2-->dlg:" << dlg << "colorDlg:" << colorDlg << "id:" << id << "checked:" << checked;
 
+    if (dlg) {
+        PaintType type = static_cast<PaintType>(dlg->property("type").toInt());
+        emit sigBottomBar(BottomBarData(type, id, checked, dlg, colorDlg));
+    } else if (colorDlg) {
 
-    if (!dlg) return;
-    if (!colorDlg) return;
+    }
 }

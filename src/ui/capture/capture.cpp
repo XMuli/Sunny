@@ -59,7 +59,7 @@ Capture::Capture(QWidget *parent)
     // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
     // proxy->setZValue(10);  // Ensure it's above other items
     logDlg->setStyleSheet("background-color: white;");
-    logDlg->resize(800, 1000);
+    logDlg->resize(1400, 1000);
     logDlg->move(100, 1000);
     logDlg->raise();
     logDlg->show();
@@ -301,7 +301,18 @@ void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
                      .arg(m_node.absoluteRect.x()).arg(m_node.absoluteRect.y()).arg(m_node.absoluteRect.width()).arg(m_node.absoluteRect.height())
                      .arg(m_node.trackPos.size());
 
-    ui_logDlg->plainTextEdit->setPlainText(t1 + t2 + t3 + t4);
+    QString str1;
+    QDebug debug(&str1);
+    debug << "\n\n---------------m_paintNode---------------\n[node] p1:" << m_paintNode.node.p1 << "p2:" << m_paintNode.node.p2 << "p3:" << m_paintNode.node.p3 << "\n"
+          << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect << "\n"
+          << "item:" << m_paintNode.item << "\n"
+          << "visible:" << m_paintNode.visible << "    " << "id:" << m_paintNode.id << "    " << "pointWidth:" << m_paintNode.pointWidth << "\n"
+          << "pen:" << m_paintNode.pen << "    " << "brush:" << m_paintNode.brush << "\n"
+          << "fuzzyMosaic:" << m_paintNode.fuzzyMosaic << "    " << "fuzzyBlur:" << m_paintNode.fuzzyBlur << "\n"
+          << "serialNode:" << m_paintNode.serialNode.printfInfo() << "\n"
+          << "editType:" << (int)m_paintNode.editType << "m_redo:" << m_redo.size() << "m_undo:" << m_undo.size();
+
+    ui_logDlg->plainTextEdit->setPlainText(t1 + t2 + t3 + t4 + str1);
 }
 
 
@@ -355,12 +366,102 @@ void Capture::onMouseMove(QMouseEvent *e)
 
 void Capture::onTopBar(const TopBarData &date)
 {
+    static PaintType paintType = PaintType::PT_rectangle;
+
+    qDebug() << "----------->1 onBottomBar()";
+    auto& type = date.type;
+    if (date.tb->isCheckable()) {
+
+        if (m_bar->dectTopBtnHasChecked()) {
+            m_view->setMouseTracking(true);
+
+            if (type != PaintType::PT_extract_text && type != PaintType::PT_img_translate) {
+                m_actType = ActionType::AT_drawing_shap; // 结合能够被按下的，默认假设为此，若是 text 下面单独赋值
+                setCursor(Qt::BlankCursor);  // 隐藏光标
+                // CJ.m_cd.isShowCollimatorCursor = true;
+            }
+
+            if (paintType == PaintType::PT_img_translate && type != PaintType::PT_img_translate) {
+                // m_imgTransGenPix = QPixmap();
+            } /*else if (paintType == PaintType::PT_ocr && type != PaintType::PT_ocr) {
+                update();
+            }*/
+
+
+            if (type == PaintType::PT_rectangle) {         m_paintNode.pst = PaintShapeType::PST_rect;
+            } else if (type == PaintType::PT_ellipse) {    m_paintNode.pst = PaintShapeType::PST_ellipse;
+            } else if (type == PaintType::PT_arrow) {      m_paintNode.pst = PaintShapeType::PST_arrow;
+            } else if (type == PaintType::PT_pencil) {     m_paintNode.pst = PaintShapeType::PST_manual_curve;
+            } else if (type == PaintType::PT_marker_pen) { m_paintNode.pst = PaintShapeType::PST_marker_pen;
+            } else if (type == PaintType::PT_mosaic) {     m_paintNode.pst = PaintShapeType::PST_mosaic;
+            } else if (type == PaintType::PT_text) {
+                m_paintNode.pst = PaintShapeType::PST_text;
+                m_actType = ActionType::AT_drawing_text; // 其它都默认是 ActionType::AT_drawing_shap， 故特殊，需要补一下
+                setCursor(Qt::IBeamCursor);
+                // CJ.m_cd.isShowCollimatorCursor = false;
+            } else if (type == PaintType::PT_serial) { m_paintNode.pst = PaintShapeType::PST_serial;
+            } else { m_paintNode.pst = PaintShapeType::PST_empty;
+            }
+
+        } else {  // 工具绘画的全部都没有选中了
+            // // fix: 文本编辑框有内容，但点击了取消绘画文本
+            // if (type == PaintType::PT_text && m_edit->isVisible()) {
+            //     m_paintNode.editType = EditType::ET_finish;
+            //     m_edit->clearFocus();
+            //     if (!m_edit->toPlainText().isEmpty()) {  // 不为空, 此时则直接入栈 push_back
+
+            //         m_paintNode.node.absoluteRect = QRect(m_node.pt, m_edit->rect().size());
+            //         m_paintNode.xTextEdit = showCreatorRichText(m_edit->document(), m_paintNode.node.absoluteRect, this);
+            //         qDebug() << "------$4--->m_edit->rect():" << m_edit->rect() << "m_paintNode.node.absoluteRect:" << m_paintNode.node.absoluteRect << "m_paintNode.xTextEdit:" << m_paintNode.xTextEdit;
+            //         m_edit->hide();
+            //         m_redo.push_back(m_paintNode);
+            //         autoDisableUndoAndRedo();
+            //     }
+            //     m_edit->setText("");
+            //     m_edit->hide();
+            // }
+
+            m_actType = ActionType::AT_wait;
+            m_view->setMouseTracking(true);
+        }
+
+    } else {
+        // 相应对应的槽函数
+        // if (type == PaintType::PT_ocr) {
+        //     btnOCR();
+        // } else if (type == PaintType::PT_pin) {
+        //     btnPin();
+        // } else if (type == PaintType::PT_undo) {
+        //     btnUndo();
+        //     update();
+        //     qDebug() << "----#a-->m_undo.size():" << m_undo.size() << "m_redo.size():" << m_redo.size();
+        // } else if (type == PaintType::PT_redo) {
+        //     btnRedo();
+        //     update();
+        //     qDebug() << "----#b-->m_undo.size():" << m_undo.size() << "m_redo.size():" << m_redo.size();
+        // } else if (type == PaintType::PT_save) {
+        //     btnSave();
+        // } else if (type == PaintType::PT_cancel) {
+        //     btnCancel();
+        // } else if (type == PaintType::PT_finish) {
+        //     btnFinish();
+        // } else {
+        //     qDebug() << "type is unknow PaintType!";
+        // }
+    }
+
+    // 优化, 不使用马赛克功能时候，就释放相关内存
+    paintType = type;
     date.printfInfo();
+    ui_logDlg->plainTextEdit->updateGeometry();
 }
 
 void Capture::onBottomBar(const BottomBarData &date)
 {
+    qDebug() << "----------->2 onBottomBar()";
+    m_paintNode.id = date.id;  // fix: 选中点的时候, 不能重设这个序号
     date.printfInfo();
+    ui_logDlg->plainTextEdit->updateGeometry();
 }
 
 void Capture::dealMousePressEvent(QMouseEvent *e)
@@ -418,7 +519,7 @@ void Capture::dealMousePressEvent(QMouseEvent *e)
         m_node.trackPos.clear();
         m_node.trackPos.emplace_back(m_node.p3);
         // m_paintNode.node = m_node;
-        // m_paintNode.bShow = true;
+        // m_paintNode.visible = true;
 
         // // 序号自增加
         // if (m_paintNode.pst == PaintShapeType::PST_serial) {
@@ -432,14 +533,14 @@ void Capture::dealMousePressEvent(QMouseEvent *e)
         //     setMosaicPix();  // 此刻需要准备好马赛克的原始素材，无论是 move/release 都是需要它
         // } else if (m_paintNode.pst == PaintShapeType::PST_text) {
 
-        //     if (m_paintNode.xTextEditType == XTextEditType::XTET_nullptr) { // 为 nullptr， 则初次创建
+        //     if (m_paintNode.editType == EditType::ET_nullptr) { // 为 nullptr， 则初次创建
         //         //                m_edit = new XTextEdit(this);
 
         //         qDebug() << "----#3.0----->m_edit:" << m_edit;
         //         m_edit->show();
         //         m_edit->move(m_node.p1);
         //         m_edit->setFocus();
-        //         m_paintNode.xTextEditType = XTextEditType::XTET_generated;
+        //         m_paintNode.editType = EditType::ET_generated;
 
         //         qDebug() << "----#3.1----->m_edit->hasFocus():" << m_edit->hasFocus();
         //     }
@@ -486,21 +587,21 @@ void Capture::dealMouseReleaseEvent(QMouseEvent *e)
         m_node.trackPos.emplace_back(m_node.p3);
         // 点位确定了之后，再来 push_bach
         m_paintNode.node = m_node;
-        m_paintNode.bShow = false;
+        m_paintNode.visible = false;
 
         if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
             // stashMosaicPixmap();
         } else if (m_paintNode.pst == PaintShapeType::PST_text) {
 
 
-            // if (m_paintNode.xTextEditType == XTextEditType::XTET_generated) {
+            // if (m_paintNode.editType == EditType::ET_generated) {
             //     m_node.pt = m_node.p2; // 保留之前的位置位置
-            //     m_paintNode.xTextEditType = XTextEditType::XTET_editing;
-            // } else if (m_paintNode.xTextEditType == XTextEditType::XTET_editing) {
+            //     m_paintNode.editType = EditType::ET_editing;
+            // } else if (m_paintNode.editType == EditType::ET_editing) {
 
             //     if (!m_edit->rect().contains(m_node.p2)) { // 点击在其外面，则此是旧的已经完成;
 
-            //         m_paintNode.xTextEditType = XTextEditType::XTET_finish;
+            //         m_paintNode.editType = EditType::ET_finish;
             //         m_edit->clearFocus();
             //         if (!m_edit->toPlainText().isEmpty()) {  // 不为空, 此时则直接入栈 push_back
 
@@ -520,25 +621,24 @@ void Capture::dealMouseReleaseEvent(QMouseEvent *e)
             //         m_edit->move(m_node.pt);
             //     }
 
-            // } else if (m_paintNode.xTextEditType == XTextEditType::XTET_finish) {
+            // } else if (m_paintNode.editType == EditType::ET_finish) {
             // } else {
-            //     qDebug() << "m_paintNode.xTextEditType is XTET_nullptr or other?";
+            //     qDebug() << "m_paintNode.editType is ET_nullptr or other?";
             // }
         }
 
 
         m_paintNode.node = m_node;
-        m_paintNode.bShow = false;
-        if (m_paintNode.pst != PaintShapeType::PST_text) { // 特例, PST_text 在 MousePress 里面去 push_back
-            m_redo.push_back(m_paintNode);
-            autoDisableUndoAndRedo();
-        }
+        m_paintNode.visible = false;
+
+        m_redo.push_back(m_paintNode);
+        autoDisableUndoAndRedo();
 
         // 归零可能会干扰下次操作的一些参数
-        m_node.trackPos.clear();
-        if (m_paintNode.xTextEditType == XTextEditType::XTET_finish) m_paintNode.xTextEditType = XTextEditType::XTET_nullptr;
-        m_paintNode.pixmap = QPixmap();    // fix: push_back 时候永远是最新的一个
-        qDebug() << "m_redo:" << m_redo.size();
+        // m_node.trackPos.clear();
+        // if (m_paintNode.editType == EditType::ET_finish) m_paintNode.editType = EditType::ET_nullptr;
+        // m_paintNode.pixmap = QPixmap();    // fix: push_back 时候永远是最新的一个
+        // qDebug() << "m_redo:" << m_redo.size();
 
         m_view->setMouseTracking(m_paintNode.pst == PaintShapeType::PST_text ? false : true);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
@@ -619,7 +719,7 @@ void Capture::dealMouseMoveEvent(QMouseEvent *e)
     } else if (m_actType == ActionType::AT_select_picked_rect) {
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap || m_actType == ActionType::AT_drawing_text) {
-        // if (m_paintNode.bShow)
+        // if (m_paintNode.visible)
         //     m_node.trackPos.emplace_back(m_node.p3);
 
         // const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
@@ -632,7 +732,7 @@ void Capture::dealMouseMoveEvent(QMouseEvent *e)
         // } else if (m_paintNode.pst == PaintShapeType::PST_text) {
 
         //     if (!m_edit || !m_edit->isVisible()) return;
-        //     if (m_paintNode.xTextEditType == XTextEditType::XTET_generated)
+        //     if (m_paintNode.editType == EditType::ET_generated)
         //         m_edit->move(m_node.p3);
         // }
 
@@ -655,9 +755,10 @@ void Capture::updateView(QMouseEvent *e)
     QPoint point=e->pos();  //QGraphicsView的坐标
     QPointF scenePos = m_view->mapToScene(point);
     printfDebug(e, scenePos);
-
-
-    m_dectRect->setRect(m_node.pickedRect);
+    // m_dectRect->setRect(m_node.pickedRect);
+    for (const auto& it : m_redo) {
+        drawShape(it, m_scene);
+    }
 
 
     m_view->update();

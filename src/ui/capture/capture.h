@@ -46,9 +46,7 @@ private:
 
     void firstRectNodesAssignmentNode();  // 枚举遍历的窗口信息，将第一个赋值给 m_node
     void rectNodesMapFromGlobal();
-
     void printfDebug(QMouseEvent *e, QPointF scenePos);
-
 
     void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
 

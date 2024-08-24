@@ -42,7 +42,7 @@ enum class PaintShapeType {
     PST_rect,
     PST_ellipse,
     PST_arrow,
-    PST_pen,
+    PST_manual_curve,   // 手绘曲线
     PST_marker_pen,
     PST_mosaic,
     PST_text,
@@ -109,6 +109,8 @@ struct Node
     std::vector<QPoint>   trackPos;             // move 累计的点
     QRect  pickedRect;                          // 初始绘画位置: 由 p1、p2 构成
     QRect  absoluteRect;                        // 绝对值矩形: 如拉伸时 pickedRect 的widget/height 可能为负数，此时就需要依靠它开show paintBtnsBar 等作为基准参考点
+
+    QString printfInfo();
 };
 
 
@@ -118,53 +120,35 @@ struct SerialNode
     QChar letter = 'a' - 1;
     int pointSize;
     QColor  background;
+
+    QString printfInfo();
 };
 
 // 完成一次操作, 需要执行两步骤: 1. 初次点击创建填写文字时候，可以随意拖曳位置 2. 必须掉此一次其外部窗口，才能够成为保存成功入栈
-enum class XTextEditType {
-    XTET_nullptr,    // 为空，此时还没有被创建 1 step
-    XTET_generated,  // 已 first 生成此对象  1 step
-    XTET_editing,    // 编辑文字中           2 step（分界点，用于判断使用）
-    XTET_finish      // 已经编辑完成且入栈    2 step
+enum class EditType {
+    ET_nullptr,    // 为空，此时还没有被创建 1 step
+    ET_generated,  // 已 first 生成此对象  1 step
+    ET_editing,    // 编辑文字中           2 step（分界点，用于判断使用）
+    ET_finish      // 已经编辑完成且入栈    2 step
 };
 
 struct PaintNode
 {
     Node node;
     QAbstractGraphicsShapeItem* item;
-    PaintShapeType pst = PaintShapeType::PST_empty;             // 当前绘画的图案枚举
-    bool bShow = false;                                         // true-在 paintEvent 中绘画;反之则不绘画
-
-    int     id = -1;                                            // PST_rect/PST_ellipse/PST_arrow/PST_pen?/PST_marker_pen/PST_mosaic/PST_serial
-    int     pixelatedFuzzy;                                     // PST_mosaic: mosaic、 blur    模糊值
-    int     smoothFuzzy;
-    int     markerPenWidth;                                     // 记号笔的宽度
-
-    QPixmap pixmap;
-                                                                // PST_text is TBD: 后面单独设计为一个富文本编辑框所需要的元素  ???
+    PaintShapeType              pst;             // 当前绘画的图案枚举
+    bool         visible;                                         // true-在 paintEvent 中绘画;反之则不绘画
+    int          id;                  // PST_rect/PST_ellipse/PST_arrow/PST_manual_curve?/PST_marker_pen/PST_mosaic/PST_serial  记号笔的宽度
+    int          pointWidth;           // 线宽 1 px- 也就点的宽度 pointWidth
+    QPen         pen;
+    QBrush       brush;
+    int          fuzzyMosaic;                    // PST_mosaic: mosaic、 blur    模糊值
+    int          fuzzyBlur;
     SerialNode   serialNode;                                    // PST_serial 序号相关
-//
-    XTextEdit *xTextEdit = nullptr;                             // true-显示； false-（如被撤销）就隐藏了
-    XTextEditType xTextEditType = XTextEditType::XTET_nullptr;
+    EditType     editType;
 
-    QPen pen;
-    QBrush brush;
-
-    void printf() const;
-    // 默认构造函数
-    PaintNode()
-        : pst(PaintShapeType::PST_empty)
-        , bShow(false)
-        , id(-1)
-        , pixelatedFuzzy(10)
-        , smoothFuzzy(10)
-        , markerPenWidth(25)
-        , xTextEditType(XTextEditType::XTET_nullptr)
-        , pen(Qt::red, 4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)
-        , brush(Qt::red, Qt::SolidPattern)
-    {
-        // 在此添加其他成员变量的初始化（如果有需要的话）
-    }
+    PaintNode();
+    QString printfInfo();
 };
 
 

@@ -25,6 +25,9 @@
 #include <QApplication>
 #include <QDesktopWidget>
 #include <QFontMetrics>
+#include <QDebug>
+#include <QTextStream>
+#include <QString>
 #include "xtextedit.h"
 #include "./paintbarhelper.h"
 // #include "configmanager.h"
@@ -91,8 +94,8 @@ QString paintShapeTypeToString(PaintShapeType pst)
         return "PST_ellipse";
     case PaintShapeType::PST_arrow:
         return "PST_arrow";
-    case PaintShapeType::PST_pen:
-        return "PST_pen";
+    case PaintShapeType::PST_manual_curve:
+        return "PST_manual_curve";
     case PaintShapeType::PST_marker_pen:
         return "PST_marker_pen";
     case PaintShapeType::PST_mosaic:
@@ -317,7 +320,7 @@ void drawShape(const PaintNode &paintNode, QGraphicsScene* scene, const bool &is
         // } else if (paintNode.id == 2) {
         // }
 
-    } else if (paintNode.pst == PaintShapeType::PST_pen) {
+    } else if (paintNode.pst == PaintShapeType::PST_manual_curve) {
         // view.setPen(paintNode.pen);
         // view.setBrush(Qt::NoBrush);
         // const auto& trackPos = paintNode.node.trackPos;
@@ -444,9 +447,6 @@ void drawShape(const PaintNode &paintNode, QGraphicsScene* scene, const bool &is
     } else {
         qDebug() << "paintNode.pst is PST_empty!";
     }
-
-    // view.restore();
-
 }
 
 
@@ -528,35 +528,34 @@ QPixmap monitoredDesktopPixmap(const QRect &rect)
     return pixmap;
 }
 
-void PaintNode::printf() const
+PaintNode::PaintNode()
+    : item(nullptr)
+    , pst(PaintShapeType::PST_empty)
+    , visible(false)
+    , id(-1)
+    , pointWidth(1)
+    , pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)          // pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)   Qt::NoPen
+    , brush(Qt::red, Qt::SolidPattern)                                              // brush(Qt::red, Qt::SolidPattern)   Qt::NoBrush
+    , editType(EditType::ET_nullptr)
 {
-    qDebug() << "pst:" << paintShapeTypeToString(pst) << "bShow:" << bShow
-             << "&pixmap:" << &pixmap << "pixmap:" << pixmap;
-
-    const auto& p1 = node.p1;
-    const auto& p2 = node.p2;
-    const auto& p3 = node.p3;
-    const auto& pt = node.pt;
-    const auto& pickedRect = node.pickedRect;
-    const auto& absoluteRect = node.absoluteRect;
-
-    qDebug() << QString("p1(%1, %2) p2(%3, %4) p3(%5, %6) pt(%7, %8)")
-                    .arg(p1.x()).arg(p1.y())
-                    .arg(p2.x()).arg(p2.y())
-                    .arg(p3.x()).arg(p3.y())
-                    .arg(pt.x()).arg(pt.y());
-
-    qDebug() << QString("pickedRect(%1, %2, %3 * %4) absoluteRect(%5, %6, %7 * %8)\n\n")
-                    .arg(pickedRect.x()).arg(pickedRect.y()).arg(pickedRect.width()).arg(pickedRect.height())
-                    .arg(absoluteRect.x()).arg(absoluteRect.y()).arg(absoluteRect.width()).arg(absoluteRect.height());
 }
 
+QString PaintNode::printfInfo()
+{
+    QString debugString;
+    QDebug debug(&debugString);
+    debug << item;
+
+    QString t1 = QString("\nitem:%1    pst:%2    visible:%3\n").arg(debugString).arg(paintShapeTypeToString(pst)).arg(visible);
+    QString t2 = node.printfInfo();
+    return t1 + t2;
+}
 
 
 XTextEdit* showCreatorRichText(const QTextDocument* doc, const QRect& rect, QWidget *w)
 {
     XTextEdit* newEdit = nullptr;
-    if (!doc || doc->isEmpty()) return newEdit;      //    if (paintNode.xTextEditType != XTextEditType::XTET_finish) return;
+    if (!doc || doc->isEmpty()) return newEdit;      //    if (paintNode.editType != EditType::ET_finish) return;
     newEdit = new XTextEdit(w);   // 改用关联或者 std::智能指针，对哦， w 作主窗口，也是已经实现了的回收； 但是会这个位置重复 new， qdebug 看下，不然会有不断地 new 照成内存泄露
     newEdit->setDocument(doc->clone());      // 最关键的一个一行，对 QTextDocument 进行 1:1 的文本拷贝
 
@@ -767,4 +766,25 @@ void drawCrosshair(QPainter &pa, const QPoint &pt, const QRect &vdRt) {
 }
 
 
+QString Node::printfInfo()
+{
+    QString t1 = QString("p1(%1, %2) p2(%3, %4) p3(%5, %6) pt(%7, %8)")
+                    .arg(p1.x()).arg(p1.y())
+                    .arg(p2.x()).arg(p2.y())
+                    .arg(p3.x()).arg(p3.y())
+                    .arg(pt.x()).arg(pt.y());
 
+    QString t2 = QString("pickedRect(%1, %2, %3 * %4) absoluteRect(%5, %6, %7 * %8)\n\n")
+                    .arg(pickedRect.x()).arg(pickedRect.y()).arg(pickedRect.width()).arg(pickedRect.height())
+                    .arg(absoluteRect.x()).arg(absoluteRect.y()).arg(absoluteRect.width()).arg(absoluteRect.height());
+
+    return t1 + t2;
+}
+
+QString SerialNode::printfInfo()
+{
+    QString str;
+    QDebug debug(&str);
+    debug << "number:" << number << "letter:" << letter << "pointSize:" << pointSize << "background:" << background;
+    return str;
+}

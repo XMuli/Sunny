@@ -61,6 +61,7 @@ class ToolBar : public QWidget
 public:
     explicit ToolBar(QWidget *parent = nullptr);
     ~ToolBar();
+    bool dectTopBtnHasChecked();                   // 检测上面按钮是否有被按下
 
 
 private:
@@ -69,7 +70,6 @@ private:
     QList<QWidget*> childrenBottomDlg();
     QList<VerLineWithSpace*> childrenBottomDlgLine();
 
-    bool dectTopBtnHasChecked();                   // 检测上面按钮是否有被按下
     void switchBottomDlg(const PaintType type, const bool colorPickVisible = true);
 
 public slots:

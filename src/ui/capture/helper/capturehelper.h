@@ -26,8 +26,8 @@ enum class ActionType {
     AT_picking_custom_rect,              // 采摘自定义的矩形
     AT_select_picked_rect,               // 选中当前 框选的边框 矩形
     AT_select_drawn_shape,               // 选择已绘画的图形(不算当前正在绘画中的)
-    AT_drawing_shap,                     // 绘画各种图形，除了文字编辑
-    AT_drawing_text,                     // 仅仅文字编辑，因为涉及到图标的改变，需要修改
+    AT_drawing_shap_without_text,        // 绘画各种图形，除了文字编辑
+    AT_drawing_only_text,                // 仅仅文字编辑，因为涉及到图标的改变，需要修改
     AT_move_drawn_shape,
     AT_move_picked_rect,                 // 移动采摘的矩形
     AT_stretch_drawn_shape,
@@ -106,9 +106,9 @@ struct Node
     QPoint p2;                                  // 终点
     QPoint p3;                                  // 轨迹点
     QPoint pt;                                  // 临时保存一下(上一个新的点); 只要使用全程是同一个枚举，即可以放心使用
-    std::vector<QPoint>   trackPos;             // move 累计的点
     QRect  pickedRect;                          // 初始绘画位置: 由 p1、p2 构成
     QRect  absoluteRect;                        // 绝对值矩形: 如拉伸时 pickedRect 的widget/height 可能为负数，此时就需要依靠它开show paintBtnsBar 等作为基准参考点
+    std::vector<QPoint>   trackPos;             // move 累计的点
 
     QString printfInfo();
 };
@@ -118,7 +118,7 @@ struct SerialNode
 {
     int number = 0;
     QChar letter = 'a' - 1;
-    int pointSize;
+    int pointSize = -1;
     QColor  background;
 
     QString printfInfo();
@@ -139,13 +139,13 @@ struct PaintNode
     PaintShapeType              pst;             // 当前绘画的图案枚举
     bool         visible;                                         // true-在 paintEvent 中绘画;反之则不绘画
     int          id;                  // PST_rect/PST_ellipse/PST_arrow/PST_manual_curve?/PST_marker_pen/PST_mosaic/PST_serial  记号笔的宽度
-    int          pointWidth;           // 线宽 1 px- 也就点的宽度 pointWidth
+    int          pointWidth;          // 线宽 1 px- 也就点的宽度 pointWidth
+    int          fuzzyMosaic;         // PST_mosaic: mosaic、 blur    模糊值
+    int          fuzzyBlur;
+    SerialNode   serialNode;          // PST_serial 序号相关
+    EditType     editType;
     QPen         pen;
     QBrush       brush;
-    int          fuzzyMosaic;                    // PST_mosaic: mosaic、 blur    模糊值
-    int          fuzzyBlur;
-    SerialNode   serialNode;                                    // PST_serial 序号相关
-    EditType     editType;
 
     PaintNode();
     QString printfInfo();

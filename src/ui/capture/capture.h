@@ -44,17 +44,9 @@ private:
     void originalPixmap();
     QScreen* currentScreen(const QPoint &pos = QCursor::pos()) const;
 
-    void firstRectNodesAssignmentNode();  // 枚举遍历的窗口信息，将第一个赋值给 m_node
-    void rectNodesMapFromGlobal();
     void printfDebug(QMouseEvent *e, QPointF scenePos);
 
     void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
-
-    void autoDisableUndoAndRedo();
-
-signals:
-    // void sigSetTextFontSizeComboBoxValue(const QString &fontSize);     // sync 修改下拉列表的字体的大小
-    void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
 
 private slots:
     void onMousePress(QMouseEvent *e);      // 实际的此函数的重载鼠标相关
@@ -76,28 +68,18 @@ private:
     ZGraphicsView*             m_view;
     QGraphicsScene*            m_scene;
     QGraphicsPixmapItem*       m_bakgPixItem;
-    QGraphicsRectItem*         m_dectRect;
     QPointer<ToolBar>          m_bar;
-
-    bool                       m_bFistUse;       // true-已经按下; false-还没有按过 是否按下过第一次
-    bool                       m_bAutoDetectRect;    // 是否自动监测矩形
-    HotKeyType                 m_HotKeyType;         // 初始化进来的状态，采用何用截图方式
-    ActionType                 m_actType;         // 当前的操作状态
-    Node                       m_node;               // 一次操作的集合
-
-    OrientationType            m_stretchPickedRectOrieType;
-    std::vector<RectNode>      m_rectNodes;
-
-    PaintNode                  m_paintNode;          // 当前绘画元素
-    std::vector<PaintNode>     m_undo;               // 撤销-图案元素
-    std::vector<PaintNode>     m_redo;               // 重做-图案元素
-
 
     QList<QScreen *>           m_screens;
     QScreen*                   m_mainScrn;
     QPixmap                    m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
     QRect                      m_vdRect;             // virtual Desktop Rect;
 
+    ActionType                 m_actType;            // 当前的操作状态
+    Node                       m_node;               // 一次操作的集合
+    PaintNode                  m_paintNode;          // 当前绘画元素
+    std::vector<PaintNode>     m_undo;               // 撤销-图案元素
+    std::vector<PaintNode>     m_redo;               // 重做-图案元素
 };
 
 const QRect xrectToQRect(const XRECT &rect);

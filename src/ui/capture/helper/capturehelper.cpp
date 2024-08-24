@@ -66,10 +66,10 @@ QString actionTypeToString(ActionType actionType)
         return "AT_select_picked_rect";
     case ActionType::AT_select_drawn_shape:
         return "AT_select_drawn_shape";
-    case ActionType::AT_drawing_shap:
-        return "AT_drawing_shap";
-    case ActionType::AT_drawing_text:
-        return "AT_drawing_text";
+    case ActionType::AT_drawing_shap_without_text:
+        return "AT_drawing_shap_without_text";
+    case ActionType::AT_drawing_only_text:
+        return "AT_drawing_only_text";
     case ActionType::AT_move_drawn_shape:
         return "AT_move_drawn_shape";
     case ActionType::AT_move_picked_rect:
@@ -534,9 +534,11 @@ PaintNode::PaintNode()
     , visible(false)
     , id(-1)
     , pointWidth(1)
-    , pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)          // pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)   Qt::NoPen
-    , brush(Qt::red, Qt::SolidPattern)                                              // brush(Qt::red, Qt::SolidPattern)   Qt::NoBrush
-    , editType(EditType::ET_nullptr)
+    , fuzzyMosaic(10)
+    , fuzzyBlur(10)
+    , editType(EditType::ET_nullptr)          // pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)   Qt::NoPen
+    , pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)                                              // brush(Qt::red, Qt::SolidPattern)   Qt::NoBrush
+    , brush(Qt::red, Qt::SolidPattern)
 {
 }
 

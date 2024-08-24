@@ -11,6 +11,8 @@
 #include <QPointer>
 #include <QScreen>
 #include <QGuiApplication>
+#include "colorpicker.h"
+#include "groupdlg.h"
 #include "verlinewithspace.h"
 #include "../helper/paintbarhelper.h"
 
@@ -20,6 +22,23 @@ class TopBar;
 class BottomBar;
 }
 
+struct TopBarData
+{
+    PaintType    type;
+    QToolButton* tb = nullptr;   // 对应的点击按钮
+
+    TopBarData(PaintType type, QToolButton* tb = nullptr) : type(type), tb(tb)  {}
+};
+
+struct BottomBarData
+{
+    PaintType    type;
+    GroupDlg*    dlg = nullptr;
+    ColorPicker* colorDlg = nullptr;  // nullptr-则是点击GroupDlg; 非nullptr-点击ColorPicker
+
+    BottomBarData(PaintType type, GroupDlg* dlg = nullptr, ColorPicker* colorDlg = nullptr) : type(type), dlg(dlg), colorDlg(colorDlg) {}
+};
+
 
 class ToolBar : public QWidget
 {
@@ -28,6 +47,10 @@ class ToolBar : public QWidget
 public:
     explicit ToolBar(QWidget *parent = nullptr);
     ~ToolBar();
+
+signals:
+    void sigTopBar(const TopBarData& date);
+    void sigBottomBar(const BottomBarData& date);
 
 private:
     void initUI();
@@ -40,7 +63,7 @@ private:
 
 public slots:
     void onTopBtn();
-    void onButtonBtn();
+    void onBottomBtn(int id, bool checked);
 
 private:
     Ui::ToolBar    *ui;

@@ -13,6 +13,7 @@
 #include <QMetaEnum>
 #include <QTextDocument>
 #include <QGraphicsScene>
+#include <QAbstractGraphicsShapeItem>
 #include "xtextedit.h"
 
 class ScreenShot;
@@ -130,6 +131,7 @@ enum class XTextEditType {
 struct PaintNode
 {
     Node node;
+    QAbstractGraphicsShapeItem* item;
     PaintShapeType pst = PaintShapeType::PST_empty;             // 当前绘画的图案枚举
     bool bShow = false;                                         // true-在 paintEvent 中绘画;反之则不绘画
 

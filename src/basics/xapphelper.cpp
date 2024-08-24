@@ -18,6 +18,16 @@ bool detectionSingApp(QSharedMemory& sharedMemory, QSystemSemaphore& systemSemap
     SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)ApplicationCrashHandler); //注冊异常捕获函数
 #endif
 
+#ifdef QT_DEBUG
+    // qInstallMessageHandler(customQtMessageHandler);
+    qSetMessagePattern("[%{type}] [%{function} %{line}] %{message} "); /*[%{file} */
+#else
+    // // QtCrator 左侧 Project-Run-Run in Terminal 选项勾选即可，即可 F5 终端调试出现
+    // START_EASYLOGGINGPP(argc, argv);
+    // qInstallMessageHandler(easylogingppMessageHandler);
+    // setEasyloggingppConfig();
+#endif
+
     sharedMemory.setKey(uniqueKey);
     // 尝试附加到现有的共享内存并分离
     if (sharedMemory.attach())

@@ -73,14 +73,19 @@ void ToolBar::initUI()
     ui_bottom_bar->cbb_font_size->addItems(fontSize);
     ui_bottom_bar->cbb_font_size->setCurrentText(fontSize.at(9));
 
-    ui_bottom_bar->grp_rectangle->setExclusive();
-    ui_bottom_bar->grp_ellipse->setExclusive();
-    ui_bottom_bar->grp_arrow->setExclusive();
-    ui_bottom_bar->grp_marken_pen->setExclusive();
-    ui_bottom_bar->grp_mosaic->setExclusive();
-    ui_bottom_bar->grp_text->onlyTextEditDlg();
-    ui_bottom_bar->grp_serial->setExclusive();
-    ui_bottom_bar->grp_point->setExclusive();
+    for (auto& it : childrenBottomDlg()) {
+        if (it->inherits("GroupDlg")) {  // it 是 GroupDlg 或其子类的实例
+            GroupDlg* w = qobject_cast<GroupDlg *>(it);
+            if (w) {
+                if (w != ui_bottom_bar->grp_text) w->setExclusive();   // 初始化
+                else w->onlyTextEditDlg();
+                connect(w, QOverload<int, bool>::of(&GroupDlg::idToggled), this, &ToolBar::onBottomBtn);
+            }
+
+        } else if (it->inherits("ColorPicker")) {
+            // 对应的槽函数链接到  &ToolBar::onBottomBtn
+        }
+    }
 
     // 用户初次点击查看的效果
     ui_bottom_bar->grp_ellipse->hide();
@@ -186,20 +191,27 @@ void ToolBar::onTopBtn()
     QToolButton* btn = qobject_cast<QToolButton*>(sender());
     if (!btn) return;
 
+    PaintType type = static_cast<PaintType>(btn->property("type").toInt());
     if (btn->isCheckable()) {
         paintBtnsExclusive(ui->topDlg, ":/images/top_bar/", btn, true);
 
-        PaintType type = static_cast<PaintType>(btn->property("type").toInt());
         const bool& topHasChecked = dectTopBtnHasChecked();
         if (topHasChecked) switchBottomDlg(type, true);
         ui->bottomDlg->setVisible(topHasChecked);
     }
 
+    emit sigTopBar(TopBarData(type, btn));
     adjustSize();
-    qDebug() << "onTopBtn:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
+    qDebug() << "btn:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
 }
 
-void ToolBar::onButtonBtn()
+void ToolBar::onBottomBtn(int id, bool checked)
 {
+    GroupDlg* dlg = qobject_cast<GroupDlg*>(sender());
+    ColorPicker* colorDlg = qobject_cast<ColorPicker*>(sender());
+    qDebug() << "dlg:" << dlg << "colorDlg:" << colorDlg << "id:" << id << "checked:" << checked;
 
+
+    if (!dlg) return;
+    if (!colorDlg) return;
 }

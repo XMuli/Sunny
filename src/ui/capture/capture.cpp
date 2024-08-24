@@ -313,6 +313,15 @@ void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
     // item->setSelected(true);
 }
 
+void Capture::autoDisableUndoAndRedo()
+{
+    const bool bUndoDisable = m_redo.size() > 0 ? false : true;
+    const bool bRedoDisable = m_undo.size() > 0 ? false : true;
+    emit sigAutoDisableUndoAndRedo(bUndoDisable, bRedoDisable);
+
+    qDebug() << "----#c-->m_undo.size():" << m_undo.size() << "m_redo.size():" << m_redo.size() << bUndoDisable << bRedoDisable;
+}
+
 void Capture::onMousePress(QMouseEvent *e)
 {
     if (e->button() != Qt::LeftButton) return;
@@ -340,11 +349,9 @@ void Capture::onMouseMove(QMouseEvent *e)
 void Capture::dealMousePressEvent(QMouseEvent *e)
 {
     m_view->setMouseTracking(false);
-    setMouseTracking(false);
     m_node.p1 = e->pos();
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-
     //    qDebug() << "MousePressEvent, m_node.p1:" << m_node.p1;
 
     if (m_actType == ActionType::AT_wait) {
@@ -353,16 +360,16 @@ void Capture::dealMousePressEvent(QMouseEvent *e)
         if (orieType == OrientationType::OT_internal) {
             m_actType = ActionType::AT_move_picked_rect;
             m_node.pt = e->pos();
-            setMouseTracking(true);
+            m_view->setMouseTracking(true);
         } else {
             m_actType = ActionType::AT_stretch_picked_rect;
             m_stretchPickedRectOrieType = orieType;
             m_node.pickedRect = largestRect(m_node.pickedRect, m_node.p1);
-            setMouseTracking(true);
+            m_view->setMouseTracking(true);
         }
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
-        setMouseTracking(true);
+        m_view->setMouseTracking(true);
         m_bFistUse = true;
 
         // if (m_HotKeyType == HotKeyType::HKT_custom_capture) {
@@ -385,12 +392,12 @@ void Capture::dealMousePressEvent(QMouseEvent *e)
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
         m_node.pt = e->pos();
-        setMouseTracking(true);
+        m_view->setMouseTracking(true);
         m_bFistUse = true;
     } else if (m_actType == ActionType::AT_select_picked_rect) {
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap || m_actType == ActionType::AT_drawing_text) {
-        setMouseTracking(false);
+        m_view->setMouseTracking(false);
         m_node.trackPos.clear();
         m_node.trackPos.emplace_back(m_node.p3);
         // m_paintNode.node = m_node;
@@ -506,8 +513,8 @@ void Capture::dealMouseReleaseEvent(QMouseEvent *e)
         m_paintNode.node = m_node;
         m_paintNode.bShow = false;
         if (m_paintNode.pst != PaintShapeType::PST_text) { // 特例, PST_text 在 MousePress 里面去 push_back
-            // m_redo.push_back(m_paintNode);
-            // autoDisableUndoAndRedo();
+            m_redo.push_back(m_paintNode);
+            autoDisableUndoAndRedo();
         }
 
         // 归零可能会干扰下次操作的一些参数
@@ -516,11 +523,11 @@ void Capture::dealMouseReleaseEvent(QMouseEvent *e)
         m_paintNode.pixmap = QPixmap();    // fix: push_back 时候永远是最新的一个
         qDebug() << "m_redo:" << m_redo.size();
 
-        setMouseTracking(m_paintNode.pst == PaintShapeType::PST_text ? false : true);
+        m_view->setMouseTracking(m_paintNode.pst == PaintShapeType::PST_text ? false : true);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
         // setMovePickedRect();
-        // setMouseTracking(true);
+        // m_view->setMouseTracking(true);
         // m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {

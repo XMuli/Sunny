@@ -15,18 +15,21 @@ void GroupDlg::setExclusive(bool b)
     m_group->setExclusive(b);
     QList<QToolButton*> list = findChildren<QToolButton*>();
     bool isFirst = true;
+    int idx = 1;
     for (auto& it : list) {
-        m_group->addButton(it);
+        m_group->addButton(it, idx++);
         it->setCheckable(true);
         it->setChecked(isFirst);
         if (isFirst) it->setIcon(QIcon(changedSVGColor(":/images/bottom_top/" + it->text(), highlightColor(), it->iconSize())));
         isFirst = false;
     }
 
-    connect(m_group, QOverload<QAbstractButton*>::of(&QButtonGroup::buttonReleased), this, [this](QAbstractButton *button){
+    connect(m_group, QOverload<QAbstractButton*>::of(&QButtonGroup::buttonReleased), this, [this](QAbstractButton* button){
         QToolButton* tb = qobject_cast<QToolButton*>(button);
         paintBtnsExclusive(this, ":/images/bottom_top/", tb, true);
+
         qDebug() << "tb:" << tb << "isCheckable:" << tb->isCheckable() << "" << tb->isChecked() << "text:" << button->text();
+        emit idToggled(m_group->id(button), button->isChecked());
     });
 }
 

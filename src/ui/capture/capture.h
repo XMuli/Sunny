@@ -45,10 +45,17 @@ private:
 
     void firstRectNodesAssignmentNode();  // 枚举遍历的窗口信息，将第一个赋值给 m_node
     void rectNodesMapFromGlobal();
+
     void printfDebug(QMouseEvent *e, QPointF scenePos);
 
 
     void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
+
+    void autoDisableUndoAndRedo();
+
+signals:
+    // void sigSetTextFontSizeComboBoxValue(const QString &fontSize);     // sync 修改下拉列表的字体的大小
+    void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
 
 private slots:
     void onMousePress(QMouseEvent *e);      // 实际的此函数的重载鼠标相关

@@ -34,10 +34,13 @@ Capture::Capture(QWidget *parent)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
     , m_bakgPixItem(new QGraphicsPixmapItem())
+    , m_dectRect(new QGraphicsRectItem())
     , m_bar(new ToolBar(nullptr))  // 使用 this 为父对象，则用后面可解透明效果 m_bar->setStyleSheet("background-color: white;");
-    , m_bFistUse(true)
+    , m_bFistUse(false)
     , m_bAutoDetectRect(true)
+    , m_HotKeyType(HotKeyType::HKT_capture)
     , m_actType(ActionType::AT_wait)
+    , m_stretchPickedRectOrieType(OrientationType::OT_empty)
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())
     , m_vdRect(m_mainScrn->virtualGeometry())
@@ -55,8 +58,8 @@ Capture::Capture(QWidget *parent)
      *  QGraphicsRectItem* rectItem = new QGraphicsRectItem(); m_scene->addItem(rectItem);*/
     // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
     // proxy->setZValue(10);  // Ensure it's above other items
-    logDlg->setStyleSheet("background-color: gray;");
-    logDlg->resize(600, 1000);
+    logDlg->setStyleSheet("background-color: white;");
+    logDlg->resize(800, 1000);
     logDlg->move(100, 1000);
     logDlg->raise();
     logDlg->show();
@@ -74,10 +77,10 @@ Capture::Capture(QWidget *parent)
     if (m_actType == ActionType::AT_wait) {
         if (m_bAutoDetectRect) {
             m_actType = ActionType::AT_picking_detection_windows_rect;
-            setMouseTracking(true);
+            m_view->setMouseTracking(true);
         } else {
             m_actType = ActionType::AT_picking_custom_rect;
-            setMouseTracking(true);
+            m_view->setMouseTracking(true);
         }
     }
 }
@@ -86,6 +89,25 @@ Capture::~Capture()
 {
     // m_view + m_scene: The view and scene are managed by the parent, no need to delete explicitly
     if (m_bar) m_bar->deleteLater();
+}
+
+void Capture::startEnumWindowsRect()
+{
+    // 获取截图主窗口的自身 hwnd
+    CrossHwnd osHwnd;
+#if defined(Q_OS_WIN)
+    HWND hWnd = reinterpret_cast<HWND>(winId());
+    osHwnd.ntHWnd = hWnd;
+#elif defined(Q_OS_LINUX)
+#elif defined(Q_OS_MAC)
+#endif
+
+    // 获取主窗口句柄
+    enumWindowsRect(m_rectNodes, osHwnd);
+    rectNodesMapFromGlobal();
+    firstRectNodesAssignmentNode();
+
+    m_view->update();
 }
 
 void Capture::initUI()
@@ -154,6 +176,13 @@ void Capture::initUI()
     m_scene->setSceneRect(0, 0, width(), height()); // Example size
     m_view->setSceneRect(m_scene->sceneRect());
 
+
+    m_dectRect->setZValue(100);           // 确保背景项在最底层
+    m_dectRect->setRect(20, 20, 100, 100);
+    m_dectRect->setPen(QPen(Qt::red, 2));
+    m_dectRect->setBrush(Qt::NoBrush);
+    m_scene->addItem(m_dectRect);
+
     // Create ResizableGraphicsItem
     QGraphicsRectItem* rectItem = new QGraphicsRectItem();
     setItemProperty(rectItem, "矩形");
@@ -177,7 +206,7 @@ void Capture::originalPixmap()
         m_bakgPixItem->setZValue(-1);           // 确保背景项在最底层
         m_scene->addItem(m_bakgPixItem);
     } else {
-        // m_scene->removeItem(m_bakgPixItem);   // 应该是用不上的
+        m_scene->removeItem(m_bakgPixItem);   // 应该是用不上的
     }
 }
 
@@ -203,6 +232,72 @@ QScreen *Capture::currentScreen(const QPoint &pos) const
     return scrn;
 }
 
+void Capture::firstRectNodesAssignmentNode()
+{
+    if (m_rectNodes.size() == 0) return;
+
+    int level = 0;
+    const bool& bTopLevel = 0; //CJ_GET("advanced.customize_ui_parameters.auto_detection_windows_rect_top_level").get<bool>();
+#ifdef Q_OS_WIN
+    level = bTopLevel ? 0 : m_rectNodes.size() - 1;
+#elif defined(Q_OS_LINUX)
+    level = bTopLevel ? m_rectNodes.size() - 1 : 0;
+#elif defined(Q_OS_MAC)
+#endif
+
+    const auto& it = m_rectNodes.at(level);
+    const auto& relativelyRect = xrectToQRect(it.relativelyRect);
+
+    m_node.p1 = relativelyRect.topLeft();
+    m_node.p2 = relativelyRect.bottomRight();
+    m_node.p3 = relativelyRect.bottomRight();
+    m_node.pickedRect = relativelyRect;
+}
+
+void Capture::rectNodesMapFromGlobal()
+{
+    const double& dpr = qGuiApp->primaryScreen()->devicePixelRatio();
+    for (auto& it : m_rectNodes) {
+        const auto& rect = xrectToQRect(it.rect);
+        const auto& topLeft = mapFromGlobal(rect.topLeft());
+        it.relativelyRect.left = topLeft.x() / dpr;
+        it.relativelyRect.top = topLeft.y() / dpr;
+        it.relativelyRect.right = (topLeft.x() + rect.width()) / dpr;
+        it.relativelyRect.bottom = (topLeft.y() + rect.height()) / dpr;
+    }
+}
+
+void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
+{
+#define BOOL_QSTRING(b) b ? "true" : "false"
+
+    QString t1 = QString("Relative:(%1, %2)    Absolute:(%3, %4)\n")
+                     .arg(e->x()).arg(e->y()).arg(scenePos.x()).arg(scenePos.y());
+
+    QString t2 = QString("hasMouseTracking: %1\n"
+                         "m_view->hasMouseTracking: %2\n")
+                     .arg(BOOL_QSTRING(hasMouseTracking()))
+                     .arg(BOOL_QSTRING(m_view->hasMouseTracking()));
+
+    QString t3 = QString("m_bFistUse: %1    m_bAutoDetectRect: %2\n"
+                         "m_HotKeyType: %3    m_actType: %4\n")
+                     .arg(BOOL_QSTRING(m_bFistUse)).arg(BOOL_QSTRING(m_bAutoDetectRect))
+                     .arg(hotKeyTypeToString(m_HotKeyType)).arg(actionTypeToString(m_actType));
+
+    QString t4 = QString("---------------m_node---------------\n"
+                         "p1:(%1, %2)    p2:(%3, %4)    p3:(%5, %6)\n"
+                         "pt:(%7, %8)    pickedRect:(%9, %10, %11x%12)    absoluteRect:(%13, %14, %15x%16)\n"
+                         "trackPos: %17")
+                     .arg(m_node.p1.x()).arg(m_node.p1.y()).arg(m_node.p2.x()).arg(m_node.p2.y()).arg(m_node.p3.x()).arg(m_node.p3.y())
+                     .arg(m_node.pt.x()).arg(m_node.pt.y())
+                     .arg(m_node.pickedRect.x()).arg(m_node.pickedRect.y()).arg(m_node.pickedRect.width()).arg(m_node.pickedRect.height())
+                     .arg(m_node.absoluteRect.x()).arg(m_node.absoluteRect.y()).arg(m_node.absoluteRect.width()).arg(m_node.absoluteRect.height())
+                     .arg(m_node.trackPos.size());
+
+    ui_logDlg->plainTextEdit->setPlainText(t1 + t2 + t3 + t4);
+}
+
+
 void Capture::setItemProperty(QGraphicsItem *item, QString desciption)
 {
     item->setFlags(QGraphicsItem::ItemIsMovable         //可移动
@@ -223,36 +318,23 @@ void Capture::onMousePress(QMouseEvent *e)
     if (e->button() != Qt::LeftButton) return;
     dealMousePressEvent(e);
 
+    updateView(e);
 }
 
 void Capture::onMouseRelease(QMouseEvent *e)
 {
     if (e->button() != Qt::LeftButton) return;
     dealMouseReleaseEvent(e);
+
+
+    updateView(e);
 }
+
 
 void Capture::onMouseMove(QMouseEvent *e)
 {
-    QPoint point=e->pos();  //QGraphicsView的坐标
-    QPointF scenePos = m_view->mapToScene(point);
     dealMouseMoveEvent(e);
-
-    {
-        #define BOOL_QSTRING(b) b ? "true" : "false"
-
-        QString t1 = QString("Relative: (%1, %2)   Absolute: (%3, %4)\n"
-                             "m_bFistUse:%5  m_bAutoDetectRect:%6 m_actType:%7\n")
-                         .arg(e->x()).arg(e->y()).arg(scenePos.x()).arg(scenePos.y())
-                         .arg(m_bFistUse).arg(BOOL_QSTRING(m_bAutoDetectRect)).arg(actionTypeToString(m_actType));
-
-        QString t2 = QString("hasMouseTracking:%1\n"
-                             "m_view->hasMouseTracking:%2\n")
-                         .arg(BOOL_QSTRING(hasMouseTracking()))
-                         .arg(BOOL_QSTRING(m_view->hasMouseTracking()));
-        ui_logDlg->plainTextEdit->setPlainText(t1 + t2);
-
-    }
-
+    updateView(e);
 }
 
 void Capture::dealMousePressEvent(QMouseEvent *e)
@@ -262,17 +344,305 @@ void Capture::dealMousePressEvent(QMouseEvent *e)
     m_node.p1 = e->pos();
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
+
+    //    qDebug() << "MousePressEvent, m_node.p1:" << m_node.p1;
+
+    if (m_actType == ActionType::AT_wait) {
+        const auto& orieType = containsForRect(m_node.pickedRect, m_node.p1);
+
+        if (orieType == OrientationType::OT_internal) {
+            m_actType = ActionType::AT_move_picked_rect;
+            m_node.pt = e->pos();
+            setMouseTracking(true);
+        } else {
+            m_actType = ActionType::AT_stretch_picked_rect;
+            m_stretchPickedRectOrieType = orieType;
+            m_node.pickedRect = largestRect(m_node.pickedRect, m_node.p1);
+            setMouseTracking(true);
+        }
+
+    } else if (m_actType == ActionType::AT_picking_custom_rect) {
+        setMouseTracking(true);
+        m_bFistUse = true;
+
+        // if (m_HotKeyType == HotKeyType::HKT_custom_capture) {
+        //     const bool& customSizeEnable = CJ_GET("interface.custom_size_enable");
+        //     const bool& topleftEnable = CJ_GET("interface.topleft_enable");
+        //     const bool& sizeEnable = CJ_GET("interface.size_enable");
+
+        //     if (customSizeEnable) {
+
+        //         if (topleftEnable)
+        //             m_node.p1 = QPoint(CJ_GET("interface.custom_rect_left").get<int>(), CJ_GET("interface.custom_rect_top").get<int>());
+
+        //         if (sizeEnable) {
+        //             m_node.pickedRect = QRect(m_node.p1, QSize(CJ_GET("interface.custom_rect_width").get<int>(), CJ_GET("interface.custom_rect_height").get<int>()));
+        //             m_node.absoluteRect = m_node.pickedRect;
+        //             m_node.p2 = m_node.p3 = m_node.pickedRect.bottomRight();
+        //         }
+        //     }
+        // }
+
+    } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
+        m_node.pt = e->pos();
+        setMouseTracking(true);
+        m_bFistUse = true;
+    } else if (m_actType == ActionType::AT_select_picked_rect) {
+    } else if (m_actType == ActionType::AT_select_drawn_shape) {
+    } else if (m_actType == ActionType::AT_drawing_shap || m_actType == ActionType::AT_drawing_text) {
+        setMouseTracking(false);
+        m_node.trackPos.clear();
+        m_node.trackPos.emplace_back(m_node.p3);
+        // m_paintNode.node = m_node;
+        // m_paintNode.bShow = true;
+
+        // // 序号自增加
+        // if (m_paintNode.pst == PaintShapeType::PST_serial) {
+        //     if (m_paintNode.id == 0) {
+        //         m_paintNode.serialNode.number++;
+        //     } else if (m_paintNode.id == 1) {
+        //         QChar serialChar = m_paintNode.serialNode.letter.unicode() + 1;
+        //         m_paintNode.serialNode.letter = serialChar;
+        //     }
+        // } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+        //     setMosaicPix();  // 此刻需要准备好马赛克的原始素材，无论是 move/release 都是需要它
+        // } else if (m_paintNode.pst == PaintShapeType::PST_text) {
+
+        //     if (m_paintNode.xTextEditType == XTextEditType::XTET_nullptr) { // 为 nullptr， 则初次创建
+        //         //                m_edit = new XTextEdit(this);
+
+        //         qDebug() << "----#3.0----->m_edit:" << m_edit;
+        //         m_edit->show();
+        //         m_edit->move(m_node.p1);
+        //         m_edit->setFocus();
+        //         m_paintNode.xTextEditType = XTextEditType::XTET_generated;
+
+        //         qDebug() << "----#3.1----->m_edit->hasFocus():" << m_edit->hasFocus();
+        //     }
+        // }
+
+    } else if (m_actType == ActionType::AT_move_drawn_shape) {
+    } else if (m_actType == ActionType::AT_move_picked_rect) {
+    } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
+    } else if (m_actType == ActionType::AT_stretch_picked_rect) {
+    }
+
+    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
 }
 
 void Capture::dealMouseReleaseEvent(QMouseEvent *e)
 {
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
+    //    qDebug() << "MouseReleaseEvent, m_node.p2:" << m_node.p2 << "m_node.pickedRect:" << m_node.pickedRect;
+
+    if (m_actType == ActionType::AT_wait) {
+
+            // case HotKeyType::HKT_ocr_capture:
+            // case HotKeyType::HKT_image_transltae_capture:
+        if (m_node.pickedRect.isValid() && m_HotKeyType == HotKeyType::HKT_ocr_capture) {
+            // btnOCR();
+        }
+    } else if (m_actType == ActionType::AT_picking_custom_rect) {
+        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);
+        m_node.trackPos.emplace_back(m_node.p3);
+        m_actType = ActionType::AT_wait;
+    } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
+
+        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);
+        // 此时已经滑动和已经被按下过了，所以一定是结束的标记
+        if (allowableRangeErrorForPoint(m_node.p1, m_node.p2)) {
+            firstRectNodesAssignmentNode();
+        }
+
+        m_actType = ActionType::AT_wait;
+    } else if (m_actType == ActionType::AT_select_picked_rect) {
+    } else if (m_actType == ActionType::AT_select_drawn_shape) {
+    } else if (m_actType == ActionType::AT_drawing_shap || m_actType == ActionType::AT_drawing_text) {
+        m_node.trackPos.emplace_back(m_node.p3);
+        // 点位确定了之后，再来 push_bach
+        m_paintNode.node = m_node;
+        m_paintNode.bShow = false;
+
+        if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+            // stashMosaicPixmap();
+        } else if (m_paintNode.pst == PaintShapeType::PST_text) {
+
+
+            // if (m_paintNode.xTextEditType == XTextEditType::XTET_generated) {
+            //     m_node.pt = m_node.p2; // 保留之前的位置位置
+            //     m_paintNode.xTextEditType = XTextEditType::XTET_editing;
+            // } else if (m_paintNode.xTextEditType == XTextEditType::XTET_editing) {
+
+            //     if (!m_edit->rect().contains(m_node.p2)) { // 点击在其外面，则此是旧的已经完成;
+
+            //         m_paintNode.xTextEditType = XTextEditType::XTET_finish;
+            //         m_edit->clearFocus();
+            //         if (!m_edit->toPlainText().isEmpty()) {  // 不为空, 此时则直接入栈 push_back
+
+            //             m_paintNode.node.absoluteRect = QRect(m_node.pt, m_edit->rect().size());
+            //             m_paintNode.xTextEdit = showCreatorRichText(m_edit->document(), m_paintNode.node.absoluteRect, this);
+            //             qDebug() << "------$4--->m_edit->rect():" << m_edit->rect() << "m_paintNode.node.absoluteRect:" << m_paintNode.node.absoluteRect << "m_paintNode.xTextEdit:" << m_paintNode.xTextEdit;
+            //             m_edit->hide();
+            //             m_redo.push_back(m_paintNode);
+            //             autoDisableUndoAndRedo();
+            //         }
+
+            //         //                    m_edit->document()->clear();
+            //         m_edit->setText("");
+
+            //     } else {
+            //         // 点击在其里面则继续，属无事发生; 继续编辑当前的编辑框的文本
+            //         m_edit->move(m_node.pt);
+            //     }
+
+            // } else if (m_paintNode.xTextEditType == XTextEditType::XTET_finish) {
+            // } else {
+            //     qDebug() << "m_paintNode.xTextEditType is XTET_nullptr or other?";
+            // }
+        }
+
+
+        m_paintNode.node = m_node;
+        m_paintNode.bShow = false;
+        if (m_paintNode.pst != PaintShapeType::PST_text) { // 特例, PST_text 在 MousePress 里面去 push_back
+            // m_redo.push_back(m_paintNode);
+            // autoDisableUndoAndRedo();
+        }
+
+        // 归零可能会干扰下次操作的一些参数
+        m_node.trackPos.clear();
+        if (m_paintNode.xTextEditType == XTextEditType::XTET_finish) m_paintNode.xTextEditType = XTextEditType::XTET_nullptr;
+        m_paintNode.pixmap = QPixmap();    // fix: push_back 时候永远是最新的一个
+        qDebug() << "m_redo:" << m_redo.size();
+
+        setMouseTracking(m_paintNode.pst == PaintShapeType::PST_text ? false : true);
+    } else if (m_actType == ActionType::AT_move_drawn_shape) {
+    } else if (m_actType == ActionType::AT_move_picked_rect) {
+        // setMovePickedRect();
+        // setMouseTracking(true);
+        // m_actType = ActionType::AT_wait;
+    } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
+    } else if (m_actType == ActionType::AT_stretch_picked_rect) {
+        m_node.p3 = e->pos();
+        qDebug() << "----@MouseReleas0->" << m_node.p1 << m_node.p2 << m_node.p3 << m_node.pickedRect;
+        stretchRect(m_node.pickedRect, m_node.p3, m_stretchPickedRectOrieType);
+        ensurePositiveSize(m_node.pickedRect);
+        m_node.p1 = m_node.pickedRect.topLeft();
+        m_node.p2 = m_node.pickedRect.bottomRight();
+        m_actType = ActionType::AT_wait;
+    }
+
+    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
+    m_node.p1 = m_node.p2 = QPoint(); // 完成一次操作后，就重置
+
+
+    // // OCR 和 ImgTrans 也具有这两个快捷键，所以在这里判断一次
+    // if (m_actType == ActionType::AT_wait && m_node.pickedRect.isValid()) {
+    //     if (m_HotKeyType == HotKeyType::HKT_ocr_capture) {
+    //         btnOCR();
+    //     } else if (m_HotKeyType == HotKeyType::HKT_image_transltae_capture) {
+    //         m_bars->runImgTranslate();
+    //         // onPaintBtnRelease(PaintType::PT_img_translate, true);
+    //     } else {
+    //         qDebug() << "m_actType is not HKT_ocr_capture or HKT_image_transltae_capture!";
+    //     }
+    // }
 }
 
 void Capture::dealMouseMoveEvent(QMouseEvent *e)
 {
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
+    //    qDebug() << "MouseMoveEvent, m_node.p3:" << m_node.p3 << "m_node.pickedRect:" << m_node.pickedRect;
+
+    if (m_actType == ActionType::AT_wait) {
+        const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
+        // setCursorShape(orieType, m_node.p3);
+    } else if (m_actType == ActionType::AT_picking_custom_rect) {
+
+        if (m_bFistUse) {
+            m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p3);
+            m_node.trackPos.emplace_back(m_node.p3);
+        } else {
+            m_node.p1 = e->pos();
+        }
+
+    } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
+        if (m_bFistUse) {
+            if (!allowableRangeErrorForPoint(m_node.p3, m_node.pt)) {
+                m_actType = ActionType::AT_picking_custom_rect;
+            }
+        } else {
+
+            startEnumWindowsRect();
+            // // 获取截图主窗口的自身 hwnd
+            // CrossHwnd osHwnd;
+            // #if defined(Q_OS_WIN)
+            //     HWND hWnd = reinterpret_cast<HWND>(winId());
+            //     osHwnd.ntHWnd = hWnd;
+            // #elif defined(Q_OS_LINUX)
+            // #elif defined(Q_OS_MAC)
+            // #endif
+
+            // // 获取主窗口句柄
+
+            // enumWindowsRect(m_rectNodes, osHwnd);
+            // rectNodesMapFromGlobal();
+            // firstRectNodesAssignmentNode();
+
+        }
+    } else if (m_actType == ActionType::AT_select_picked_rect) {
+    } else if (m_actType == ActionType::AT_select_drawn_shape) {
+    } else if (m_actType == ActionType::AT_drawing_shap || m_actType == ActionType::AT_drawing_text) {
+        // if (m_paintNode.bShow)
+        //     m_node.trackPos.emplace_back(m_node.p3);
+
+        // const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
+        // // const auto& orieType = containsForRect(m_vdRect, m_node.p3);
+        // setCursorShape(orieType, m_node.p3);
+        // m_paintNode.node = m_node;
+
+        // if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+        //     stashMosaicPixmap();
+        // } else if (m_paintNode.pst == PaintShapeType::PST_text) {
+
+        //     if (!m_edit || !m_edit->isVisible()) return;
+        //     if (m_paintNode.xTextEditType == XTextEditType::XTET_generated)
+        //         m_edit->move(m_node.p3);
+        // }
+
+        // qDebug() << "----->m_node.trackPos:" << m_node.trackPos.size();
+    } else if (m_actType == ActionType::AT_move_drawn_shape) {
+    } else if (m_actType == ActionType::AT_move_picked_rect) {
+        // setMovePickedRect();
+    } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
+    } else if (m_actType == ActionType::AT_stretch_picked_rect) {
+        stretchRect(m_node.pickedRect, m_node.p3, m_stretchPickedRectOrieType);
+        m_node.p1 = m_node.pickedRect.topLeft();
+        m_node.p2 = m_node.pickedRect.bottomRight();
+    }
+
+    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
 }
 
+void Capture::updateView(QMouseEvent *e)
+{
+    QPoint point=e->pos();  //QGraphicsView的坐标
+    QPointF scenePos = m_view->mapToScene(point);
+    printfDebug(e, scenePos);
+
+
+    m_dectRect->setRect(m_node.pickedRect);
+
+
+    m_view->update();
+}
+
+
+
+
+const QRect xrectToQRect(const XRECT &rect)
+{
+    return QRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+}

@@ -266,73 +266,83 @@ QRect toAbsoluteRect(const QRect &rect)
 }
 
 // isFinishScreenShot: true-完成截图操作，将要保存
-void drawShape(const PaintNode &paintNode, QPainter &pa, const bool &isFinishScreenShot)
+void drawShape(const PaintNode &paintNode, QGraphicsScene* scene, const bool &isFinishScreenShot)
 {
-    pa.save();
-    pa.setRenderHint(QPainter::Antialiasing);
-
+    static int z = 1;
     if (paintNode.pst == PaintShapeType::PST_rect) {
 
+        const auto& rect = largestRect(paintNode.node.p1, paintNode.node.p2);
+        QGraphicsRectItem* item = new QGraphicsRectItem();
+        // rectItem->setFlags(QGraphicsItem::ItemIsMovable         //可移动
+        //                    | QGraphicsItem::ItemIsSelectable    //可选中
+        //                    | QGraphicsItem::ItemIsFocusable);   //可以获得焦点
+        item->setRect(rect);
+
         if (paintNode.id == 0) {
-            pa.setPen(paintNode.pen);
-            pa.setBrush(Qt::NoBrush);
+            item->setPen(paintNode.pen);
+            item->setBrush(Qt::NoBrush);
         } else if (paintNode.id == 1) {
-            pa.setPen(Qt::NoPen);
-            pa.setBrush(paintNode.pen.color());
+            item->setPen(Qt::NoPen);
+            item->setBrush(paintNode.pen.color());
         }
 
-        const auto& rect = largestRect(paintNode.node.p1, paintNode.node.p2);
-        pa.drawRect(rect);
+        scene->addItem(item);
 
     } else if (paintNode.pst == PaintShapeType::PST_ellipse) {
 
-        if (paintNode.id == 0) {
-            pa.setPen(paintNode.pen);
-            pa.setBrush(Qt::NoBrush);
-        } else if (paintNode.id == 1) {
-            pa.setPen(Qt::NoPen);
-            pa.setBrush(paintNode.pen.color());
-        }
-
         const auto& rect = largestRect(paintNode.node.p1, paintNode.node.p2);
-        pa.drawEllipse(rect);
-    } else if (paintNode.pst == PaintShapeType::PST_arrow) {
-        pa.setPen(paintNode.pen);
-        pa.setBrush(Qt::NoBrush);
+        QGraphicsEllipseItem* item = new QGraphicsEllipseItem();
+        // rectItem->setFlags(QGraphicsItem::ItemIsMovable         //可移动
+        //                    | QGraphicsItem::ItemIsSelectable    //可选中
+        //                    | QGraphicsItem::ItemIsFocusable);   //可以获得焦点
+        item->setRect(rect);
 
         if (paintNode.id == 0) {
-            drawArrow(pa, paintNode.node.p1, paintNode.node.p2);
+            item->setPen(paintNode.pen);
+            item->setBrush(Qt::NoBrush);
         } else if (paintNode.id == 1) {
-            pa.drawLine(paintNode.node.p1, paintNode.node.p2);
-        } else if (paintNode.id == 2) {
+            item->setPen(Qt::NoPen);
+            item->setBrush(paintNode.pen.color());
         }
+
+        scene->addItem(item);
+    } else if (paintNode.pst == PaintShapeType::PST_arrow) {
+        // view.setPen(paintNode.pen);
+        // view.setBrush(Qt::NoBrush);
+
+        // if (paintNode.id == 0) {
+        //     drawArrow(view, paintNode.node.p1, paintNode.node.p2);
+        // } else if (paintNode.id == 1) {
+        //     view.drawLine(paintNode.node.p1, paintNode.node.p2);
+        // } else if (paintNode.id == 2) {
+        // }
 
     } else if (paintNode.pst == PaintShapeType::PST_pen) {
-        pa.setPen(paintNode.pen);
-        pa.setBrush(Qt::NoBrush);
-        const auto& trackPos = paintNode.node.trackPos;
+        // view.setPen(paintNode.pen);
+        // view.setBrush(Qt::NoBrush);
+        // const auto& trackPos = paintNode.node.trackPos;
 
-        // 绘制平滑的轨迹
-        if (trackPos.size() >= 2) {
-            QPainterPath path;
-            path.moveTo(trackPos[0]);
+        // // 绘制平滑的轨迹
+        // if (trackPos.size() >= 2) {
+        //     QPainterPath path;
+        //     path.moveTo(trackPos[0]);
 
-            for (int i = 1; i < trackPos.size(); ++i) {
-                int n = trackPos.size();
-                QPointF p0 = i == 1 ? trackPos[0] : trackPos[i - 2];
-                QPointF p1 = trackPos[i - 1];
-                QPointF p2 = trackPos[i];
-                QPointF p3 = (i == n - 1) ? p2 : trackPos[i + 1];
+        //     for (int i = 1; i < trackPos.size(); ++i) {
+        //         int n = trackPos.size();
+        //         QPointF p0 = i == 1 ? trackPos[0] : trackPos[i - 2];
+        //         QPointF p1 = trackPos[i - 1];
+        //         QPointF p2 = trackPos[i];
+        //         QPointF p3 = (i == n - 1) ? p2 : trackPos[i + 1];
 
-                // 计算三次样条曲线控制点
-                QPointF ctrl1 = p1 + (p2 - p0) / 6.0;
-                QPointF ctrl2 = p2 - (p3 - p1) / 6.0;
+        //         // 计算三次样条曲线控制点
+        //         QPointF ctrl1 = p1 + (p2 - p0) / 6.0;
+        //         QPointF ctrl2 = p2 - (p3 - p1) / 6.0;
 
-                path.cubicTo(ctrl1, ctrl2, p2);
-            }
+        //         path.cubicTo(ctrl1, ctrl2, p2);
+        //     }
 
-            pa.drawPath(path);
-        }
+        //     view.drawPath(path);
+        // }
 
 //        // 绘制原始点
 //        for (const auto& point : trackPos)
@@ -340,28 +350,28 @@ void drawShape(const PaintNode &paintNode, QPainter &pa, const bool &isFinishScr
 
     } else if (paintNode.pst == PaintShapeType::PST_marker_pen) {
 
-        const QColor blackCover(0, 0, 0, 0.3 * 255);
-        QColor color = paintNode.brush.color();
-        color.setAlpha(0.3 * 255);
+        // const QColor blackCover(0, 0, 0, 0.3 * 255);
+        // QColor color = paintNode.brush.color();
+        // color.setAlpha(0.3 * 255);
 
-        if (paintNode.id == 0) {
-            QPen pen(paintNode.pen);
-            pen.setWidth(paintNode.markerPenWidth);
-            pen.setColor(color);
-            pa.setPen(pen);
-            pa.setBrush(Qt::NoBrush);
-            pa.drawLine(paintNode.node.p1, paintNode.node.p2);
+        // if (paintNode.id == 0) {
+        //     QPen pen(paintNode.pen);
+        //     pen.setWidth(paintNode.markerPenWidth);
+        //     pen.setColor(color);
+        //     view.setPen(pen);
+        //     view.setBrush(Qt::NoBrush);
+        //     view.drawLine(paintNode.node.p1, paintNode.node.p2);
 
-            pen.setColor(blackCover);
-            pa.setPen(pen);
-            pa.drawLine(paintNode.node.p1, paintNode.node.p2);
-        } else if (paintNode.id == 1) {
-            pa.setPen(Qt::NoPen);
-            pa.setBrush(color);
-            pa.drawRect(largestRect(paintNode.node.p1, paintNode.node.p2));
-            pa.setBrush(blackCover);
-            pa.drawRect(largestRect(paintNode.node.p1, paintNode.node.p2));
-        }
+        //     pen.setColor(blackCover);
+        //     view.setPen(pen);
+        //     view.drawLine(paintNode.node.p1, paintNode.node.p2);
+        // } else if (paintNode.id == 1) {
+        //     view.setPen(Qt::NoPen);
+        //     view.setBrush(color);
+        //     view.drawRect(largestRect(paintNode.node.p1, paintNode.node.p2));
+        //     view.setBrush(blackCover);
+        //     view.drawRect(largestRect(paintNode.node.p1, paintNode.node.p2));
+        // }
 
     } else if (paintNode.pst == PaintShapeType::PST_mosaic) {
         /* 绘画马赛克/毛玻璃功能思路:
@@ -371,71 +381,71 @@ void drawShape(const PaintNode &paintNode, QPainter &pa, const bool &isFinishScr
          * 4. 在 Mouse Release时刻，确定最终完成 rect 范围(move 时其实也是实时确定); 进行 m_redo.push_back(m_paintNode) +  m_paintNode.pixmap = QPixmap(); 归为等操作
          * 5. 就可以在函数中，直接进行绘画即可
          */
-        const auto& rect = largestRect(paintNode.node.p1, paintNode.node.p2);
-        if (!paintNode.pixmap.isNull() && rect.isValid())
-            pa.drawPixmap(rect, paintNode.pixmap);
+        // const auto& rect = largestRect(paintNode.node.p1, paintNode.node.p2);
+        // if (!paintNode.pixmap.isNull() && rect.isValid())
+        //     view.drawPixmap(rect, paintNode.pixmap);
 
     } else if (paintNode.pst == PaintShapeType::PST_text) {
         // nothing, 在外面 showCreatorRichText() 处理了， 绘画图片感觉也可以参考; 以及 btnUndo(), btnRedo() 中实现隐藏和展示
 //        if (!paintNode.xTextEdit) return;
 //        paintNode.xTextEdit->setVisible(paintNode.xTextEditShow);
 
-        const XTextEdit* edit = paintNode.xTextEdit;
-        if (isFinishScreenShot && edit) {
+        // const XTextEdit* edit = paintNode.xTextEdit;
+        // if (isFinishScreenShot && edit) {
 
-            QTextDocument* doc = edit->document();
-            QImage image(doc->size().toSize(), QImage::Format_ARGB32_Premultiplied);
-            image.fill(Qt::transparent); // 设置背景为透明
-            QPainter tPa(&image);
-            doc->drawContents(&tPa);
-            tPa.end();
+        //     QTextDocument* doc = edit->document();
+        //     QImage image(doc->size().toSize(), QImage::Format_ARGB32_Premultiplied);
+        //     image.fill(Qt::transparent); // 设置背景为透明
+        //     QPainter tPa(&image);
+        //     doc->drawContents(&tPa);
+        //     tPa.end();
 
-            const QPoint& topLeft = edit->mapToParent(QPoint(0,0));
-            const QRect rect(topLeft, image.size());
-            pa.drawImage(rect, image);
+        //     const QPoint& topLeft = edit->mapToParent(QPoint(0,0));
+        //     const QRect rect(topLeft, image.size());
+        //     view.drawImage(rect, image);
 
-            // static int i = 0;
-            // image.save(QString("D:/textedit_%1.png").arg(i++));
-            // qDebug() << "--->" << edit->rect() << doc->size() << image.rect() << rect << edit->toPlainText()
-            //          << edit->mapToParent(QPoint(0,0))
-            //          << edit->mapToGlobal(QPoint(0,0));
-        }
+        //     // static int i = 0;
+        //     // image.save(QString("D:/textedit_%1.png").arg(i++));
+        //     // qDebug() << "--->" << edit->rect() << doc->size() << image.rect() << rect << edit->toPlainText()
+        //     //          << edit->mapToParent(QPoint(0,0))
+        //     //          << edit->mapToGlobal(QPoint(0,0));
+        // }
     } else if (paintNode.pst == PaintShapeType::PST_serial) {
-        QString str;
-        if (paintNode.id == 0) {
-            str = QString::number(paintNode.serialNode.number);
-        } else if (paintNode.id == 1) {
-            str = paintNode.serialNode.letter;
-        }
+        // QString str;
+        // if (paintNode.id == 0) {
+        //     str = QString::number(paintNode.serialNode.number);
+        // } else if (paintNode.id == 1) {
+        //     str = paintNode.serialNode.letter;
+        // }
 
-        QFont font(pa.font());
-        font.setPointSize(15);
-        pa.setFont(font);
+        // QFont font(view.font());
+        // font.setPointSize(15);
+        // view.setFont(font);
 
-        const QFontMetrics fm(pa.fontMetrics());
-        QRect boundingRect = fm.boundingRect(str);
-        const int& width = qMax<int>(boundingRect.width(), boundingRect.height());
-        boundingRect.setSize(QSize(width, width));
-        boundingRect.moveCenter(paintNode.node.p2);
-        const int margin = qMax<int>(width / 6, 4);
-        const QRect adjustRt = boundingRect.adjusted(-margin, -margin, margin, margin);
+        // const QFontMetrics fm(view.fontMetrics());
+        // QRect boundingRect = fm.boundingRect(str);
+        // const int& width = qMax<int>(boundingRect.width(), boundingRect.height());
+        // boundingRect.setSize(QSize(width, width));
+        // boundingRect.moveCenter(paintNode.node.p2);
+        // const int margin = qMax<int>(width / 6, 4);
+        // const QRect adjustRt = boundingRect.adjusted(-margin, -margin, margin, margin);
 
-        pa.setPen(/*paintNode.pen*/ QPen(Qt::white, 2));
-        pa.setBrush(paintNode.brush);
-        pa.drawRect(adjustRt);
-        pa.setPen(/*paintNode.pen*/ QPen(Qt::white, 2));
-        pa.drawText(boundingRect, Qt::AlignCenter, str);
+        // view.setPen(/*paintNode.pen*/ QPen(Qt::white, 2));
+        // view.setBrush(paintNode.brush);
+        // view.drawRect(adjustRt);
+        // view.setPen(/*paintNode.pen*/ QPen(Qt::white, 2));
+        // view.drawText(boundingRect, Qt::AlignCenter, str);
 
     } else if (paintNode.pst == PaintShapeType::PST_point) {
-        pa.setPen(paintNode.pen);
-        pa.setBrush(Qt::NoBrush);
-        pa.drawPoint(QCursor::pos());  // 设置延长几秒钟比较好
+        // view.setPen(paintNode.pen);
+        // view.setBrush(Qt::NoBrush);
+        // view.drawPoint(QCursor::pos());  // 设置延长几秒钟比较好
 
     } else {
         qDebug() << "paintNode.pst is PST_empty!";
     }
 
-    pa.restore();
+    // view.restore();
 
 }
 

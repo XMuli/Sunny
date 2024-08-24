@@ -96,3 +96,21 @@ std::map<QString, QString> languageMap()
     };
     return map;
 }
+
+QString hotKeyTypeToString(const HotKeyType &hotKeyType)
+{
+    switch (hotKeyType) {
+    case HotKeyType::HKT_capture:
+        return "HKT_capture";
+    case HotKeyType::HKT_delay_capture:
+        return "HKT_delay_capture";
+    case HotKeyType::HKT_custom_capture:
+        return "HKT_custom_capture";
+    case HotKeyType::HKT_ocr_capture:
+        return "HKT_ocr_capture";
+    case HotKeyType::HKT_image_transltae_capture:
+        return "HKT_image_transltae_capture";
+    default:
+        return "Unknown";
+    }
+}

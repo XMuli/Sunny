@@ -147,6 +147,24 @@ bool ToolBar::dectTopBtnHasChecked()
     return false;
 }
 
+void ToolBar::transposePaintBar(const bool &bTranspose)
+{
+    auto& layout = ui->verticalLayout;
+    const auto& topDlg = ui->topDlg;
+    const auto& bottomDlg = ui->bottomDlg;
+
+    layout->removeWidget(topDlg);
+    layout->removeWidget(bottomDlg);
+
+    if (bTranspose) {
+        layout->addWidget(bottomDlg);
+        layout->addWidget(topDlg);
+    } else {
+        layout->addWidget(topDlg);
+        layout->addWidget(bottomDlg);
+    }
+}
+
 void ToolBar::switchBottomDlg(const PaintType type, const bool colorPickVisible)
 {
     // 隐藏所有 GroupDlg, 和删除所有 VerLineWithSpace 分割线

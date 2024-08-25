@@ -46,8 +46,7 @@ QRect CaptureHelper::rectFromTowPos(const QPoint &p1, const QPoint &p2)
     int yMin = qMin<int>(p1.y(), p2.y());
     int yMax = qMax<int>(p1.y(), p2.y());
 
-    // 若是重复点，则会返回 QRect(0, 0, 1, 1);
-    if (xMin == xMax && yMin == yMax)
+    if (xMin == xMax && yMin == yMax)    // 若是重复点，则会返回 QRect(0, 0, 1, 1);
         return QRect(xMin, xMax, 0, 0);
     else
         return QRect(QPoint(xMin, yMin), QPoint(xMax, yMax));

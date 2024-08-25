@@ -32,7 +32,7 @@ struct TopBarData
 
     void printfInfo() const {
         qDebug() << "-------------------TopBarData-------------------";
-        qDebug() << "Type:" << static_cast<int>(type) << "tb:" << tb;
+        qDebug() << "PaintType:" << static_cast<int>(type) << "tb:" << tb;
     }
 };
 
@@ -49,7 +49,7 @@ struct BottomBarData
 
     void printfInfo() const {
         qDebug() << "-------------------BottomBarData-------------------";
-        qDebug() << "Type:" << static_cast<int>(type) << "id:" << id << "checked:" << checked << "dlg:" << dlg << "colorDlg:" << colorDlg;
+        qDebug() << "PaintType:" << static_cast<int>(type) << "id:" << id << "checked:" << checked << "dlg:" << dlg << "colorDlg:" << colorDlg;
     }
 };
 
@@ -62,6 +62,7 @@ public:
     explicit ToolBar(QWidget *parent = nullptr);
     ~ToolBar();
     bool dectTopBtnHasChecked();                   // 检测上面按钮是否有被按下
+    void transposePaintBar(const bool& bTranspose = false);  // true-PaintToolBar在上，PaintCtrlBar在下; false- 颠倒一下顺序
 
 
 private:

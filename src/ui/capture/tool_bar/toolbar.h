@@ -12,6 +12,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <QDebug>
+#include <QEvent>
 #include "colorpicker.h"
 #include "groupdlg.h"
 #include "verlinewithspace.h"
@@ -64,7 +65,6 @@ public:
     bool dectTopBtnHasChecked();                   // 检测上面按钮是否有被按下
     void transposePaintBar(const bool& bTranspose = false);  // true-PaintToolBar在上，PaintCtrlBar在下; false- 颠倒一下顺序
 
-
 private:
     void initUI();
     QList<QToolButton*> childrenTopBtn();
@@ -82,6 +82,9 @@ signals:
     void sigTopBar(const TopBarData& date);
     void sigBottomBar(const BottomBarData& date);
 
+protected:
+    void enterEvent(QEvent *e) override;
+    void leaveEvent(QEvent *e) override;
 
 private:
     Ui::ToolBar    *ui;

@@ -13,6 +13,7 @@
 #include <QShortcut>
 #include <QKeySequence>
 #include "../helper/paintbarhelper.h"
+#include "../capture.h"
 
 ToolBar::ToolBar(QWidget *parent)
     : QWidget(parent)
@@ -287,4 +288,31 @@ void ToolBar::onBottomBtn(int id, bool checked)
     } else if (colorDlg) {
 
     }
+}
+
+void ToolBar::enterEvent(QEvent *e)
+{
+    setCursor(Qt::ArrowCursor);
+    // Capture* widget = qobject_cast<Capture*>(parent());
+    // if (widget) {
+    //     if (widget->actionType() == ActionType::AT_drawing_shap_without_text || widget->actionType() == ActionType::AT_drawing_only_text) {
+    //         CJ.m_cd.isShowCollimatorCursor = false;
+    //     }
+    // }
+    // emit sigScreenshotUpdate();
+    QWidget::enterEvent(e);
+}
+
+void ToolBar::leaveEvent(QEvent *e)
+{
+    Capture* widget = qobject_cast<Capture*>(parent());
+    // if (widget) {
+    //     if (widget->actionType() == ActionType::AT_drawing_shap_without_text) {
+    //         CJ.m_cd.isShowCollimatorCursor = true;
+    //     } else if (widget->actionType() == ActionType::AT_drawing_only_text) {
+    //         CJ.m_cd.isShowCollimatorCursor = false;
+    //     }
+    // }
+    // emit sigScreenshotUpdate();
+    QWidget::leaveEvent(e);
 }

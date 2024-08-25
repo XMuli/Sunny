@@ -17,6 +17,7 @@
 #include <QRect>
 #include <QPointer>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QString>
 #include <QDebug>
 #include "item/zgraphicsview.h"
@@ -35,6 +36,7 @@ class Capture : public QWidget
 public:
     explicit Capture(QWidget *parent = nullptr);
     virtual ~Capture();
+    ActionType actionType() const;
 
 private slots:
     void onMousePressEvent(QMouseEvent *e);     // 实际的此函数的重载鼠标相关
@@ -52,6 +54,9 @@ private:
     void dealMouseRelease(QMouseEvent *e);
     void dealMouseMove(QMouseEvent *e);
     void updateView(QMouseEvent *e);          // 更新其所在的显示区域。类似于 paintEvent 实时刷新
+
+protected:
+    void resizeEvent(QResizeEvent *e) override;
 
 private:
     void initUI();

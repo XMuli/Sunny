@@ -67,13 +67,17 @@ Capture::~Capture()
     preDestruction();
 }
 
+ActionType Capture::actionType() const
+{
+    return m_actType;
+}
+
 
 void Capture::onMousePressEvent(QMouseEvent *e)
 {
     // qInfo() << "------onMousePressEvent()";
     if (e->button() != Qt::LeftButton) return;
     dealMousePress(e);
-    showCustomWidget(m_bar);
     updateView(e);
 }
 
@@ -311,6 +315,16 @@ void Capture::updateView(QMouseEvent *e)
         drawShape(it, m_scene);
     }
     m_view->update();
+}
+
+void Capture::resizeEvent(QResizeEvent *e)
+{
+    QSize newSize = e->size();  // 获取当前窗口的大小
+    m_scene->setSceneRect(0, 0, newSize.width(), newSize.height());  // 调整 QGraphicsScene 的大小以匹配新的视图大小
+    m_view->setSceneRect(m_scene->sceneRect());
+    m_scene->update();
+    m_view->update();
+    QWidget::resizeEvent(e);    // 调用基类的 resizeEvent，以确保正常的窗口大小调整
 }
 
 void Capture::initUI()

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>549</width>
+    <width>954</width>
     <height>34</height>
    </rect>
   </property>
@@ -175,20 +175,6 @@
     <widget class="VerLineWithSpace" name="widget" native="true"/>
    </item>
    <item>
-    <widget class="XToolButton" name="tbTranslate">
-     <property name="toolTip">
-      <string>Translate</string>
-     </property>
-     <property name="text">
-      <string notr="true">translate.svg</string>
-     </property>
-     <property name="icon">
-      <iconset resource="../../../resources/resources.qrc">
-       <normaloff>:/images/top_bar/translate.svg</normaloff>:/images/top_bar/translate.svg</iconset>
-     </property>
-    </widget>
-   </item>
-   <item>
     <widget class="XToolButton" name="tbScrollCapture">
      <property name="toolTip">
       <string>Scroll capture</string>
@@ -199,6 +185,20 @@
      <property name="icon">
       <iconset resource="../../../resources/resources.qrc">
        <normaloff>:/images/top_bar/scroll_capture.svg</normaloff>:/images/top_bar/scroll_capture.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbTranslate">
+     <property name="toolTip">
+      <string>Translate</string>
+     </property>
+     <property name="text">
+      <string notr="true">translate.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/translate.svg</normaloff>:/images/top_bar/translate.svg</iconset>
      </property>
     </widget>
    </item>

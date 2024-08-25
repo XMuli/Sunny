@@ -55,9 +55,6 @@ Capture::Capture(QWidget *parent)
             setMouseTracking(true);
         }
     }
-
-
-    //-------------------------------------------------
 }
 
 Capture::~Capture()
@@ -330,73 +327,7 @@ void Capture::resizeEvent(QResizeEvent *e)
 void Capture::initUI()
 {
     setAttribute(Qt::WA_DeleteOnClose, true);
-    resize(1200, 900);
-    // #if defined(Q_OS_WIN) ||  defined(Q_OS_LINUX)
-
-    // #ifdef QT_DEBUG
-    //     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);  // | Qt::WindowStaysOnTopHint
-    // #else
-    //     setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
-    // #endif
-
-    // #ifdef QT_DEBUG
-    //     setWindowFlag(Qt::WindowStaysOnTopHint, false);
-    //     if (m_screens.size() == 1) {
-    //         m_vdRect.setWidth(m_vdRect.width() / 2);
-    //     } else {
-    //         for (const auto& it: m_screens) {
-    //             if (currentScreen() == it) {
-    //                 m_vdRect = it->geometry();
-    //                 break;
-    //             }
-    //         }
-    //     }
-    // #endif
-
-    //     setFixedSize(m_vdRect.size());  // fix: 在 Ubuntu 22.04 顶部状态栏和任务栏，全屏位置错误
-    //     move(m_vdRect.topLeft());
-    // #else // Q_OS_MAC
-    //     m_vdRect = currentScreen()->geometry();
-    //     setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
-    // #ifdef HALF_SCRN_DEVELOP
-    // //    setWindowFlag(Qt::WindowStaysOnTopHint, false);
-    // //    if (m_screens.size() == 1)
-    // //        m_vdRect.setWidth(m_vdRect.width() / 2);
-    // #endif
-
-    //     setFixedSize(m_vdRect.size());   // resize() cannot get the desired effect
-    //     move(m_vdRect.topLeft());
-    //     qDebug() << "#2-->" << m_vdRect << "   " << this->rect();
-    // #endif
-
-
-    // ------------------------------------------------------
-    /*! 操蛋，如果 view 添加 QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
-     *  那么就会默认实际上有鼠标中跟踪的效果，但是打印又显示 view 鼠标跟踪是 false，就是这么奇怪；
-     *
-     *  注释下面代码就好了，且 添加如下面代码，则不影响 view 鼠标跟踪的开关效果：
-     *  AxesItem* axesItem = new AxesItem(); m_scene->addItem(axesItem);
-     *  QGraphicsRectItem* rectItem = new QGraphicsRectItem(); m_scene->addItem(rectItem);*/
-    // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
-    // proxy->setZValue(10);  // Ensure it's above other items
-    QWidget* logDlg = new QWidget(this);
-    ui_logDlg->setupUi(logDlg);
-    logDlg->setStyleSheet("background-color: white;");
-    logDlg->resize(1400, 1000);
-    logDlg->move(100, 1000);
-    logDlg->raise();
-    logDlg->show();
-
-    m_bar->hide();
-    m_bar->raise();
-    m_bar->move(300, 300);
-    if (m_bar->parent()) {
-        m_bar->setAutoFillBackground(true);  // 确保使用背景色填充
-        QColor bgColor = m_bar->palette().color(QPalette::Window);
-        QString colorStyle = QString("background-color: %1;").arg(bgColor.name());
-        m_bar->setStyleSheet(colorStyle);
-    }
-
+    setWindowsSize();
     //-------------------------------------------------
     // Create a layout and add the view to it
     QVBoxLayout *layout = new QVBoxLayout(this);
@@ -442,6 +373,39 @@ void Capture::initUI()
     // Add AxesItem to the scene
     AxesItem* axesItem = new AxesItem();
     m_scene->addItem(axesItem);
+
+    //--------------------------
+    // ------------------------------------------------------
+    if (m_bar->parent()) {
+        m_bar->setAutoFillBackground(true);  // 确保使用背景色填充
+        QColor bgColor = m_bar->palette().color(QPalette::Window);
+        QString colorStyle = QString("background-color: %1;").arg(bgColor.name());
+        m_bar->setStyleSheet(colorStyle);
+    }
+    m_bar->move(300, 300);
+    m_bar->raise();
+    m_bar->hide();
+
+    /*! 操蛋，如果 view 添加 QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
+     *  那么就会默认实际上有鼠标中跟踪的效果，但是打印又显示 view 鼠标跟踪是 false，就是这么奇怪；
+     *
+     *  注释下面代码就好了，且 添加如下面代码，则不影响 view 鼠标跟踪的开关效果：
+     *  AxesItem* axesItem = new AxesItem(); m_scene->addItem(axesItem);
+     *  QGraphicsRectItem* rectItem = new QGraphicsRectItem(); m_scene->addItem(rectItem);*/
+    // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
+    // proxy->setZValue(10);  // Ensure it's above other items
+    QWidget* logDlg = new QWidget(this);
+    ui_logDlg->setupUi(logDlg);
+    // logDlg->setWindowOpacity(0.8);
+    logDlg->setAttribute(Qt::WA_TranslucentBackground, true);                    // 设置窗口为半透明，背景为透明色
+    logDlg->setAttribute(Qt::WA_TransparentForMouseEvents, true);                // 设置窗口样式，使其可以穿透所有事件
+    logDlg->setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);  // 设置窗口样式为无边框和顶层窗口
+    logDlg->setStyleSheet("background-color: rgba(255, 255, 255, 128);");        // 设置背景颜色
+
+    logDlg->resize(1400, 600);
+    logDlg->move(100, 1400);
+    logDlg->show();
+    logDlg->raise();
 }
 
 void Capture::initConnect()
@@ -455,6 +419,54 @@ void Capture::initConnect()
 
     connect(m_bar, &ToolBar::sigTopBar, this, &Capture::onTopBar);
     connect(m_bar, &ToolBar::sigBottomBar, this, &Capture::onBottomBar);
+}
+
+void Capture::setWindowsSize()
+{
+#if 0
+    resize(1200, 900);
+#else
+
+    #if defined(Q_OS_WIN) ||  defined(Q_OS_LINUX)
+
+    #ifdef QT_DEBUG
+        setWindowFlags(windowFlags() | Qt::FramelessWindowHint);  // | Qt::WindowStaysOnTopHint
+    #else
+        setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+    #endif
+
+    #ifdef QT_DEBUG
+        setWindowFlag(Qt::WindowStaysOnTopHint, false);
+        if (m_screens.size() == 1) {
+            m_vdRect.setWidth(m_vdRect.width() / 2);
+        } else {
+            for (const auto& it: m_screens) {
+                if (currentScreen() == it) {
+                    m_vdRect = it->geometry();
+                    break;
+                }
+            }
+        }
+    #endif
+
+        setFixedSize(m_vdRect.size());  // fix: 在 Ubuntu 22.04 顶部状态栏和任务栏，全屏位置错误
+        move(m_vdRect.topLeft());
+    #else // Q_OS_MAC
+        m_vdRect = currentScreen()->geometry();
+        setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+    #ifdef HALF_SCRN_DEVELOP
+    //    setWindowFlag(Qt::WindowStaysOnTopHint, false);
+    //    if (m_screens.size() == 1)
+    //        m_vdRect.setWidth(m_vdRect.width() / 2);
+    #endif
+
+        setFixedSize(m_vdRect.size());   // resize() cannot get the desired effect
+        move(m_vdRect.topLeft());
+        qDebug() << "#2-->" << m_vdRect << "   " << this->rect();
+    #endif
+
+#endif
+
 }
 
 // 使用路径创建一个灰色的 QGraphicsPathItem

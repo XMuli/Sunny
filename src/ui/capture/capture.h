@@ -61,6 +61,7 @@ protected:
 private:
     void initUI();
     void initConnect();
+    void setWindowsSize();
     void setGrayCoverPixmap(const QRectF rt = QRectF());
 
     // QGraphicsScene 相关

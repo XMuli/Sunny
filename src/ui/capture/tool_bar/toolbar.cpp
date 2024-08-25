@@ -138,6 +138,43 @@ QList<VerLineWithSpace *> ToolBar::childrenBottomDlgLine()
     return child;
 }
 
+// 通过 group 来判断是哪一个 btn 处于开启状态
+int ToolBar::deteBottomBtnChecked(const PaintType &type)
+{
+    GroupDlg *w = nullptr;
+
+    if (type == PaintType::PT_rectangle) {
+        w = ui_bottom_bar->grp_rectangle;
+    } else if (type == PaintType::PT_ellipse) {
+        w = ui_bottom_bar->grp_ellipse;
+    } else if (type == PaintType::PT_arrow) {
+        w = ui_bottom_bar->grp_arrow;
+    } else if (type == PaintType::PT_pencil) {
+        w = ui_bottom_bar->grp_point;
+    } else if (type == PaintType::PT_marker_pen) {
+        w = ui_bottom_bar->grp_marken_pen;
+    } else if (type == PaintType::PT_mosaic) {
+        w = ui_bottom_bar->grp_mosaic;
+    } else if (type == PaintType::PT_text) {
+        w = ui_bottom_bar->grp_text;
+    } else if (type == PaintType::PT_serial) {
+        w = ui_bottom_bar->grp_serial;
+    } else if (type == PaintType::PT_point) {
+    } else if (type == PaintType::PT_img_translate) {
+    } else if (type == PaintType::PT_scroll_capture) {
+    } else if (type == PaintType::PT_extract_text) {
+    } else {
+    }
+
+    const auto& tb = w->findChildren<QToolButton*>();
+    for (int i = 0; i < tb.count(); ++i) {
+        if (tb.at(i)->isChecked()) return i;
+    }
+
+    return -1;
+}
+
+
 bool ToolBar::dectTopBtnHasChecked()
 {
     for (const auto& it : childrenTopBtn()) {
@@ -213,6 +250,9 @@ void ToolBar::switchBottomDlg(const PaintType type, const bool colorPickVisible)
     } else if (type == PaintType::PT_extract_text) {
     } else {
     }
+
+    const int id = deteBottomBtnChecked(type);
+    emit sigBottomBar(BottomBarData(type, id, true, nullptr, nullptr)); // 实际只有 id 被使用到了
 }
 
 

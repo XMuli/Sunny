@@ -83,13 +83,20 @@ Capture::Capture(QWidget *parent)
     connect(m_view, &ZGraphicsView::sigMousePress, this, &Capture::onMousePress);
     connect(m_view, &ZGraphicsView::sigMouseRelease, this, &Capture::onMouseRelease);
     connect(m_view, &ZGraphicsView::sigMouseMove, this, &Capture::onMouseMove);
+
+    // connect(m_view, &ZGraphicsView::sigMousePress, m_bar, &ToolBar::onMousePress);
+    // connect(m_view, &ZGraphicsView::sigMouseRelease, m_bar, &ToolBar::onMouseRelease);
+    // connect(m_view, &ZGraphicsView::sigMouseMove, m_bar, &ToolBar::onMouseMove);
     //-------------------------------------------------
 }
 
 Capture::~Capture()
 {
     // m_view + m_scene: The view and scene are managed by the parent, no need to delete explicitly
-    if (m_bar) m_bar->deleteLater();
+    if (m_bar) {
+        m_bar->hide();
+        m_bar->deleteLater();
+    }
 }
 
 
@@ -459,6 +466,19 @@ void Capture::setCursorShape(const OrientationType &type, const QPoint &pt)
     }
 }
 
+void Capture::preDestruction()
+{
+    m_mainScrn = nullptr;
+    if (m_screens.size()) m_screens.clear();
+    if (!m_origPix.isNull()) m_origPix = QPixmap();
+    // if (!m_mosaicPix.isNull()) m_mosaicPix = QPixmap();
+    if (m_bar) m_bar->deleteLater();
+    // if (m_rectNodes.size()) m_rectNodes.clear();
+    // if (m_magnifyingGlass) m_magnifyingGlass->deleteLater();
+    // if (m_guideTips) m_guideTips->deleteLater();
+    // if (m_debugLog) m_debugLog->deleteLater(); // 仅调试用
+}
+
 void Capture::onMousePress(QMouseEvent *e)
 {
     if (e->button() != Qt::LeftButton) return;
@@ -675,4 +695,9 @@ void Capture::updateView(QMouseEvent *e)
         drawShape(it, m_scene);
     }
     m_view->update();
+}
+
+void Capture::closeEvent(QCloseEvent *e)
+{
+    QWidget::closeEvent(e);
 }

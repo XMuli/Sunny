@@ -34,7 +34,7 @@ class Capture : public QWidget
     Q_OBJECT
 public:
     explicit Capture(QWidget *parent = nullptr);
-    virtual ~Capture();
+    ~Capture();
 
     void startEnumWindowsRect();  // 自动捕捉遍历所有窗口
 
@@ -44,6 +44,8 @@ private:
     void setOriginalPixmap();
     void setGrayCoverPixmap(const QRectF rt = QRectF());
     QScreen* currentScreen(const QPoint &pos = QCursor::pos()) const;
+
+
 
     void printfDebug(QMouseEvent *e, QPointF scenePos);
 
@@ -55,6 +57,7 @@ private:
 
     void setMovePickedRect();
     void setCursorShape(const OrientationType &type, const QPoint &pt);
+    void preDestruction();             // 销毁对象之前的清理工作
 
 private slots:
     void onMousePress(QMouseEvent *e);      // 实际的此函数的重载鼠标相关
@@ -70,6 +73,10 @@ private:
     void dealMouseReleaseEvent(QMouseEvent *e);
     void dealMouseMoveEvent(QMouseEvent *e);
     void updateView(QMouseEvent *e);          // 更新其所在的显示区域。类似于 paintEvent 实时刷新
+
+    // QWidget interface
+protected:
+    void closeEvent(QCloseEvent *e) override;
 
 private:
     Ui::CaptureLogDlg*         ui_logDlg;
@@ -93,6 +100,8 @@ private:
     PaintNode                  m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>     m_undo;               // 撤销-图案元素
     std::vector<PaintNode>     m_redo;               // 重做-图案元素
+
+
 };
 
 const QRect xrectToQRect(const XRECT &rect);

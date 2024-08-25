@@ -70,6 +70,7 @@ private:
     QList<QToolButton*> childrenTopBtn();
     QList<QWidget*> childrenBottomDlg();
     QList<VerLineWithSpace*> childrenBottomDlgLine();
+    int deteBottomBtnChecked(const PaintType& type);
 
     void switchBottomDlg(const PaintType type, const bool colorPickVisible = true);
 

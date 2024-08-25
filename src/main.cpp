@@ -29,15 +29,8 @@ int main(int argc, char* argv[])
     CJ.initOutputDefaulValue(); // 完整的 m_j = 读取 .josn + 填充为空 path 的一些路len径
 
     COMM.loadTranslation("");
-    TRAY;
-    // TRAY.openWindow();
-
-    Capture capture;
-    capture.show();
-
-    // ToolBar toolBar;
-    // toolBar.adjustSize();
-    // toolBar.show();
+    // TRAY;
+    TRAY.onCapture();
 
     systemSemaphore.release();
     return a.exec();

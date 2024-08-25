@@ -24,3 +24,23 @@ void ZGraphicsView::mouseMoveEvent(QMouseEvent *e)
     emit sigMouseMove(e);
     QGraphicsView::mouseMoveEvent(e);
 }
+
+void ZGraphicsView::keyReleaseEvent(QKeyEvent *e)
+{
+    emit sigKeyRelease(e);
+    QGraphicsView::keyReleaseEvent(e);
+}
+
+void ZGraphicsView::wheelEvent(QWheelEvent *e)
+{
+    emit sigWheel(e);
+    QGraphicsView::wheelEvent(e);
+}
+
+void ZGraphicsView::closeEvent(QCloseEvent *e)
+{
+    emit sigClose(e);
+    QGraphicsView::closeEvent(e);
+}
+
+

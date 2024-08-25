@@ -34,63 +34,52 @@ class Capture : public QWidget
     Q_OBJECT
 public:
     explicit Capture(QWidget *parent = nullptr);
-    ~Capture();
-
-    void startEnumWindowsRect();  // 自动捕捉遍历所有窗口
-
-private:
-    void initUI();
-    void initConnect();
-    void setOriginalPixmap();
-    void setGrayCoverPixmap(const QRectF rt = QRectF());
-    QScreen* currentScreen(const QPoint &pos = QCursor::pos()) const;
-
-
-
-    void printfDebug(QMouseEvent *e, QPointF scenePos);
-
-    void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
-
-    void showCustomWidget(QWidget* w);
-
-    QPoint customWidgetShowPositionRule(const CustomWidgetType& cwt);
-
-    void setMovePickedRect();
-    void setCursorShape(const OrientationType &type, const QPoint &pt);
-    void preDestruction();             // 销毁对象之前的清理工作
+    virtual ~Capture();
 
 private slots:
-    void onMousePress(QMouseEvent *e);      // 实际的此函数的重载鼠标相关
-    void onMouseRelease(QMouseEvent *e);      //鼠标移动
-    void onMouseMove(QMouseEvent *e);      //鼠标移动
+    void onMousePressEvent(QMouseEvent *e);     // 实际的此函数的重载鼠标相关
+    void onMouseReleaseEvent(QMouseEvent *e);
+    void onMouseMoveEvent(QMouseEvent *e);
+    void onKeyReleaseEvent(QKeyEvent *e);
+    void onWheelEvent(QWheelEvent *e);
+    void onCloseEvent(QCloseEvent *e);
 
-public slots:
     void onTopBar(const TopBarData& date);
     void onBottomBar(const BottomBarData& date);
 
 private:
-    void dealMousePressEvent(QMouseEvent *e);
-    void dealMouseReleaseEvent(QMouseEvent *e);
-    void dealMouseMoveEvent(QMouseEvent *e);
+    void dealMousePress(QMouseEvent *e);
+    void dealMouseRelease(QMouseEvent *e);
+    void dealMouseMove(QMouseEvent *e);
     void updateView(QMouseEvent *e);          // 更新其所在的显示区域。类似于 paintEvent 实时刷新
 
-    // QWidget interface
-protected:
-    void closeEvent(QCloseEvent *e) override;
+private:
+    void initUI();
+    void initConnect();
+    void setGrayCoverPixmap(const QRectF rt = QRectF());
+
+    // QGraphicsScene 相关
+    void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
+    // 中间过程计算
+    void setMovePickedRect();
+    void setCursorShape(const OrientationType &type, const QPoint &pt);
+    void showCustomWidget(QWidget* w);
+    QPoint customWidgetShowPositionRule(const CustomWidgetType& cwt);
+
+    void preDestruction();             // 销毁对象之前的清理工作
+    // 调试相关
+    void printfDebug(QMouseEvent *e, QPointF scenePos);
 
 private:
     Ui::CaptureLogDlg*         ui_logDlg;
     ZGraphicsView*             m_view;
     QGraphicsScene*            m_scene;
-    QGraphicsPixmapItem*       m_bakgPixItem;
-    QGraphicsPathItem*         m_grayCoverItem;
     QPointer<ToolBar>          m_bar;
 
     QList<QScreen *>           m_screens;
     QScreen*                   m_mainScrn;
     QPixmap                    m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
     QRect                      m_vdRect;             // virtual Desktop Rect;
-
 
     bool                       m_bFistUse;       // true-已经按下; false-还没有按过 是否按下过第一次
     bool                       m_bAutoDetectRect;    // 是否自动监测矩形
@@ -100,8 +89,6 @@ private:
     PaintNode                  m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>     m_undo;               // 撤销-图案元素
     std::vector<PaintNode>     m_redo;               // 重做-图案元素
-
-
 };
 
 const QRect xrectToQRect(const XRECT &rect);

@@ -6,8 +6,7 @@
 #include <QPointer>
 #include <QSystemTrayIcon>
 #include "../setting/settingui.h"
-#include "../main/mainwin.h"
-
+#include "../capture/capture.h"
 
 #define TRAY Tray::instance()
 
@@ -16,15 +15,14 @@ class Tray : public QObject
     Q_OBJECT
 
 public:
-    void openWindow();
+    void scrnShot();
     void setAppFont(const QString& tFont);
 
 private:
     void initUI();
 
 public slots:
-    void onFunction1();
-    void onMainWin();
+    void onCapture();
     void onSetting();
     void onRestart();
     void onShowSystemMessagebox(const QString &title, const QString &msg, const int &msecs = 6000); // 系统消息通知
@@ -50,7 +48,7 @@ private:
     QPointer<QMenu>                  m_trayMenu;
     QPointer<QSystemTrayIcon>        m_trayIcon;
     QPointer<SettingUI>              m_setting;
-    QPointer<MainWin>                m_mainWin;
+    QPointer<Capture>                m_capture;
 };
 
 #endif // TRAY_H

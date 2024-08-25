@@ -28,6 +28,7 @@
 #include <QDebug>
 #include <QTextStream>
 #include <QString>
+#include <QMessageBox>
 #include "xtextedit.h"
 #include "./paintbarhelper.h"
 // #include "configmanager.h"
@@ -788,4 +789,25 @@ QString SerialNode::printfInfo()
     QDebug debug(&str);
     debug << "number:" << number << "letter:" << letter << "pointSize:" << pointSize << "background:" << background;
     return str;
+}
+
+// 新的实现部分-----------------------------
+QScreen *currentScreen(const QPoint &pos)
+{
+    QScreen* scrn = qGuiApp->screenAt(pos);
+
+#if defined(Q_OS_MACOS)
+    // In macos, mouse position at the bottom or right edge of the screen will crash
+    if (!scrn && (pos.x() >= m_vdRect.right() || pos.y() >= m_vdRect.bottom()))
+        scrn = qGuiApp->screenAt(m_vdRect.bottomRight() - QPoint(1, 1));
+#endif
+
+    //if (!scrn) curScrn = qGuiApp->primaryScreen();
+    if (!scrn) {
+        QMessageBox::warning(nullptr, "ScreenShot::currentScreen", "Gets that the current screen is empty!");
+        qDebug() << "Gets that the current screen is empty";
+    }
+    qDebug() << "----------->scrn:" << scrn << pos;
+
+    return scrn;
 }

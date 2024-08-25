@@ -166,6 +166,9 @@ void drawBorderDeepin(QPainter& pa, const QRect& rt, int num = 8) ;
 void drawBorder(QPainter& pa, const QRect& rt, int num = 8) ;
 void drawCrosshair(QPainter& pa, const QPoint& pt, const QRect& vdRt);
 
+
+
+
 class CaptureHelper : public QObject
 {
     Q_OBJECT
@@ -175,6 +178,9 @@ public:
     static QRect rectFromTowPos(const QPoint& p1, const QPoint& p2);
 };
 
+
+// 新的实现部分-----------------------------
+QScreen* currentScreen(const QPoint &pos = QCursor::pos());
 
 
 #endif // CAPTUREHELPER_H

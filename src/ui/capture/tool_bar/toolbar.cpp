@@ -98,12 +98,13 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
 
     // 用户初次点击查看的效果
-    ui_bottom_bar->grp_ellipse->hide();
-    ui_bottom_bar->grp_arrow->hide();
-    ui_bottom_bar->grp_marken_pen->hide();
-    ui_bottom_bar->grp_mosaic->hide();
-    ui_bottom_bar->grp_text->hide();
-    ui_bottom_bar->grp_serial->hide();
+    ui->bottomDlg->hide();
+    // ui_bottom_bar->grp_ellipse->hide();
+    // ui_bottom_bar->grp_arrow->hide();
+    // ui_bottom_bar->grp_marken_pen->hide();
+    // ui_bottom_bar->grp_mosaic->hide();
+    // ui_bottom_bar->grp_text->hide();
+    // ui_bottom_bar->grp_serial->hide();
 
     adjustSize();
 }
@@ -184,27 +185,28 @@ void ToolBar::switchBottomDlg(const PaintType type, const bool colorPickVisible)
         addSpacerLine(layout, layout->indexOf(w) + 1); \
     }
 
-    GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     ui_bottom_bar->colorPickerDlg->setVisible(colorPickVisible);
 
     if (type == PaintType::PT_rectangle) {
         GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_rectangle, true, true);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     } else if (type == PaintType::PT_ellipse) {
         GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_ellipse, true, true);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     } else if (type == PaintType::PT_arrow) {
         GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_arrow, true, true);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     } else if (type == PaintType::PT_pencil) {
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     } else if (type == PaintType::PT_marker_pen) {
         GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_marken_pen, true, true);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
     } else if (type == PaintType::PT_mosaic) {
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_mosaic, true, false);    // PT_mosaic PT_text PT_serial 复用 point 的分割线，自己就不单独额外创建
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, false, false);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_mosaic, true, true);
     } else if (type == PaintType::PT_text) {
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_text, true, false);
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, false, false);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_text, true, true);
     } else if (type == PaintType::PT_serial) {
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_serial, true, false);
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, false, false);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_serial, true, true);
     } else if (type == PaintType::PT_point) {
     } else if (type == PaintType::PT_img_translate) {
     } else if (type == PaintType::PT_scroll_capture) {

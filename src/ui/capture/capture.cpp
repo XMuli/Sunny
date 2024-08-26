@@ -118,6 +118,24 @@ void Capture::onKeyReleaseEvent(QKeyEvent *e)
 void Capture::onWheelEvent(QWheelEvent *e)
 {
     qInfo() << "------onWheelEvent()";
+    // Note: On X11 this value is driver specific and unreliable, use angleDelta() instead
+    // QPoint numPixels = e->pixelDelta();
+    QPoint degrees = e->angleDelta() / 8;
+    if (degrees.isNull()) return;
+    QPoint step = degrees / 15;
+    const int& stepY = step.y() > 0 ? 1 : -1;
+
+    if (m_actType == ActionType::AT_drawing_shap_without_text) {  // 马赛克，文字，序号，都不是文字变粗
+        int width = -1;
+        const int min = 1;
+        const int max = 1000;
+        width = m_paintNode.pen.width();
+        width += stepY;
+        width = qBound<int>(min, width, max);
+        m_paintNode.pen.setWidthF(width);
+    }
+
+    e->ignore();
 }
 
 void Capture::onCloseEvent(QCloseEvent *e)

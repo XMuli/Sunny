@@ -47,7 +47,7 @@ private slots:
     void onCloseEvent(QCloseEvent *e);
 
     void onTopBar(const TopBarData& date);
-    void onBottomBar(const BottomBarData& date);
+    void onBottomBar(const BottomBarData& da);
 
 private:
     void dealMousePress(QMouseEvent *e);

@@ -161,11 +161,28 @@ void Capture::onTopBar(const TopBarData &date)
     ui_logDlg->plainTextEdit->update();
 }
 
-void Capture::onBottomBar(const BottomBarData &date)
+void Capture::onBottomBar(const BottomBarData &da)
 {
     qDebug() << "----------->2 onBottomBar()";
-    m_paintNode.id = date.id;  // fix: 选中点的时候, 不能重设这个序号
-    date.printfInfo();
+    if (da.dlg) {
+
+        if (da.type == PaintType::PT_pencil || da.type == PaintType::PT_point) {
+            int penWidth = 1;
+            if (da.id == 0) penWidth = 1;
+            else if (da.id == 1) penWidth = 4;
+            else if (da.id == 2) penWidth = 10;
+
+            m_paintNode.pen.setWidth(penWidth);
+
+        } else {
+            m_paintNode.id = da.id;  // fix: 选中点的时候, 不能重设这个序号
+        }
+    } else if (da.colorDlg) {
+        const auto& col = da.colorDlg->pickedColor();
+        m_paintNode.pen.setColor(col);
+        m_paintNode.brush.setColor(col);
+    }
+    da.printfInfo();
     ui_logDlg->plainTextEdit->update();
 }
 

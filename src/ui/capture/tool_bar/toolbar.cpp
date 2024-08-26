@@ -305,7 +305,7 @@ void ToolBar::enterEvent(QEvent *e)
 
 void ToolBar::leaveEvent(QEvent *e)
 {
-    Capture* widget = qobject_cast<Capture*>(parent());
+    // Capture* widget = qobject_cast<Capture*>(parent());
     // if (widget) {
     //     if (widget->actionType() == ActionType::AT_drawing_shap_without_text) {
     //         CJ.m_cd.isShowCollimatorCursor = true;

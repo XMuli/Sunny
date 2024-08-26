@@ -65,7 +65,9 @@ private:
     void setGrayCoverPixmap(const QRectF rt = QRectF());
 
     // QGraphicsScene 相关
-    void setItemProperty(QGraphicsItem* item, QString desciption);   //设置图形项的属性
+    void setItemProperty(QGraphicsItem* item);   //设置图形项的属性
+    void addGraphicsShapeItem();
+    void setGraphicsShapeItem(const bool stacked);
     // 中间过程计算
     void setMovePickedRect();
     void setCursorShape(const OrientationType &type, const QPoint &pt);
@@ -77,24 +79,25 @@ private:
     void printfDebug(QMouseEvent *e, QPointF scenePos);
 
 private:
-    Ui::CaptureLogDlg*         ui_logDlg;
-    ZGraphicsView*             m_view;
-    QGraphicsScene*            m_scene;
-    QPointer<ToolBar>          m_bar;
+    Ui::CaptureLogDlg*            ui_logDlg;
+    ZGraphicsView*                m_view;
+    QGraphicsScene*               m_scene;
+    QAbstractGraphicsShapeItem*   m_item;    // press-创建新的 item； move-更改其尺寸和大小； release-添加进 scene
+    QPointer<ToolBar>             m_bar;
 
-    QList<QScreen *>           m_screens;
-    QScreen*                   m_mainScrn;
-    QPixmap                    m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
-    QRect                      m_vdRect;             // virtual Desktop Rect;
+    QList<QScreen *>              m_screens;
+    QScreen*                      m_mainScrn;
+    QPixmap                       m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
+    QRect                         m_vdRect;             // virtual Desktop Rect;
 
-    bool                       m_bFistUse;       // true-已经按下; false-还没有按过 是否按下过第一次
-    bool                       m_bAutoDetectRect;    // 是否自动监测矩形
-    OrientationType            m_stretchPickedRectOrieType;
-    ActionType                 m_actType;            // 当前的操作状态
-    Node                       m_node;               // 一次操作的集合
-    PaintNode                  m_paintNode;          // 当前绘画元素
-    std::vector<PaintNode>     m_undo;               // 撤销-图案元素
-    std::vector<PaintNode>     m_redo;               // 重做-图案元素
+    bool                          m_bFistUse;       // true-已经按下; false-还没有按过 是否按下过第一次
+    bool                          m_bAutoDetectRect;    // 是否自动监测矩形
+    OrientationType               m_stretchPickedRectOrieType;
+    ActionType                    m_actType;            // 当前的操作状态
+    Node                          m_node;               // 一次操作的集合
+    PaintNode                     m_paintNode;          // 当前绘画元素
+    std::vector<PaintNode>        m_undo;               // 撤销-图案元素
+    std::vector<PaintNode>        m_redo;               // 重做-图案元素
 };
 
 const QRect xrectToQRect(const XRECT &rect);

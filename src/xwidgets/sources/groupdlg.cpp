@@ -15,7 +15,7 @@ void GroupDlg::setExclusive(bool b)
     m_group->setExclusive(b);
     QList<QToolButton*> list = findChildren<QToolButton*>();
     bool isFirst = true;
-    int idx = 1;
+    int idx = 0;
     for (auto& it : list) {
         m_group->addButton(it, idx++);
         it->setCheckable(true);

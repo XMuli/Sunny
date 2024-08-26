@@ -62,8 +62,6 @@ QString actionTypeToString(ActionType actionType)
         return "AT_picking_custom_rect";
     case ActionType::AT_picking_detection_windows_rect:
         return "AT_picking_detection_windows_rect";
-    case ActionType::AT_select_picked_rect:
-        return "AT_select_picked_rect";
     case ActionType::AT_select_drawn_shape:
         return "AT_select_drawn_shape";
     case ActionType::AT_drawing_shap_without_text:

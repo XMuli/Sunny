@@ -24,7 +24,6 @@ enum class ActionType {
     AT_wait,
     AT_picking_detection_windows_rect,   // 采摘自动检测到的矩形
     AT_picking_custom_rect,              // 采摘自定义的矩形
-    AT_select_picked_rect,               // 选中当前 框选的边框 矩形
     AT_select_drawn_shape,               // 选择已绘画的图形(不算当前正在绘画中的)
     AT_drawing_shap_without_text,        // 绘画各种图形，除了文字编辑
     AT_drawing_only_text,                // 仅仅文字编辑，因为涉及到图标的改变，需要修改
@@ -33,6 +32,20 @@ enum class ActionType {
     AT_stretch_drawn_shape,
     AT_stretch_picked_rect               // 拉伸采摘的矩形
 };
+
+enum class ActionType2 {
+    // AT_wait,
+    AT_picking_detection_windows_rect,   // 采摘自动检测到的矩形
+    AT_picking_custom_rect,              // 采摘自定义的矩形
+    // AT_select_drawn_shape,               // 选择已绘画的图形(不算当前正在绘画中的)
+    // AT_drawing_shap_without_text,        // 绘画各种图形，除了文字编辑
+    // AT_drawing_only_text,                // 仅仅文字编辑，因为涉及到图标的改变，需要修改
+    // AT_move_drawn_shape,
+    AT_move_picked_rect,                 // 移动采摘的矩形
+    // AT_stretch_drawn_shape,
+    AT_stretch_picked_rect               // 拉伸采摘的矩形
+};
+
 
 QString actionTypeToString(ActionType actionType);
 
@@ -131,6 +144,7 @@ enum class EditType {
     ET_editing,    // 编辑文字中           2 step（分界点，用于判断使用）
     ET_finish      // 已经编辑完成且入栈    2 step
 };
+
 
 struct PaintNode
 {

@@ -85,6 +85,7 @@ signals:
 protected:
     void enterEvent(QEvent *e) override;
     void leaveEvent(QEvent *e) override;
+    // void paintEvent(QPaintEvent *e) override;
 
 private:
     Ui::ToolBar    *ui;

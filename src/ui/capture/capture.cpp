@@ -458,9 +458,9 @@ void Capture::initUI()
     // ------------------------------------------------------
     if (m_bar->parent()) {
         m_bar->setAutoFillBackground(true);  // 确保使用背景色填充
-        QColor bgColor = m_bar->palette().color(QPalette::Window);
+        QColor bgColor = m_bar->palette().color(QPalette::Window);  // (242, 242, 242);
         QString colorStyle = QString("background-color: %1;").arg(bgColor.name());
-        m_bar->setStyleSheet(colorStyle);
+        // m_bar->setStyleSheet(colorStyle);
     }
     m_bar->move(300, 300);
     m_bar->raise();

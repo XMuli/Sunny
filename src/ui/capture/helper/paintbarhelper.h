@@ -39,10 +39,9 @@ enum class PaintType
     PT_mosaic,
     PT_text,
     PT_serial,
-    PT_point,
 
-    PT_img_translate,   // 图片翻译
     PT_scroll_capture, // 滚动
+    PT_img_translate,   // 图片翻译
     PT_extract_text,    // OCR 提取文本
 
     PT_undo,
@@ -52,6 +51,7 @@ enum class PaintType
     PT_pin,
     PT_save,
     PT_copy,
+    PT_point,
 
     PT_max // 辅助标记，表示最后一个枚举值
 };

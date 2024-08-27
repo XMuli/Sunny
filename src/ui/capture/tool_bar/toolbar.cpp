@@ -297,6 +297,12 @@ void ToolBar::onBottomBtn(int id, bool checked)
     }
 }
 
+void ToolBar::onAutoDisableUndoAndRedo(const bool &undoDisable, const bool &redoDisable)
+{
+    ui_top_bar->tbUndo->setDisabled(undoDisable);
+    ui_top_bar->tbRedo->setDisabled(redoDisable);
+}
+
 void ToolBar::enterEvent(QEvent *e)
 {
     setCursor(Qt::ArrowCursor);

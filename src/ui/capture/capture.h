@@ -38,6 +38,10 @@ public:
     virtual ~Capture();
     ActionType actionType() const;
 
+
+signals:
+    void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
+
 private slots:
     void onMousePressEvent(QMouseEvent *e);     // 实际的此函数的重载鼠标相关
     void onMouseReleaseEvent(QMouseEvent *e);
@@ -63,6 +67,10 @@ private:
     void initConnect();
     void setWindowsSize();
     void setGrayCoverPixmap(const QRectF rt = QRectF());
+    void setAutoDisableUndoAndRedo();
+
+    void onUndo();
+    void onRedo();
 
     // QGraphicsScene 相关
     void setItemProperty(QGraphicsItem* item);   //设置图形项的属性

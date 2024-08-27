@@ -175,7 +175,9 @@ void Capture::onTopBar(const TopBarData &date)
         }
 
     } else {
-        // 相应槽函数即可
+
+        if (type == PaintType::PT_undo) onUndo();
+        else if (type == PaintType::PT_redo) onRedo();
     }
 
     date.printfInfo();
@@ -467,6 +469,7 @@ void Capture::initConnect()
 
     connect(m_bar, &ToolBar::sigTopBar, this, &Capture::onTopBar);
     connect(m_bar, &ToolBar::sigBottomBar, this, &Capture::onBottomBar);
+    connect(this, &Capture::sigAutoDisableUndoAndRedo, m_bar, &ToolBar::onAutoDisableUndoAndRedo);
 }
 
 void Capture::setWindowsSize()
@@ -546,6 +549,37 @@ void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始�
     m_garyItem->setPath(grayPath);
 }
 
+void Capture::setAutoDisableUndoAndRedo()
+{
+    const bool bUndoDisable = m_redo.size() > 0 ? false : true;
+    const bool bRedoDisable = m_undo.size() > 0 ? false : true;
+    emit sigAutoDisableUndoAndRedo(bUndoDisable, bRedoDisable);
+}
+
+void Capture::onUndo()
+{
+    if (m_redo.empty()) return;
+
+    m_scene->removeItem(m_redo.back().item);
+    m_undo.emplace_back(std::move(m_redo.back())); // 在 m_undo 中构造新元素并移动
+    m_redo.pop_back(); // 从 m_redo 中移除最后一个元素
+
+    setAutoDisableUndoAndRedo();
+    m_view->update();
+}
+
+void Capture::onRedo()
+{
+    if (m_undo.empty()) return;
+
+    m_scene->addItem(m_undo.back().item);
+    m_redo.emplace_back(std::move(m_undo.back())); // 移动最后一个元素到 m_redo
+    m_undo.pop_back(); // 从 m_undo 中移除最后一个元素
+
+    setAutoDisableUndoAndRedo();
+    m_view->update();
+}
+
 void Capture::setItemProperty(QGraphicsItem *item)
 {
 
@@ -616,9 +650,19 @@ void Capture::setGraphicsShapeItem(const bool stacked)
     }
 
     if (stacked) { // mouse release 比 move 多次一步骤
-        m_paintNode.item = m_item;
-        m_redo.push_back(m_paintNode);
-        m_item= nullptr;
+
+        const bool& valid = m_paintNode.node.p1 != m_paintNode.node.p2;
+        if (valid) {  // 按下-松开点构成的矩形是有效，则入栈
+            m_paintNode.item = m_item;
+            m_redo.push_back(m_paintNode);
+            setAutoDisableUndoAndRedo();
+            m_item= nullptr;
+        } else {
+            m_scene->removeItem(m_item);
+            delete m_item;
+            m_item = nullptr;
+        }
+
     }
 
     // qDebug() << "--------2------>" << m_scene->items().size() << m_scene->items() << m_paintNode.pen;

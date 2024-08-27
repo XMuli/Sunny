@@ -77,6 +77,7 @@ private:
 public slots:
     void onTopBtn();
     void onBottomBtn(int id, bool checked);
+    void onAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
 
 signals:
     void sigTopBar(const TopBarData& date);

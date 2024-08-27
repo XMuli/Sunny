@@ -83,6 +83,10 @@ set(src_files
     ui/capture/tool_bar/toolbar.cpp
     ui/capture/tool_bar/toolbar.ui
 
+    ui/capture/colorlens/colorlens.h
+    ui/capture/colorlens/colorlens.cpp
+    ui/capture/colorlens/colorlens.ui
+
     ui/capture/helper/absbtnsctrl.h
     ui/capture/helper/absbtnsctrl.cpp
     ui/capture/helper/paintbarhelper.h

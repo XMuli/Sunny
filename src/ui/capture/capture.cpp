@@ -36,17 +36,19 @@ Capture::Capture(QWidget *parent)
     , m_garyItem(nullptr)
     , m_item(nullptr)
     , m_bar(new ToolBar(this))
+    , m_colorLens(new ColorLens(this))
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())  // 使用 this 为父对象，则用后面可解透明效果 m_bar->setStyleSheet("background-color: white;");
     , m_vdRect(m_mainScrn->virtualGeometry())
     , m_bFistUse(false)
     , m_bAutoDetectRect(false)
     , m_stretchPickedRectOrieType(OrientationType::OT_empty)
-    , m_actType(ActionType::AT_wait)
+    , m_actType(ActionType::AT_picking_custom_rect)
 {
     initUI();
     initConnect();
     setGrayCoverPixmap();
+    setColorLensVisible();
 
     if (m_actType == ActionType::AT_wait) {
         if (m_bAutoDetectRect) {
@@ -94,6 +96,7 @@ void Capture::onMouseMoveEvent(QMouseEvent *e)
     // qInfo() << "------onMouseMoveEvent()";
     dealMouseMove(e);
     showCustomWidget(m_bar);
+    setColorLensVisible();
     updateView(e);
 }
 
@@ -441,6 +444,9 @@ void Capture::initUI()
     m_bar->raise();
     m_bar->hide();
 
+    m_colorLens->raise();
+    m_colorLens->show();
+
     /*! 操蛋，如果 view 添加 QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
      *  那么就会默认实际上有鼠标中跟踪的效果，但是打印又显示 view 鼠标跟踪是 false，就是这么奇怪；
      *
@@ -625,6 +631,18 @@ void Capture::onCopy()
     close();
 }
 
+void Capture::setColorLensVisible()
+{
+    // 同时显示放大镜
+    const bool ok = m_actType == ActionType::AT_picking_detection_windows_rect || m_actType == ActionType::AT_picking_custom_rect;
+    if (ok) {
+        showCustomWidget(m_colorLens);
+        m_colorLens->setPixmap(mapFromGlobal(QCursor::pos()), m_origPix);
+    } else {
+        m_colorLens->hide();
+    }
+}
+
 void Capture::setItemProperty(QGraphicsItem *item)
 {
 
@@ -767,42 +785,30 @@ void Capture::setCursorShape(const OrientationType &type, const QPoint &pt)
 
 void Capture::showCustomWidget(QWidget *w)
 {
-    if (!w || m_node.pickedRect.isEmpty()) return;
+    if (!w) return;
     w->raise(); // fix: 本窗口无 Qt::WindowStaysOnTopHint 属性， paintBtnsBar 出现后，在此点击便会消失不见的 bug；
-
-    // 仅如下状态，才需要依赖 m_node.absoluteRect 更新 bar 的位置
-    const bool needChangePos = m_actType == ActionType::AT_wait
-                               || m_actType == ActionType::AT_picking_detection_windows_rect
-                               || m_actType == ActionType::AT_picking_custom_rect
-                               || m_actType == ActionType::AT_move_picked_rect
-                               || m_actType == ActionType::AT_stretch_picked_rect;
-
-
-    if (!needChangePos) return;
-
     const QRect& pickedRect(m_node.absoluteRect);
     QPoint pt;
 
     const bool& isShow = m_actType != ActionType::AT_picking_custom_rect && m_actType != ActionType::AT_picking_detection_windows_rect;
     if (w == m_bar) {
+        // 仅如下状态，才需要依赖 m_node.absoluteRect 更新 bar 的位置
+        const bool needChangePos = m_actType == ActionType::AT_wait
+                                   || m_actType == ActionType::AT_picking_detection_windows_rect
+                                   || m_actType == ActionType::AT_picking_custom_rect
+                                   || m_actType == ActionType::AT_move_picked_rect
+                                   || m_actType == ActionType::AT_stretch_picked_rect;
+
+        if (m_node.pickedRect.isEmpty() || !needChangePos) return; // 此时选中框不能为空
 
         pt = customWidgetShowPositionRule(CustomWidgetType::CWT_tools_bar);
         w->move(pt);
         //        qDebug() << "m_actType:" << actionTypeToString(m_actType) << "pt" << pt << "pickedRect:" << pickedRect << "wRect:" << wRect;
         isShow ? w->show() : w->hide();
+    } else if (w == m_colorLens) {
+        pt = customWidgetShowPositionRule(CustomWidgetType::CWT_color_lens);
+        w->move(pt);
     }
-    // else if (w == m_pickedRectTips) {
-
-        //     pt = customWidgetShowPositionRule(CustomWidgetType::CWT_picked_rect_tooptip);
-        //     w->move(pt);
-        //     pickedRect.isValid() && isShow ? w->show() : w->hide();
-        // } else if (w == m_magnifyingGlass) {
-
-        //     pt = customWidgetShowPositionRule(CustomWidgetType::CWT_magnifyingGlass);
-        //     w->move(pt);
-        //     // pickedRect.isValid() && isShow ? w->show() : w->hide();
-        // }
-
 }
 
 QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
@@ -820,11 +826,13 @@ QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
     const int space = 10; // 和 pickedRect 之间的间隔
     const QSize& size = m_bar->size();
     static bool prevBTranspose = false;
-    const  QRect& absRt = m_node.absoluteRect;
     if (cwt == CustomWidgetType::CWT_tools_bar) { // 绝对路径 转成相对路径出来
 
         bool bTranspose = false;  // 适当时需要翻转对调两个 bar 的位置
 
+        const auto& rt = property("pick_rect").toRect();
+
+        const  QRect& absRt = rt.isValid() ? rt : m_node.absoluteRect;
         const int barWidth = size.width(); // Horizontal 模式使用这个体验更佳
         if(absRt.bottom() + m_bar->height() + space <= currScrnRect(mapToGlobal(absRt.bottomRight())).bottom()) {  // 右底部外侧
             pt = absRt.bottomRight() + QPoint(-1 * barWidth, space);
@@ -844,52 +852,18 @@ QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
             prevBTranspose = bTranspose;
         }
 
-    }
-    // else if (cwt == CustomWidgetType::CWT_picked_rect_tooptip) {
+    } else if (cwt == CustomWidgetType::CWT_color_lens) {
 
-        //     if(absRt.top() - m_pickedRectTips->height() - space >= currScrnRect(mapToGlobal(absRt.topLeft())).top()) {                    // 左顶部外侧
-        //         pt = absRt.topLeft() - QPoint(0, m_pickedRectTips->height() + space);
+            const int margin = space * 3.5;
+            const auto& pos = QCursor::pos();
+            pt = pos + QPoint(margin, margin);
+            const auto& mgSize = m_colorLens->rect().size();
 
-    //         const QRect rt(pt, m_pickedRectTips->size());
-    //         if (rt.intersects(QRect(m_bars->mapToParent(m_bars->rect().topLeft()), m_bars->rect().size()))) {  // 两者相交
-    //             const int& tipsY = absRt.top() - m_pickedRectTips->height() - space * 2 - m_bars->height();
-    //             if (tipsY >= currScrnRect(mapToGlobal(absRt.topLeft())).top()) pt.setY(tipsY);   // tips 在 boolbar 上面； 原则是尽量在外面，非里面
-    //             else pt.setY(absRt.top() + space);                                               // tips 在选中框的顶部的内侧
-    //         }
-
-    //     } else if (absRt.bottom() + m_pickedRectTips->height() + space <= currScrnRect(mapToGlobal(absRt.bottomLeft())).bottom()) {  // 左底部外侧
-    //         pt = absRt.bottomLeft() + QPoint(0, space);
-
-    //         const QRect rt(pt, m_pickedRectTips->size());
-    //         if (rt.intersects(QRect(m_bars->mapToParent(m_bars->rect().topLeft()), m_bars->rect().size()))) {
-    //             const int& tipsY = absRt.bottom() + m_pickedRectTips->height() + space * 2 + m_bars->height();
-    //             if (tipsY <= currScrnRect(mapToGlobal(absRt.bottomLeft())).bottom()) pt.setY(tipsY - m_pickedRectTips->height());   // tips 在 boolbar 下面
-    //             else pt.setY(absRt.bottom() - space - m_pickedRectTips->height());                                                                                  // tips 在选中框的底部的内侧
-    //         }
-
-    //     } else {   // 左底部内侧
-    //         pt = absRt.bottomLeft() + QPoint(space, -m_pickedRectTips->height() - space);
-    //         // 这一层实测不需要判断相交，也不会相交，除非物理屏幕高度过低，也没有意义
-    //     }
-
-    //     // 同上
-    //     if (mapToGlobal(pt).x() <= m_vdRect.left()) pt.setX(mapFromGlobal(m_vdRect.topLeft()).x());
-    //     else if (mapToGlobal(pt).x() + m_pickedRectTips->width() >= m_vdRect.right()) pt.setX(mapFromGlobal(m_vdRect.topRight()).x() - m_pickedRectTips->width());
-    // } else if (cwt == CustomWidgetType::CWT_magnifyingGlass) {
-
-        //     const int margin = space * 3.5;
-        //     const auto& pos = QCursor::pos();
-        //     pt = pos + QPoint(margin, margin);
-        //     const auto& mgSize = m_magnifyingGlass->rect().size();
-
-    //     // 超过当前的底部 & 超过当前的右侧
-    //     if(pos.y() + mgSize.height() + margin >= currScrnRect(pos, true).bottom()) pt.setY(pos.y() - mgSize.height() - space);
-    //     if (pos.x() + mgSize.width() + margin >= currScrnRect(pos, true).right()) pt.setX(pos.x() - mgSize.width() - space);
-    //     pt = mapFromGlobal(pt);
-
-    // } else if (cwt == CustomWidgetType::CWT_point_changed_tooptip) {
-
-    else {
+            // 超过当前的底部 & 超过当前的右侧
+            if(pos.y() + mgSize.height() + margin >= currScrnRect(pos, true).bottom()) pt.setY(pos.y() - mgSize.height() - space);
+            if (pos.x() + mgSize.width() + margin >= currScrnRect(pos, true).right()) pt.setX(pos.x() - mgSize.width() - space);
+            pt = mapFromGlobal(pt);
+    } else {
         qDebug() << "unknow CustomWidgetType!";
     }
 
@@ -900,6 +874,7 @@ void Capture::preDestruction()
 {
     if (m_item && !m_item->scene()) delete m_item;
     if (m_bar) m_bar->deleteLater();
+    if (m_colorLens) m_colorLens->deleteLater();
     if (m_screens.size()) m_screens.clear();
     m_mainScrn = nullptr;
     if (!m_origPix.isNull()) m_origPix = QPixmap();

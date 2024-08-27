@@ -22,6 +22,7 @@
 #include <QDebug>
 #include "item/zgraphicsview.h"
 #include "./tool_bar/toolbar.h"
+#include "./colorlens/colorlens.h"
 #include "./helper/capturehelper.h"
 #include "communication.h"
 #include "windowsrect.h" // 引用位置在 Qt 库之后，避免 x11 库冲突
@@ -75,6 +76,8 @@ private:
     void onSave();
     void onCopy();
 
+    void setColorLensVisible();
+
 
     // QGraphicsScene 相关
     void setItemProperty(QGraphicsItem* item);   //设置图形项的属性
@@ -98,6 +101,7 @@ private:
     QGraphicsPathItem*            m_garyItem;
     QAbstractGraphicsShapeItem*   m_item;    // press-创建新的 item； move-更改其尺寸和大小； release-添加进 scene
     QPointer<ToolBar>             m_bar;
+    QPointer<ColorLens>           m_colorLens;     // 取色器+放大镜
 
     QList<QScreen *>              m_screens;
     QScreen*                      m_mainScrn;

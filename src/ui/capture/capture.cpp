@@ -33,6 +33,7 @@ Capture::Capture(QWidget *parent)
     , ui_logDlg(new Ui::CaptureLogDlg)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
+    , m_garyItem(nullptr)
     , m_item(nullptr)
     , m_bar(new ToolBar(this))
     , m_screens(qGuiApp->screens())
@@ -133,9 +134,20 @@ void Capture::onWheelEvent(QWheelEvent *e)
         width += stepY;
         width = qBound<int>(min, width, max);
         m_paintNode.pen.setWidthF(width);
+
+        QList<QGraphicsItem*> itemList = m_scene->items(Qt::DescendingOrder); // 按照添加顺序获取
+        int itemCount = itemList.size();
+        if (itemCount < 2) return;
+        QAbstractGraphicsShapeItem* item = static_cast<QAbstractGraphicsShapeItem*>(itemList.at(1));
+        if (item) {
+            item->setPen(m_paintNode.pen);
+            item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+        }
+
+        // m_view->update();
     }
 
-    e->ignore();
+    e->accept();
 }
 
 void Capture::onCloseEvent(QCloseEvent *e)
@@ -270,37 +282,6 @@ void Capture::dealMouseRelease(QMouseEvent *e)
     } else if (m_actType == ActionType::AT_drawing_shap_without_text) {
 
         setGraphicsShapeItem(true);
-
-        // {
-        //     QAbstractGraphicsShapeItem* item = nullptr;
-        //     // 创建一个对应的 item 添加入栈;  QAbstractGraphicsShapeItem* item
-        //     if (m_paintNode.pst == PaintShapeType::PST_rect) {
-        //         item = new QGraphicsRectItem(m_node.absoluteRect, nullptr);
-        //         setItemProperty(item);
-        //         item->setPen(m_paintNode.pen);
-        //         item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
-        //         m_paintNode.item = item;
-        //         m_redo.push_back(m_paintNode);
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
-        //         item = new QGraphicsEllipseItem(m_node.absoluteRect, nullptr);
-        //         setItemProperty(item);
-        //         item->setPen(m_paintNode.pen);
-        //         item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
-        //         m_paintNode.item = item;
-        //         m_redo.push_back(m_paintNode);
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
-        //     } else if (m_paintNode.pst == PaintShapeType::PST_point) {
-        //     } else {
-        //         // do nothing
-        //     }
-
-        // }
-
-        m_view->update();
 
     } else if (m_actType == ActionType::AT_drawing_only_text) {
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
@@ -440,7 +421,7 @@ void Capture::initUI()
         qDebug() << "setOriginalPixmap()， &m_origPix:" << &m_origPix << "m_origPix:" << m_origPix;
 
         QGraphicsPixmapItem* item = new QGraphicsPixmapItem(m_origPix);
-        item->setZValue(-2);           // 确保背景项在最底层
+        item->setZValue(-1);           // 确保背景项在最底层
         m_scene->addItem(item);
     }
 
@@ -454,14 +435,8 @@ void Capture::initUI()
     AxesItem* axesItem = new AxesItem();
     m_scene->addItem(axesItem);
 
-    //--------------------------
     // ------------------------------------------------------
-    if (m_bar->parent()) {
-        m_bar->setAutoFillBackground(true);  // 确保使用背景色填充
-        QColor bgColor = m_bar->palette().color(QPalette::Window);  // (242, 242, 242);
-        QString colorStyle = QString("background-color: %1;").arg(bgColor.name());
-        // m_bar->setStyleSheet(colorStyle);
-    }
+    if (m_bar->parent()) m_bar->setAutoFillBackground(true);  // 确保使用背景色填充
     m_bar->move(300, 300);
     m_bar->raise();
     m_bar->hide();
@@ -552,21 +527,20 @@ void Capture::setWindowsSize()
 // 使用路径创建一个灰色的 QGraphicsPathItem
 void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始化时候被调用一次
 {
-    static QGraphicsPathItem* garyItem = nullptr;
     static QRectF staRt(-1, -1, 0, 0);
     if (staRt == rt) return;
     staRt = rt;
 
-    if (garyItem) {
+    if (m_garyItem) {
         QPainterPath emptyPath;
-        garyItem->setPath(emptyPath); // 设置为空路径以移除所有绘制的内容
+        m_garyItem->setPath(emptyPath); // 设置为空路径以移除所有绘制的内容
     } else {
-        garyItem  = new QGraphicsPathItem();
-        m_scene->addItem(garyItem);
-        garyItem->setZValue(-1);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
-        garyItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
-        garyItem->setBrush(QBrush(QColor(128, 128, 128, 128)));
-        garyItem->setPen(Qt::NoPen);
+        m_garyItem  = new QGraphicsPathItem();
+        m_scene->addItem(m_garyItem);
+        m_garyItem->setZValue(100000);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
+        m_garyItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
+        m_garyItem->setBrush(QBrush(QColor(128, 128, 128, 128)));
+        m_garyItem->setPen(Qt::NoPen);
     }
 
     QPainterPath grayPath;
@@ -576,7 +550,7 @@ void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始�
         holePath.addRect(rt);
         grayPath = grayPath.subtracted(holePath);
     }
-    garyItem->setPath(grayPath);
+    m_garyItem->setPath(grayPath);
 }
 
 void Capture::setItemProperty(QGraphicsItem *item)
@@ -612,7 +586,7 @@ void Capture::addGraphicsShapeItem()
     static int z = 0;
     m_item->setZValue(z++);      //叠放顺序号
     m_scene->addItem(m_item);
-    qDebug() << "--------1------>" << m_scene->items().size() << m_scene->items().size() -1 << m_paintNode.pen;
+    // qDebug() << "--------1------>" << m_scene->items().size() << m_scene->items().size() -1 << m_paintNode.pen;
 
 }
 
@@ -697,7 +671,7 @@ void Capture::setCursorShape(const OrientationType &type, const QPoint &pt)
 
 void Capture::showCustomWidget(QWidget *w)
 {
-    if (!w && m_node.pickedRect.isEmpty()) return;
+    if (!w || m_node.pickedRect.isEmpty()) return;
     w->raise(); // fix: 本窗口无 Qt::WindowStaysOnTopHint 属性， paintBtnsBar 出现后，在此点击便会消失不见的 bug；
 
     // 仅如下状态，才需要依赖 m_node.absoluteRect 更新 bar 的位置

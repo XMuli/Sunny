@@ -323,15 +323,3 @@ void ToolBar::leaveEvent(QEvent *e)
     // emit sigScreenshotUpdate();
     QWidget::leaveEvent(e);
 }
-
-// void ToolBar::paintEvent(QPaintEvent *e)
-// {
-//     Q_UNUSED(e)
-//     QPainter pa(this);
-//     pa.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-
-//     int margin = 0;
-//     pa.setPen(Qt::NoPen);
-//     pa.setBrush(QColor(242, 242, 242));
-//     pa.drawRect(rect().adjusted(margin, margin, -margin, -margin));
-// }

@@ -70,11 +70,13 @@ set(src_files
     ui/capture/capture.h
     ui/capture/capture.cpp
 
-
     ui/capture/item/zgraphicsview.h
     ui/capture/item/zgraphicsview.cpp
     ui/capture/item/axesitem.h
     ui/capture/item/axesitem.cpp
+    ui/capture/item/graphicsarrowlineitem.h
+    ui/capture/item/graphicsarrowlineitem.cpp
+
     ui/capture/tool_bar/topbar.ui
     ui/capture/tool_bar/bottombar.ui
     ui/capture/tool_bar/toolbar.h

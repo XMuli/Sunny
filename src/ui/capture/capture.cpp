@@ -135,16 +135,7 @@ void Capture::onWheelEvent(QWheelEvent *e)
         width = qBound<int>(min, width, max);
         m_paintNode.pen.setWidthF(width);
 
-        QList<QGraphicsItem*> itemList = m_scene->items(Qt::DescendingOrder); // 按照添加顺序获取
-        int itemCount = itemList.size();
-        if (itemCount < 2) return;
-        QAbstractGraphicsShapeItem* item = static_cast<QAbstractGraphicsShapeItem*>(itemList.at(1));
-        if (item) {
-            item->setPen(m_paintNode.pen);
-            item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
-        }
-
-        // m_view->update();
+        updateLastShapeItem();
     }
 
     e->accept();
@@ -211,6 +202,8 @@ void Capture::onBottomBar(const BottomBarData &da)
         const auto& col = da.colorDlg->pickedColor();
         m_paintNode.pen.setColor(col);
         m_paintNode.brush.setColor(col);
+
+        updateLastShapeItem();
     }
     da.printfInfo();
     ui_logDlg->plainTextEdit->update();
@@ -628,8 +621,22 @@ void Capture::setGraphicsShapeItem(const bool stacked)
         m_item= nullptr;
     }
 
-    qDebug() << "--------2------>" << m_scene->items().size() << m_scene->items() << m_paintNode.pen;
+    // qDebug() << "--------2------>" << m_scene->items().size() << m_scene->items() << m_paintNode.pen;
     m_view->update();
+}
+
+void Capture::updateLastShapeItem()
+{
+    QList<QGraphicsItem*> itemList = m_scene->items(Qt::DescendingOrder); // 按照添加顺序获取
+    int itemCount = itemList.size();
+    if (itemCount < 2) return;
+    QAbstractGraphicsShapeItem *item = static_cast<QAbstractGraphicsShapeItem*>(itemList.at(1));
+    if (item) {
+        item->setPen(m_paintNode.pen);
+        item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+    }
+
+    // item->update();
 }
 
 void Capture::setMovePickedRect()

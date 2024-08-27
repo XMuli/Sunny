@@ -68,6 +68,7 @@ private:
     void setItemProperty(QGraphicsItem* item);   //设置图形项的属性
     void addGraphicsShapeItem();
     void setGraphicsShapeItem(const bool stacked);
+    void updateLastShapeItem();
     // 中间过程计算
     void setMovePickedRect();
     void setCursorShape(const OrientationType &type, const QPoint &pt);

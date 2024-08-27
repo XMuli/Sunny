@@ -34,7 +34,7 @@ void ZGraphicsView::keyReleaseEvent(QKeyEvent *e)
 void ZGraphicsView::wheelEvent(QWheelEvent *e)
 {
     emit sigWheel(e);
-    QGraphicsView::wheelEvent(e);
+    // QGraphicsView::wheelEvent(e);  fix: 注释掉可防止 滑轮滚动，背景图会轻微上下偏移 1px，不被固定
 }
 
 void ZGraphicsView::closeEvent(QCloseEvent *e)

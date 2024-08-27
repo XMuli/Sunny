@@ -178,6 +178,11 @@ void Capture::onTopBar(const TopBarData &date)
 
         if (type == PaintType::PT_undo) onUndo();
         else if (type == PaintType::PT_redo) onRedo();
+        else if (type == PaintType::PT_cancel) onCancel();
+        else if (type == PaintType::PT_pin) ;
+        else if (type == PaintType::PT_save) onSave();
+        else if (type == PaintType::PT_copy) onCopy();
+
     }
 
     date.printfInfo();
@@ -526,6 +531,7 @@ void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始�
     static QRectF staRt(-1, -1, 0, 0);
     if (staRt == rt) return;
     staRt = rt;
+    setProperty("pick_rect", staRt);
 
     if (m_garyItem) {
         QPainterPath emptyPath;
@@ -578,6 +584,45 @@ void Capture::onRedo()
 
     setAutoDisableUndoAndRedo();
     m_view->update();
+}
+
+void Capture::onCancel()
+{
+    close();
+}
+
+void Capture::onSave()
+{
+    const auto& rt = property("pick_rect").toRect();
+    if (rt.isValid()) {
+        QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
+
+        if (!pix.isNull()) {
+            const QString& imageName = "Scapture_" + QDateTime::currentDateTime().toString("$yyyyMMdd_hhmmss$") + ".png";
+            pix.save(qApp->applicationDirPath() + "/" + imageName);
+        }
+    } else {
+        return;
+    }
+
+    close();
+}
+
+void Capture::onCopy()
+{
+    const auto& rt = property("pick_rect").toRect();
+    if (rt.isValid()) {
+        QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
+
+        if (!pix.isNull()) {
+            QClipboard* clipboard = QApplication::clipboard();   // 将新的QPixmap复制到剪贴板
+            clipboard->setPixmap(pix);                           // 由于 Qt 库会在应用程序终止时释放剪贴板对象; 故此处内存增加是必然的，不用额外 delete 处理； 氪！排查这么久结论居然是这个
+        }
+    } else {
+        return;
+    }
+
+    close();
 }
 
 void Capture::setItemProperty(QGraphicsItem *item)

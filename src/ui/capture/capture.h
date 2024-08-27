@@ -71,6 +71,10 @@ private:
 
     void onUndo();
     void onRedo();
+    void onCancel();
+    void onSave();
+    void onCopy();
+
 
     // QGraphicsScene 相关
     void setItemProperty(QGraphicsItem* item);   //设置图形项的属性

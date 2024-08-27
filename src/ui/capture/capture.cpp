@@ -188,6 +188,7 @@ void Capture::onTopBar(const TopBarData &date)
 
     }
 
+    m_view->update();
     date.printfInfo();
     ui_logDlg->plainTextEdit->update();
 }
@@ -212,9 +213,10 @@ void Capture::onBottomBar(const BottomBarData &da)
         const auto& col = da.colorDlg->pickedColor();
         m_paintNode.pen.setColor(col);
         m_paintNode.brush.setColor(col);
-
-        updateLastShapeItem();
+        updateLastShapeItem();  // 理论次形状在椭圆和矩形之间切换都可以
     }
+
+    m_view->update();
     da.printfInfo();
     ui_logDlg->plainTextEdit->update();
 }
@@ -736,11 +738,13 @@ void Capture::updateLastShapeItem()
 {
     QList<QGraphicsItem*> itemList = m_scene->items(Qt::DescendingOrder); // 按照添加顺序获取
     int itemCount = itemList.size();
-    if (itemCount < 2) return;
+    if (itemCount < 2 || m_redo.size() <= 0) return;
     QAbstractGraphicsShapeItem *item = static_cast<QAbstractGraphicsShapeItem*>(itemList.at(1));
     if (item) {
         item->setPen(m_paintNode.pen);
         item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+        m_redo.back().id = m_paintNode.id;
+        // m_redo.back().id
     }
 
     // item->update();

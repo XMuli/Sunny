@@ -54,6 +54,9 @@ void Tray::initUI()
     m_trayMenu->addAction(restart);
     m_trayMenu->addAction(quit);
 
+    m_trayMenu->setStyleSheet("QMenu { background-color: #f0f0f0; color: black; border: 1px solid #a0a0a0; }"
+                            "QMenu::item { padding: 5px 50px; }"
+                            "QMenu::item:selected { background-color: #90c8f6; }");
     QString suffix = ".svg";
 #ifdef Q_OS_LINUX
     suffix = ".png";

@@ -5,7 +5,7 @@
 
 cmake_minimum_required(VERSION 3.5)
 
-set(project_name MyApp)
+set(project_name SCapture1)
 set(project_version_major 1)
 set(project_version_minor 0)
 set(project_version_path 0)
@@ -39,6 +39,9 @@ set(basics_files
     basics/configjson.cpp
     basics/xapphelper.h
     basics/xapphelper.cpp
+
+    network/version_updater/versionupdater.h
+    network/version_updater/versionupdater.cpp
 )
 
 set(xwidgets_files
@@ -212,8 +215,7 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
-    network/version_updater/versionupdater.h network/version_updater/versionupdater.cpp)
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名
@@ -352,22 +354,22 @@ endif()
 if(APPLE)
     #file(COPY "/usr/local/Cellar/openssl@3/3.1.1/lib/libcrypto.3.dylib" DESTINATION "${EXECUTABLE_OUTPUT_PATH}")
     #file(COPY "/usr/local/Cellar/openssl@3/3.1.1/lib/libssl.3.dylib" DESTINATION "${exe_output_dir}")
-    add_custom_command(TARGET ${project_name} POST_BUILD COMMAND "${windeployqt}" "${EXECUTABLE_OUTPUT_PATH}/${project_name}.app" "-verbose=1")
+    # add_custom_command(TARGET ${project_name} POST_BUILD COMMAND "${windeployqt}" "${EXECUTABLE_OUTPUT_PATH}/${project_name}.app" "-verbose=1")
     add_custom_command(TARGET ${project_name} POST_BUILD COMMAND "${windeployqt}" "${EXECUTABLE_OUTPUT_PATH}/${project_name}.app" "-dmg")
 elseif(UNIX)
 elseif(WIN32)
-    # if(${is_x64bit})
-    #     set(ssl_dir "C:/Qt/Tools/OpenSSL/Win_x64/")
-    #     set(ssl_file "libssl-1_1-x64.dll" "libcrypto-1_1-x64.dll")
-    # else()
-    #     set(ssl_dir "C:/Qt/Tools/OpenSSL/Win_x86/")
-    #     set(ssl_file "libssl-1_1.dll" "libcrypto-1_1.dll")
-    # endif()
+    if(${is_x64bit})
+        set(ssl_dir "C:/Qt/Tools/OpenSSL/Win_x64/")
+        set(ssl_file "libssl-1_1-x64.dll" "libcrypto-1_1-x64.dll")
+    else()
+        set(ssl_dir "C:/Qt/Tools/OpenSSL/Win_x86/")
+        set(ssl_file "libssl-1_1.dll" "libcrypto-1_1.dll")
+    endif()
 
-    # foreach(it ${ssl_file})
-    #     file(COPY "${ssl_dir}/bin/${it}" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
-    #     message("--->it:" "${ssl_dir}/bin/${it}")
-    # endforeach()
+    foreach(it ${ssl_file})
+        file(COPY "${ssl_dir}/bin/${it}" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+        # message("--->it:" "${ssl_dir}/bin/${it}")
+    endforeach()
 
     add_custom_command(TARGET ${project_name} POST_BUILD COMMAND "${windeployqt}" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${project_name}.exe" --no-opengl-sw --no-translations)
 endif()

@@ -2,7 +2,9 @@
 #define SETTINGUI_H
 
 #include <QWidget>
-#include <qboxlayout.h>
+#include <QBoxLayout>
+
+
 
 namespace Ui {
 class SettingUI;
@@ -29,25 +31,27 @@ private slots:
     void onDayValueChanged(int arg1);
     void onJoinInsiderProgramToggled(bool checked);
 
-    void onProxyTypeCurrentIndexChanged(int index);
-    void onIPEditingFinished();
-    void onPortEditingFinished();
+    void onSetProxy();
     void onTestReleased();
+    void onDownloadProgress(qint64 bytesReceived, qint64 bytesTotal);
     void onCheckUpdateReleased();
     // sub_about.ui
     void onLicensesRelease();
 
 private:
     void initUI();
+    void setCheckUpdateStatus();  // 自动禁用检查相关按钮
+    void setServerIPStatus();     // 自动禁用代理相关控件
 
 protected:
     void closeEvent(QCloseEvent *e) override;
 
 private:
-    Ui::SettingUI  *ui;
-    Ui::SubGeneral *uiSubGeneral;
-    Ui::SubUpdate  *uiSubUpdate;
-    Ui::SubAbout   *uiSubAbout;
+    Ui::SettingUI*   ui;
+    Ui::SubGeneral*  uiSubGeneral;
+    Ui::SubUpdate*   uiSubUpdate;
+    Ui::SubAbout*    uiSubAbout;
+
 
 };
 

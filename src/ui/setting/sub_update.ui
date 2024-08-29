@@ -13,7 +13,7 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,1,0">
+  <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,0,1,0">
    <property name="leftMargin">
     <number>0</number>
    </property>
@@ -114,28 +114,7 @@
        </widget>
       </item>
       <item row="0" column="1">
-       <widget class="QComboBox" name="cbbProxyType">
-        <item>
-         <property name="text">
-          <string>No Proxy</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>System Proxy</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>HTTP</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>SOCKS5</string>
-         </property>
-        </item>
-       </widget>
+       <widget class="QComboBox" name="cbbProxyType"/>
       </item>
       <item row="1" column="2">
        <widget class="QLabel" name="label_5">
@@ -193,6 +172,41 @@
        <widget class="QLabel" name="label_3">
         <property name="text">
          <string>Proxy type:</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QWidget" name="downProgessDlg" native="true">
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="labDown">
+        <property name="text">
+         <string/>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QProgressBar" name="progressBar">
+        <property name="value">
+         <number>50</number>
+        </property>
+        <property name="invertedAppearance">
+         <bool>false</bool>
         </property>
        </widget>
       </item>

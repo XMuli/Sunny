@@ -20,7 +20,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(qt_moduls Widgets Xml Svg)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
+set(qt_moduls Widgets Xml Svg Network)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
 set(qt_version_moduls)
 foreach(it ${qt_moduls})
     list(APPEND qt_version_moduls Qt${QT_VERSION_MAJOR}::${it})
@@ -212,8 +212,8 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
-
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
+    network/version_updater/versionupdater.h network/version_updater/versionupdater.cpp)
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名

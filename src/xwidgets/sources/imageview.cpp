@@ -11,6 +11,7 @@
 #include <QUrl>
 #include <QTransform>
 #include <QDateTime>
+#include <QStandardPaths>
 #include "test.h"
 
 ImageView::ImageView(QWidget *parent)
@@ -187,7 +188,7 @@ void ImageView::updateZoomLabel()
 
 void ImageView::loadImageOCR(QString imageFile, QString imageFileOutput)
 {
-    imageFileOutput =  "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/output1";
+    // imageFileOutput =  "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/output1";
     qDebug() << "imageFile:" << imageFile << "imageFileOutput:" << imageFileOutput;
     if (imageFile.isEmpty()) return;
 
@@ -201,8 +202,12 @@ void ImageView::loadImageOCR(QString imageFile, QString imageFileOutput)
     // QStringList commandList = command.split(" ");
 
     QStringList commandList;
-    commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
-    commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
+    // commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
+    // commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
+
+    auto& dir = qGuiApp->applicationDirPath() + "/infer/";
+    commandList << "--det_model_dir=" + dir + "ch_PP-OCRv4_det_infer";
+    commandList << "--rec_model_dir=" + dir + "ch_PP-OCRv4_rec_infer";
     commandList << "--image_dir=" + imageFile;
     commandList << "--output=" + imageFileOutput;
     // commandList << "--rec_batch_num=1";
@@ -288,8 +293,18 @@ void ImageView::onLoadImage(void)
     // if (!file.exists())
     //     return;
 
+
     QString imageFile = QFileDialog::getExistingDirectory(this, "Open Image");
-    loadImageOCR(imageFile, "");
+
+
+    // 为你的应用创建一个子目录
+    QString appCacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/output").arg(XPROJECT_NAME) ;
+    QDir dir(appCacheDir);
+    if (!dir.exists()) dir.mkpath(appCacheDir); // 创建目录及其父目录
+
+    qDebug() << "Application Cache Directory:" << appCacheDir;
+
+    loadImageOCR(imageFile, appCacheDir);
 }
 
 void ImageView::onZoomInImage(void)

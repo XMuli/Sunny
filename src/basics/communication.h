@@ -9,7 +9,7 @@
 #include <QObject>
 #include <QString>
 #include <QPointer>
-#include "../network/version_updater/versionupdater.h"
+#include "../process/network/version_updater/versionupdater.h"
 
 #define COMM Communication::instance()
 

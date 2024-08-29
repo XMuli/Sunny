@@ -1,4 +1,4 @@
-#include "colorlens.h"
+﻿#include "colorlens.h"
 #include "ui_colorlens.h"
 #include <QFile>
 #include <QIODevice>

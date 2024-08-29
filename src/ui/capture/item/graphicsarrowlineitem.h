@@ -1,4 +1,4 @@
-#ifndef GRAPHICSARROWLINEITEM_H
+﻿#ifndef GRAPHICSARROWLINEITEM_H
 #define GRAPHICSARROWLINEITEM_H
 
 #include <QAbstractGraphicsShapeItem>

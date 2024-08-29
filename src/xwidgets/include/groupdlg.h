@@ -1,4 +1,4 @@
-#ifndef GROUPDLG_H
+﻿#ifndef GROUPDLG_H
 #define GROUPDLG_H
 
 #include <QWidget>

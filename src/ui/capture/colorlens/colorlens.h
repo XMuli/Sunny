@@ -1,4 +1,4 @@
-#ifndef COLORLENS_H
+﻿#ifndef COLORLENS_H
 #define COLORLENS_H
 
 #include <QWidget>

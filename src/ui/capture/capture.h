@@ -1,4 +1,4 @@
-#ifndef CAPTURE_H
+﻿#ifndef CAPTURE_H
 #define CAPTURE_H
 
 #include <QWidget>

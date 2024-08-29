@@ -5,7 +5,7 @@
 
 cmake_minimum_required(VERSION 3.5)
 
-set(project_name SCapture1)
+set(project_name SCapture)
 set(project_version_major 1)
 set(project_version_minor 0)
 set(project_version_path 0)
@@ -40,8 +40,8 @@ set(basics_files
     basics/xapphelper.h
     basics/xapphelper.cpp
 
-    network/version_updater/versionupdater.h
-    network/version_updater/versionupdater.cpp
+    process/network/version_updater/versionupdater.h
+    process/network/version_updater/versionupdater.cpp
 )
 
 set(xwidgets_files

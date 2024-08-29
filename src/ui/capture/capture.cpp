@@ -1,4 +1,4 @@
-#include "capture.h"
+﻿#include "capture.h"
 #include "./helper/ui_capture_log_dlg.h"
 #include <QVBoxLayout>
 #include <QGraphicsRectItem>

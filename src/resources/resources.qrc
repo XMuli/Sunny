@@ -1,8 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>images/find.svg</file>
-        <file>images/reset.svg</file>
-        <file>images/update.svg</file>
         <file>logo/logo.svg</file>
         <file>logo/logo.png</file>
         <file>config/xconfig.json</file>
@@ -55,5 +52,17 @@
         <file>images/bottom_top/source_language.svg</file>
         <file>images/bottom_top/strikeout.svg</file>
         <file>images/bottom_top/underline.svg</file>
+        <file>images/ocr/edit.svg</file>
+        <file>images/ocr/extract_text.svg</file>
+        <file>images/ocr/next.svg</file>
+        <file>images/ocr/openfolder.svg</file>
+        <file>images/ocr/original.svg</file>
+        <file>images/ocr/original_size.svg</file>
+        <file>images/ocr/previous.svg</file>
+        <file>images/ocr/rotate.svg</file>
+        <file>images/ocr/save.svg</file>
+        <file>images/ocr/shrink.svg</file>
+        <file>images/ocr/translate.svg</file>
+        <file>images/ocr/zoom.svg</file>
     </qresource>
 </RCC>

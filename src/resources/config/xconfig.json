@@ -27,7 +27,18 @@
         "output_path": ""
     },
     "advanced": {
-        "info": {},
+        "info": {
+            "last_open":{
+                "x": 0,
+                "y": 0,
+                "width": 1200,
+                "height": 900
+            },
+            "ocr_split": {
+                "left": 775,
+                "right": 425
+            }
+        },
         "customize_ui_parameters": {},
         "non_ui_user_experience": {},
         "develpe_enginner": {}

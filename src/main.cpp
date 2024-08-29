@@ -8,6 +8,7 @@
 #include "configjson.h"
 #include "basics/xapphelper.h"
 #include "ui/capture/tool_bar/toolbar.h"
+#include "ui/capture/ocr/ocrui.h"
 
 int main(int argc, char* argv[])
 {
@@ -30,7 +31,10 @@ int main(int argc, char* argv[])
 
     COMM.loadTranslation("");
     // TRAY;
-    TRAY.onCapture();
+    // TRAY.onCapture();
+
+    OcrUI ocrUI;
+    ocrUI.show();
 
     systemSemaphore.release();
     return a.exec();

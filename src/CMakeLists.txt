@@ -42,6 +42,8 @@ set(basics_files
 
     process/network/version_updater/versionupdater.h
     process/network/version_updater/versionupdater.cpp
+    process/ocr/offline_ocr/paddleocr.h
+    process/ocr/offline_ocr/paddleocr.cpp
 )
 
 set(xwidgets_files
@@ -54,6 +56,7 @@ set(xwidgets_files
     xwidgets/include/groupdlg.h
     xwidgets/include/verlinewithspace.h
     xwidgets/include/xtextedit.h
+    xwidgets/include/imageview.h
 
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
@@ -65,6 +68,7 @@ set(xwidgets_files
     xwidgets/sources/groupdlg.cpp
     xwidgets/sources/verlinewithspace.cpp
     xwidgets/sources/xtextedit.cpp
+    xwidgets/sources/imageview.cpp
 )
 
 set(src_files
@@ -79,6 +83,10 @@ set(src_files
     ui/capture/item/axesitem.cpp
     ui/capture/item/graphicsarrowlineitem.h
     ui/capture/item/graphicsarrowlineitem.cpp
+
+    ui/capture/ocr/ocrui.h
+    ui/capture/ocr/ocrui.cpp
+    ui/capture/ocr/ocrui.ui
 
     ui/capture/tool_bar/topbar.ui
     ui/capture/tool_bar/bottombar.ui

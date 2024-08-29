@@ -1,0 +1,63 @@
+﻿#ifndef IMAGEVIEW_H
+#define IMAGEVIEW_H
+
+#include <QWidget>
+#include <QImage>
+#include <QTimer>
+#include <QLabel>
+#include "../../process/ocr/offline_ocr/paddleocr.h"
+#include "json.hpp"
+using ordered_json = nlohmann::ordered_json;
+
+class ImageView : public QWidget
+{
+    Q_OBJECT
+
+public:
+    ImageView(QWidget *parent = nullptr);
+    ~ImageView();
+    void setPixmap(const QPixmap &newPix);
+
+private:
+    void initUI();
+    void updateZoomLabel();
+    void loadImageOCR(QString imageFile, QString imageFileOutput);
+    QString replaceLastTwoSlashesSubstring(QString imageFile);
+    void switchPixmap(const bool& showOrigin);
+
+
+signals:
+    void sigPaddleOCRFinish(ordered_json j);
+
+protected:
+    void contextMenuEvent(QContextMenuEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
+
+public slots:
+    void onSwitchImage(void);
+    void onLoadImage(void);
+    void onZoomInImage(void);
+    void onZoomOutImage(void);
+    void onPresetImage(void);
+    void onRotateImage(void);
+    void onSaveAsImage(void);
+
+private:
+    QPixmap        m_pix;
+    qreal          m_ZoomValue = 1.0;
+    int            m_XPtInterval = 0;
+    int            m_YPtInterval = 0;
+    QPoint         m_OldPos;
+    bool           m_Pressed = false;
+    bool           m_showOrigin;    // 识别后绿框和原图切换
+    QLabel*        m_labZoom;
+    QTimer*        m_timerLabZoom;
+};
+
+#endif // IMAGEVIEW_H

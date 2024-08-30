@@ -44,6 +44,10 @@ set(basics_files
     process/network/version_updater/versionupdater.cpp
     process/ocr/offline_ocr/paddleocr.h
     process/ocr/offline_ocr/paddleocr.cpp
+
+    "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur/imagefilter.h"
+    "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur/imagefilter.cpp"
+
 )
 
 set(xwidgets_files
@@ -264,10 +268,11 @@ include_directories("${CMAKE_CURRENT_SOURCE_DIR}/ui/include")                   
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/basics")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/../windows_rect/include")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/xwidgets/include")
-include_directories("${CMAKE_SOURCE_DIR}/tripartite/QHotkey")
-include_directories("${CMAKE_SOURCE_DIR}/tripartite/include/json")
-include_directories("${CMAKE_SOURCE_DIR}/tripartite/include/qt_aes")
-include_directories("${CMAKE_SOURCE_DIR}/tripartite/include/easyloggingpp")
+include_directories("${CMAKE_SOURCE_DIR}/tripartite/QHotkey"
+                    "${CMAKE_SOURCE_DIR}/tripartite/include/json"
+                    "${CMAKE_SOURCE_DIR}/tripartite/include/qt_aes"
+                    "${CMAKE_SOURCE_DIR}/tripartite/include/toojpeg"
+                    "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur")
 
 # Define some variables that can be used in *.cpp
 target_compile_definitions(${project_name} PRIVATE XPROJECT_NAME="${project_name}")

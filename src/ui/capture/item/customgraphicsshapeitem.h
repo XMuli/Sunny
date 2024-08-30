@@ -35,8 +35,6 @@ private:
     void drawPolyline(QPainter* painter);
     void drawSmoothCurve(QPainter* painter);
 
-
-
 private:
     ShapeType m_shapeType;
     Node m_node;

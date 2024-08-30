@@ -666,7 +666,7 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
         m_item = new QGraphicsEllipseItem(nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
-        m_item = new CustomGraphicsShapeItem(ShapeType::Arrow, nullptr);
+        m_item = new CustomGraphicsShapeItem(ShapeType::Line, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
         m_item = new CustomGraphicsShapeItem(ShapeType::manualCurve, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {

@@ -229,7 +229,8 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
+    ui/capture/pin/pinui.h ui/capture/pin/pinui.cpp ui/capture/pin/pinui.ui)
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名

@@ -38,7 +38,7 @@ public:
     explicit Capture(QWidget *parent = nullptr);
     virtual ~Capture();
     ActionType actionType() const;
-
+    QPixmap origPixCopy(const QRect &rect);
 
 signals:
     void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);

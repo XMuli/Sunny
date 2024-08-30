@@ -1,12 +1,14 @@
 #include "customgraphicsshapeitem.h"
 #include <QtMath>
-
+#include "../capture.h"
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
 
-CustomGraphicsShapeItem::CustomGraphicsShapeItem(ShapeType type, QGraphicsItem* parent)
-    : QAbstractGraphicsShapeItem(parent), m_shapeType(type)
+CustomGraphicsShapeItem::CustomGraphicsShapeItem(ShapeType type, QGraphicsItem* parent, Capture * const capture)
+    : QAbstractGraphicsShapeItem(parent)
+    , m_shapeType(type)
+    , m_capture(capture)
 {
 }
 
@@ -70,7 +72,15 @@ void CustomGraphicsShapeItem::paint(QPainter* pa, const QStyleOptionGraphicsItem
         drawPolyline(pa);
         break;
     case ShapeType::manualCurve:
-        drawSmoothCurve(pa);
+        drawManualCurve(pa);
+        break;
+    case ShapeType::mosaic:
+        drawMosaic(pa);
+        break;
+    case ShapeType::blur:
+        drawBlur(pa);
+        break;
+    case ShapeType::picture:
         break;
     }
 }
@@ -134,11 +144,9 @@ void CustomGraphicsShapeItem::drawPolyline(QPainter* pa)
     pa->drawPath(path);
 }
 
-void CustomGraphicsShapeItem::drawSmoothCurve(QPainter* pa)
+void CustomGraphicsShapeItem::drawManualCurve(QPainter* pa)
 {
-#if 1
-    pa->setPen(QPen(Qt::red, 10));
-    pa->setBrush(QColor(0, 255, 0, 0.3 * 255));
+    pa->setBrush(Qt::NoBrush);
     const auto& trackPos = m_node.trackPos;
 
     // 绘制平滑的轨迹
@@ -163,22 +171,37 @@ void CustomGraphicsShapeItem::drawSmoothCurve(QPainter* pa)
         pa->drawPath(path);
     }
 
-       // 绘制原始点
-        pa->setPen(QPen(Qt::yellow, 5));
-       for (const auto& point : trackPos)
-           pa->drawPoint(point);
-#else
-    if (m_node.trackPos.size() < 2)
-        return;
+    //    // 绘制原始点
+    // pa->setPen(QPen(Qt::yellow, 5));
+    // for (const auto& point : trackPos) pa->drawPoint(point);
+}
 
-    QPainterPath path(m_node.trackPos[0]);
-    for (size_t i = 1; i < m_node.trackPos.size(); ++i) {
-        path.quadTo(m_node.trackPos[i - 1], m_node.trackPos[i]);
-    }
+void CustomGraphicsShapeItem::drawMosaic(QPainter *pa)
+{
+    if (!m_capture || m_node.absoluteRect.isEmpty()) return;
 
-    pa->drawPath(path);
-#endif
+    QPixmap& pix = m_capture->origPixCopy(m_node.absoluteRect);
+    if (pix.isNull()) return;
+    pixelatedMosaic(pix);
 
+    pa->drawPixmap(m_node.absoluteRect, pix);
+}
+
+void CustomGraphicsShapeItem::drawBlur(QPainter *pa)
+{
+    if (!m_capture || m_node.absoluteRect.isEmpty()) return;
+
+    QPixmap& pix = m_capture->origPixCopy(m_node.absoluteRect);
+    if (pix.isNull()) return;
+    smoothMosaic(pix);
+
+    pix.save("D:/123.png");
+
+    pa->drawPixmap(m_node.absoluteRect, pix);
+}
+
+void CustomGraphicsShapeItem::drawPicture(QPainter *pa)
+{
 }
 
 ShapeType CustomGraphicsShapeItem::shapeType() const

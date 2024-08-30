@@ -672,6 +672,7 @@ void Capture::addGraphicsShapeItem()
         m_item = new CustomGraphicsShapeItem(ShapeType::manualCurve, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+        m_item = new CustomGraphicsShapeItem(ShapeType::blur, nullptr, this);
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
     } else if (m_paintNode.pst == PaintShapeType::PST_point) {
     } else {
@@ -712,7 +713,7 @@ void Capture::setGraphicsShapeItem(const bool stacked)
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
         item->updateNode(m_node);
-        ShapeType type = ShapeType::Arrow;
+        ShapeType type = ShapeType::empty;
         if (m_paintNode.id == 0) type = ShapeType::Arrow;
         else if (m_paintNode.id == 1) type = ShapeType::Line;
         else if (m_paintNode.id == 2) type = ShapeType::Polyline;
@@ -726,6 +727,14 @@ void Capture::setGraphicsShapeItem(const bool stacked)
 
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+
+        CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
+        item->updateNode(m_node);
+        ShapeType type = ShapeType::empty;
+        if (m_paintNode.id == 0) type = ShapeType::blur;
+        else if (m_paintNode.id == 1) type = ShapeType::mosaic;
+        item->setShapeType(type);
+
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
     } else if (m_paintNode.pst == PaintShapeType::PST_point) {
     } else {
@@ -951,6 +960,11 @@ void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
           << "editType:" << (int)m_paintNode.editType << "m_redo:" << m_redo.size() << "m_undo:" << m_undo.size();
 
     ui_logDlg->plainTextEdit->setPlainText(t1 + t2 + t3 + t4 + str1);
+}
+
+QPixmap Capture::origPixCopy(const QRect &rect)
+{
+    return m_origPix.copy(rect);
 }
 
 

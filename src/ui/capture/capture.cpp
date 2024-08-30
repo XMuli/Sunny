@@ -27,6 +27,7 @@
 #include <QThread>
 #include <QGraphicsProxyWidget>
 #include "item/axesitem.h"
+#include "item/customgraphicsshapeitem.h"
 
 Capture::Capture(QWidget *parent)
     : QWidget(parent)
@@ -665,7 +666,9 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
         m_item = new QGraphicsEllipseItem(nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
+        m_item = new CustomGraphicsShapeItem(ShapeType::Arrow, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
+        m_item = new CustomGraphicsShapeItem(ShapeType::manualCurve, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
@@ -705,6 +708,8 @@ void Capture::setGraphicsShapeItem(const bool stacked)
         QGraphicsEllipseItem* item = static_cast<QGraphicsEllipseItem*>(m_item);
         item->setRect(m_node.absoluteRect);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
+        CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
+        item->setRect(m_node.absoluteRect);
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {

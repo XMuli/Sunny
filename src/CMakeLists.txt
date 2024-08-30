@@ -83,6 +83,8 @@ set(src_files
     ui/capture/item/axesitem.cpp
     ui/capture/item/graphicsarrowlineitem.h
     ui/capture/item/graphicsarrowlineitem.cpp
+    ui/capture/item/customgraphicsshapeitem.h
+    ui/capture/item/customgraphicsshapeitem.cpp
 
     ui/capture/ocr/ocrui.h
     ui/capture/ocr/ocrui.cpp

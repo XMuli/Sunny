@@ -31,10 +31,10 @@ int main(int argc, char* argv[])
 
     COMM.loadTranslation("");
     // TRAY;
-    // TRAY.onCapture();
+    TRAY.onCapture();
 
-    OcrUI ocrUI;
-    ocrUI.show();
+    // OcrUI ocrUI;
+    // ocrUI.show();
 
     systemSemaphore.release();
     return a.exec();

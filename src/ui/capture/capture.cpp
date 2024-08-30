@@ -406,6 +406,7 @@ void Capture::initUI()
 
     // Ensure the view resizes with the widget
     m_view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_view->setViewportUpdateMode(QGraphicsView::FullViewportUpdate);      // Fix: 绘画多个手绘三个圆轨迹，后面会覆盖前面的
     // Set up the scene and view
     m_view->setScene(m_scene);
     m_view->setRenderHint(QPainter::Antialiasing);
@@ -666,7 +667,7 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
         m_item = new QGraphicsEllipseItem(nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
-        m_item = new CustomGraphicsShapeItem(ShapeType::Line, nullptr);
+        m_item = new CustomGraphicsShapeItem(ShapeType::Arrow, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
         m_item = new CustomGraphicsShapeItem(ShapeType::manualCurve, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
@@ -708,9 +709,21 @@ void Capture::setGraphicsShapeItem(const bool stacked)
         QGraphicsEllipseItem* item = static_cast<QGraphicsEllipseItem*>(m_item);
         item->setRect(m_node.absoluteRect);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
+
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
-        item->setRect(m_node.absoluteRect);
+        item->updateNode(m_node);
+        ShapeType type = ShapeType::Arrow;
+        if (m_paintNode.id == 0) type = ShapeType::Arrow;
+        else if (m_paintNode.id == 1) type = ShapeType::Line;
+        else if (m_paintNode.id == 2) type = ShapeType::Polyline;
+        item->setShapeType(type);
+
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
+
+        CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
+        item->updateNode(m_node);
+        item->setShapeType(ShapeType::manualCurve);
+
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {

@@ -1,4 +1,4 @@
-#ifndef OCRUI_H
+﻿#ifndef OCRUI_H
 #define OCRUI_H
 
 #include <QMainWindow>
@@ -31,12 +31,11 @@ private:
     QString paddleOCRJsonFormat(ordered_json& j);
 
 protected:
-    void resizeEvent(QResizeEvent *event) override;
+    void resizeEvent(QResizeEvent *e) override;
+    void closeEvent(QCloseEvent *e) override;
 
 private:
     Ui::OcrUI *ui;
-
-
 };
 
 #endif // OCRUI_H

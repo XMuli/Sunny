@@ -31,12 +31,11 @@ int main(int argc, char* argv[])
     CJ.initOutputDefaulValue(); // 完整的 m_j = 读取 .josn + 填充为空 path 的一些路len径
 
     COMM.loadTranslation("");
-    // TRAY;
+    TRAY;
     TRAY.onCapture();
 
     // OcrUI ocrUI;
     // ocrUI.show();
-
     // QImage image("C:/Users/Venn/Downloads/wiki定义图像.png");
     // float radius = 10.0f; // 阴影模糊的半径
     // QColor shadowColor(0, 0, 0, 0.1 * 255); // 半透明黑色阴影

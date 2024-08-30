@@ -39,16 +39,19 @@ void Tray::setAppFont(const QString &tFont)
 void Tray::initUI()
 {
     setAppFont("");
-    QAction* capture = new QAction(this);
-    QAction* setting = new QAction(this);
-    QAction* restart = new QAction(this);
-    QAction* quit    = new QAction(this);
+    QAction* capture     = new QAction(this);
+    QAction* extractText = new QAction(this);
+    QAction* setting     = new QAction(this);
+    QAction* restart     = new QAction(this);
+    QAction* quit        = new QAction(this);
     capture->setObjectName("actCapture");
+    extractText->setObjectName("actExtractText");
     setting->setObjectName("actSetting");
     restart->setObjectName("actRestart");
     quit->setObjectName("actQuit");
 
     m_trayMenu->addAction(capture);
+    m_trayMenu->addAction(extractText);
     m_trayMenu->addAction(setting);
     m_trayMenu->addSeparator();
     m_trayMenu->addAction(restart);
@@ -70,6 +73,7 @@ void Tray::initUI()
 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
+    connect(extractText, &QAction::triggered, this, &Tray::onExtractText);
     connect(setting, &QAction::triggered, this, &Tray::onSetting);
     connect(restart, &QAction::triggered, this, &Tray::onRestart);
     connect(quit, &QAction::triggered, [](){ qApp->quit(); });
@@ -86,17 +90,23 @@ void Tray::initUI()
     }
 
     // 1 分钟后开始自动检测新版本
-    QTimer::singleShot(1 * 1 * 1000, this, []() {
-        if (COMM.verUpdate()->userAllowCheckUpdate()) {
-            COMM.verUpdate()->checkForUpdate();
-        }
-    });
+    // QTimer::singleShot(1 * 1 * 1000, this, []() {
+    //     if (COMM.verUpdate()->userAllowCheckUpdate()) {
+    //         COMM.verUpdate()->checkForUpdate();
+    //     }
+    // });
 }
 
 void Tray::onCapture()
 {
     if (!m_capture) m_capture = new Capture();
     m_capture->show();
+}
+
+void Tray::onExtractText()
+{
+    if (!m_ocrUI) m_ocrUI = new OcrUI();
+    m_ocrUI->show();
 }
 
 void Tray::onSetting()
@@ -129,12 +139,14 @@ void Tray::onLanguageChange(const QString qmName)
 {
     Q_UNUSED(qmName)
     QAction * actCapture = findChild<QAction*>("actCapture");
+    QAction * actExtractText = findChild<QAction*>("actExtractText");
     QAction * actSetting = findChild<QAction*>("actSetting");
     QAction * actRestart = findChild<QAction*>("actRestart");
     QAction * actQuit = findChild<QAction*>("actQuit");
 
     m_trayIcon->setToolTip(tr("this is my app."));
     if (actCapture) actCapture->setText(tr("Capture"));
+    if (actExtractText) actExtractText->setText(tr("Extract Text"));
     if (actSetting) actSetting->setText(tr("Setting"));
     if (actRestart) actRestart->setText(tr("Restart"));
     if (actQuit) actQuit->setText(tr("Quit"));
@@ -146,6 +158,7 @@ Tray::Tray(QObject *parent)
     , m_trayIcon(new QSystemTrayIcon(this))
     , m_setting(nullptr)
     , m_capture(nullptr)
+    , m_ocrUI(nullptr)
 {
     initUI();
 }

@@ -78,7 +78,6 @@ private:
 
     void setColorLensVisible();
 
-
     // QGraphicsScene 相关
     void setItemProperty(QGraphicsItem* item);   //设置图形项的属性
     void addGraphicsShapeItem();

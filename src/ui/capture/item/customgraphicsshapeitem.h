@@ -20,9 +20,10 @@ public:
     CustomGraphicsShapeItem(ShapeType type, QGraphicsItem* parent = nullptr);
 
     void setRect(const QRectF &rect);
+    void updateNode(const Node& node);
 
     QRectF boundingRect() const override;
-    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
+    void paint(QPainter* pa, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
 
     Node node() const;
     void setNode(const Node &newNode);
@@ -30,10 +31,10 @@ public:
     void setShapeType(ShapeType newShapeType);
 
 private:
-    void drawArrow(QPainter* painter);
-    void drawLine(QPainter* painter);
-    void drawPolyline(QPainter* painter);
-    void drawSmoothCurve(QPainter* painter);
+    void drawArrow(QPainter* pa);
+    void drawLine(QPainter* pa);
+    void drawPolyline(QPainter* pa);
+    void drawSmoothCurve(QPainter* pa);
 
 private:
     ShapeType m_shapeType;

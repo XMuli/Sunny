@@ -1,4 +1,4 @@
-#include "ocrui.h"
+﻿#include "ocrui.h"
 #include "ui_ocrui.h"
 #include <QShortcut>
 #include <QDebug>
@@ -9,14 +9,15 @@ OcrUI::OcrUI(QWidget *parent)
     , ui(new Ui::OcrUI)
 {
     ui->setupUi(this);
+    setAttribute(Qt::WA_DeleteOnClose, true);
 
     ui->menubar->hide();
     ui->statusbar->hide();
-    ui->actionPrevious->setVisible(false);
-    ui->actionNext->setVisible(false);
-    ui->actionNext->setVisible(false);
-    ui->actionTranslate->setVisible(false);
-    ui->actionExtract_Text->setVisible(false);
+    // ui->actionPrevious->setVisible(false);
+    // ui->actionNext->setVisible(false);
+    // ui->actionNext->setVisible(false);
+    // ui->actionTranslate->setVisible(false);
+    // ui->actionExtract_Text->setVisible(false);
 
     const int& width = CJ_GET("advanced.info.last_open.width").get<int>();
     const int& right = CJ_GET("advanced.info.last_open.height").get<int>();
@@ -50,6 +51,7 @@ OcrUI::OcrUI(QWidget *parent)
 
 OcrUI::~OcrUI()
 {
+    qDebug() << "--------xigou-------";
     CJ.onSyncToFile();
     delete ui;
 }
@@ -154,10 +156,16 @@ QString OcrUI::paddleOCRJsonFormat(ordered_json &j) {
     return result.trimmed(); // 移除结果末尾的多余换行符
 }
 
-void OcrUI::resizeEvent(QResizeEvent *event)
+void OcrUI::resizeEvent(QResizeEvent *e)
 {
-    QSize size = event->size();
+    QSize size = e->size();
     CJ_SET("advanced.info.last_open.width", size.width());
     CJ_SET("advanced.info.last_open.height", size.height());
-    QMainWindow::resizeEvent(event); // 确保调用基类的实现
+    QMainWindow::resizeEvent(e); // 确保调用基类的实现
+}
+
+void OcrUI::closeEvent(QCloseEvent *e)
+{
+    CJ.onSyncToFile();
+    QMainWindow::closeEvent(e);
 }

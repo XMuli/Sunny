@@ -1,5 +1,17 @@
 
 
+
+
+## Fix: 手绘多个区域，绘画多个区域，后面圆圈影响之前的
+
+```cpp
+graphicsView->setViewportUpdateMode(QGraphicsView::FullViewportUpdate); //Fix此bug
+```
+
+<img src="assets/image-20240830234828082.png" width="50%"/>
+
+
+
 ## \*.ui 单独编译为 ui_\*.h 文件于 CMake
 
 ```cmake

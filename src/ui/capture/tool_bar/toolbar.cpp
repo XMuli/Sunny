@@ -99,6 +99,8 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
 
     connect(ui_bottom_bar->colorPickerDlg, &ColorPicker::sigPickedColor, this, [this](){ emit sigBottomBar(BottomBarData(PaintType::PT_max, -1, true, nullptr, ui_bottom_bar->colorPickerDlg));}); // 实际上只使用了最后一个参数 colorDlg})
+    connect(ui_bottom_bar->slider_blur, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
+    connect(ui_bottom_bar->slider_mosaic, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
     // 用户初次点击查看的效果
     ui->bottomDlg->hide();
     adjustSize();
@@ -240,8 +242,12 @@ void ToolBar::switchBottomDlg(const PaintType type, const bool colorPickVisible)
         GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_point, true, true);
         group = ui_bottom_bar->grp_marken_pen;
     } else if (type == PaintType::PT_mosaic) {
-        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_mosaic, true, true);
+        GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_mosaic, true, false);
         group = ui_bottom_bar->grp_mosaic;
+        ui_bottom_bar->colorPickerDlg->setVisible(false);
+
+        const int id = deteBottomBtnChecked(type);
+        setFuzzlySliderVisible(type, id);
     } else if (type == PaintType::PT_text) {
         GROUPDLG_VISABLE_WITH_LINE(ui_bottom_bar->grp_text, true, true);
         group = ui_bottom_bar->grp_text;
@@ -261,6 +267,26 @@ void ToolBar::switchBottomDlg(const PaintType type, const bool colorPickVisible)
     emit sigBottomBar(BottomBarData(type, id, true, group, nullptr)); // 实际只有 id 被使用到了
 }
 
+// 自动切换模糊组件的 滚动条显示
+void ToolBar::setFuzzlySliderVisible(PaintType type, int id)
+{
+    if (type != PaintType::PT_mosaic) return;
+
+    bool bulrVisible = false;
+    bool mosaicVisible = false;
+    if (id == 0) bulrVisible = true;
+    else if (id == 1) mosaicVisible = true;
+
+    ui_bottom_bar->slider_blur->setVisible(bulrVisible);
+    int blurSpace = bulrVisible ? 10 : 0;
+    ui_bottom_bar->space_blur->changeSize(blurSpace, 1, QSizePolicy::Fixed, QSizePolicy::Fixed);
+    ui_bottom_bar->lab_blur->setVisible(bulrVisible);
+
+    ui_bottom_bar->slider_mosaic->setVisible(mosaicVisible);
+    int mosaicSpace = bulrVisible ? 10 : 0;
+    ui_bottom_bar->space_mosaic->changeSize(mosaicSpace, 1, QSizePolicy::Fixed, QSizePolicy::Fixed);
+    ui_bottom_bar->lab_mosaic->setVisible(mosaicVisible);
+}
 
 void ToolBar::onTopBtn()
 {
@@ -283,6 +309,8 @@ void ToolBar::onTopBtn()
     // qDebug() << "---@1-->btn:" << btn << btn->objectName() << "isCheckable:" << btn->isCheckable() << "isChecked:" << btn->isChecked();
 }
 
+
+
 void ToolBar::onBottomBtn(int id, bool checked)
 {
     GroupDlg* dlg = qobject_cast<GroupDlg*>(sender());
@@ -292,6 +320,7 @@ void ToolBar::onBottomBtn(int id, bool checked)
     if (dlg) {
         PaintType type = static_cast<PaintType>(dlg->property("type").toInt());
         emit sigBottomBar(BottomBarData(type, id, checked, dlg, nullptr));
+        setFuzzlySliderVisible(type, id);
     // } else if (colorDlg) {
         // emit sigBottomBar(BottomBarData(PaintType::PT_max, -1, true, nullptr, colorDlg)); // 实际上只使用了最后一个参数 colorDlg
     }
@@ -301,6 +330,31 @@ void ToolBar::onAutoDisableUndoAndRedo(const bool &undoDisable, const bool &redo
 {
     ui_top_bar->tbUndo->setDisabled(undoDisable);
     ui_top_bar->tbRedo->setDisabled(redoDisable);
+}
+
+void ToolBar::onBottomBarUIChanged(const BottomBarOtherData &da)
+{
+    if (da.type == PaintType::PT_mosaic) {
+        ui_bottom_bar->slider_blur->setValue(da.fuzzyBlur);
+        ui_bottom_bar->slider_mosaic->setValue(da.fuzzyMosaic);
+        ui_bottom_bar->lab_blur->setText(QString::number(da.fuzzyBlur));
+        ui_bottom_bar->lab_mosaic->setText(QString::number(da.fuzzyMosaic));
+    }
+}
+
+void ToolBar::onSliderFuzzy(int value)
+{
+    QSlider* slider = qobject_cast<QSlider*>(sender());
+    if (!slider) return;
+
+    const QString& num = QString::number(value);
+    if (slider == ui_bottom_bar->slider_blur) ui_bottom_bar->lab_blur->setText(num);
+    else if (slider == ui_bottom_bar->slider_mosaic) ui_bottom_bar->lab_mosaic->setText(num);
+
+    int fuzzyBlur = ui_bottom_bar->slider_blur->value();
+    int fuzzyMosaic  = ui_bottom_bar->slider_mosaic->value();
+
+    emit sigBottomBarOther(BottomBarOtherData(PaintType::PT_mosaic, -1, fuzzyBlur, fuzzyMosaic));
 }
 
 void ToolBar::enterEvent(QEvent *e)
@@ -329,3 +383,5 @@ void ToolBar::leaveEvent(QEvent *e)
     // emit sigScreenshotUpdate();
     QWidget::leaveEvent(e);
 }
+
+

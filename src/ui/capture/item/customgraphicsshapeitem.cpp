@@ -12,29 +12,13 @@ CustomGraphicsShapeItem::CustomGraphicsShapeItem(ShapeType type, QGraphicsItem* 
 {
 }
 
-void CustomGraphicsShapeItem::setRect(const QRectF &rect)
-{
-    // 将传入的 QRectF 转换为 Node 结构体中的 QRect
-    m_node.pickedRect = rect.toRect();
-    m_node.absoluteRect = rect.normalized().toRect(); // 将矩形规范化为正值宽高的矩形
-    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-
-    // 更新绘制起点和终点
-    m_node.p1 = rect.topLeft().toPoint();
-    m_node.p2 = rect.bottomRight().toPoint();
-
-    // 通知系统需要重绘此项
-    prepareGeometryChange();
-    update();
-}
-
-void CustomGraphicsShapeItem::updateNode(const Node &node)
+void CustomGraphicsShapeItem::updatePaintNode(const PaintNode &paNode)
 {
     // 更新绘制起点和终点
     // m_node.p1 = node.p1;
     // m_node.p2 = node.p2;
 
-    m_node = node;
+    m_paNode = paNode;
 
     // 将传入的 QRectF 转换为 Node 结构体中的 QRect
     // m_node.pickedRect = node.pickedRect;
@@ -48,7 +32,7 @@ void CustomGraphicsShapeItem::updateNode(const Node &node)
 QRectF CustomGraphicsShapeItem::boundingRect() const
 {
     qreal extra = (pen().width() + 20) / 2.0;
-    return QRectF(m_node.pickedRect)
+    return QRectF(m_paNode.node.pickedRect)
         .normalized()
         .adjusted(-extra, -extra, extra, extra);
 }
@@ -88,7 +72,7 @@ void CustomGraphicsShapeItem::paint(QPainter* pa, const QStyleOptionGraphicsItem
 void CustomGraphicsShapeItem::drawArrow(QPainter* pa)
 {
 #if 1
-    QLineF line(m_node.p1, m_node.p2);
+    QLineF line(m_paNode.node.p1, m_paNode.node.p2);
     if (qFuzzyCompare(line.length(), qreal(0.)))
         return;
 
@@ -97,28 +81,28 @@ void CustomGraphicsShapeItem::drawArrow(QPainter* pa)
     if (line.dy() >= 0) angle = 2.0 * M_PI - angle;
 
     int arrowSize = 20;
-    QPointF destArrowP1 = m_node.p2 + QPointF(qSin(angle - M_PI / 3) * arrowSize, qCos(angle - M_PI / 3) * arrowSize);
-    QPointF destArrowP2 = m_node.p2 + QPointF(qSin(angle - M_PI + M_PI / 3) * arrowSize, qCos(angle - M_PI + M_PI / 3) * arrowSize);
+    QPointF destArrowP1 = m_paNode.node.p2 + QPointF(qSin(angle - M_PI / 3) * arrowSize, qCos(angle - M_PI / 3) * arrowSize);
+    QPointF destArrowP2 = m_paNode.node.p2 + QPointF(qSin(angle - M_PI + M_PI / 3) * arrowSize, qCos(angle - M_PI + M_PI / 3) * arrowSize);
 
-    pa->drawLine(QLineF(destArrowP1, m_node.p2));
-    pa->drawLine(QLineF(destArrowP2, m_node.p2));
+    pa->drawLine(QLineF(destArrowP1, m_paNode.node.p2));
+    pa->drawLine(QLineF(destArrowP2, m_paNode.node.p2));
 #else
-    QLineF line(m_node.p1, m_node.p2);
+    QLineF line(m_paNode.node.p1, m_paNode.node.p2);
     pa->drawLine(line);
 
     double arrowHeadLength = 15.0;
     double arrowHeadWidth = 8.0;
     double angle = std::atan2(-line.dy(), line.dx());
 
-    QPointF arrowP1 = m_node.p2 + QPointF(std::sin(angle + M_PI / 2) * arrowHeadWidth,
+    QPointF arrowP1 = m_paNode.node.p2 + QPointF(std::sin(angle + M_PI / 2) * arrowHeadWidth,
                                           std::cos(angle + M_PI / 2) * arrowHeadWidth);
-    QPointF arrowP2 = m_node.p2 + QPointF(std::sin(angle - M_PI / 2) * arrowHeadWidth,
+    QPointF arrowP2 = m_paNode.node.p2 + QPointF(std::sin(angle - M_PI / 2) * arrowHeadWidth,
                                           std::cos(angle - M_PI / 2) * arrowHeadWidth);
-    QPointF arrowP3 = m_node.p2 + QPointF(std::cos(angle) * arrowHeadLength,
+    QPointF arrowP3 = m_paNode.node.p2 + QPointF(std::cos(angle) * arrowHeadLength,
                                           -std::sin(angle) * arrowHeadLength);
 
     QPolygonF arrowHead;
-    arrowHead << arrowP1 << m_node.p2 << arrowP2 << arrowP3;
+    arrowHead << arrowP1 << m_paNode.node.p2 << arrowP2 << arrowP3;
 
     pa->setBrush(Qt::SolidPattern);
     pa->drawPolygon(arrowHead);
@@ -128,17 +112,17 @@ void CustomGraphicsShapeItem::drawArrow(QPainter* pa)
 
 void CustomGraphicsShapeItem::drawLine(QPainter* pa)
 {
-    pa->drawLine(m_node.p1, m_node.p2);
+    pa->drawLine(m_paNode.node.p1, m_paNode.node.p2);
 }
 
 void CustomGraphicsShapeItem::drawPolyline(QPainter* pa)
 {
-    if (m_node.trackPos.size() < 2)
+    if (m_paNode.node.trackPos.size() < 2)
         return;
 
-    QPainterPath path(m_node.trackPos[0]);
-    for (size_t i = 1; i < m_node.trackPos.size(); ++i) {
-        path.lineTo(m_node.trackPos[i]);
+    QPainterPath path(m_paNode.node.trackPos[0]);
+    for (size_t i = 1; i < m_paNode.node.trackPos.size(); ++i) {
+        path.lineTo(m_paNode.node.trackPos[i]);
     }
 
     pa->drawPath(path);
@@ -147,7 +131,7 @@ void CustomGraphicsShapeItem::drawPolyline(QPainter* pa)
 void CustomGraphicsShapeItem::drawManualCurve(QPainter* pa)
 {
     pa->setBrush(Qt::NoBrush);
-    const auto& trackPos = m_node.trackPos;
+    const auto& trackPos = m_paNode.node.trackPos;
 
     // 绘制平滑的轨迹
     if (trackPos.size() >= 2) {
@@ -178,26 +162,23 @@ void CustomGraphicsShapeItem::drawManualCurve(QPainter* pa)
 
 void CustomGraphicsShapeItem::drawMosaic(QPainter *pa)
 {
-    if (!m_capture || m_node.absoluteRect.isEmpty()) return;
+    if (!m_capture || m_paNode.node.absoluteRect.isEmpty()) return;
 
-    QPixmap& pix = m_capture->origPixCopy(m_node.absoluteRect);
+    QPixmap pix = m_capture->origPixCopy(m_paNode.node.absoluteRect);
     if (pix.isNull()) return;
-    pixelatedMosaic(pix);
 
-    pa->drawPixmap(m_node.absoluteRect, pix);
+    pixelatedMosaic(pix, m_paNode.fuzzyMosaic);
+    pa->drawPixmap(m_paNode.node.absoluteRect, pix);
 }
 
 void CustomGraphicsShapeItem::drawBlur(QPainter *pa)
 {
-    if (!m_capture || m_node.absoluteRect.isEmpty()) return;
+    if (!m_capture || m_paNode.node.absoluteRect.isEmpty()) return;
 
-    QPixmap& pix = m_capture->origPixCopy(m_node.absoluteRect);
+    QPixmap pix = m_capture->origPixCopy(m_paNode.node.absoluteRect);
     if (pix.isNull()) return;
-    smoothMosaic(pix);
-
-    pix.save("D:/123.png");
-
-    pa->drawPixmap(m_node.absoluteRect, pix);
+    smoothMosaic(pix, m_paNode.fuzzyBlur);          // 绘画多了，就稍微有点卡顿，后期可以优化一下
+    pa->drawPixmap(m_paNode.node.absoluteRect, pix);
 }
 
 void CustomGraphicsShapeItem::drawPicture(QPainter *pa)
@@ -214,12 +195,3 @@ void CustomGraphicsShapeItem::setShapeType(ShapeType newShapeType)
     m_shapeType = newShapeType;
 }
 
-Node CustomGraphicsShapeItem::node() const
-{
-    return m_node;
-}
-
-void CustomGraphicsShapeItem::setNode(const Node &newNode)
-{
-    m_node = newNode;
-}

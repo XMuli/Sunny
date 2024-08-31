@@ -38,8 +38,8 @@ int main(int argc, char* argv[])
     // OcrUI ocrUI;
     // ocrUI.show();
 
-    PinUI pinUI;
-    pinUI.show();
+    // PinUI pinUI;
+    // pinUI.show();
 
     systemSemaphore.release();
     return a.exec();

@@ -131,13 +131,31 @@ void Capture::onWheelEvent(QWheelEvent *e)
     const int& stepY = step.y() > 0 ? 1 : -1;
 
     if (m_actType == ActionType::AT_drawing_shap_without_text) {  // 马赛克，文字，序号，都不是文字变粗
-        int width = -1;
-        const int min = 1;
-        const int max = 1000;
-        width = m_paintNode.pen.width();
-        width += stepY;
-        width = qBound<int>(min, width, max);
-        m_paintNode.pen.setWidthF(width);
+
+        if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {  // 横线的宽度，透明度的调节？
+
+        } if (m_paintNode.pst == PaintShapeType::PST_mosaic) {    // 马赛克的模糊程度
+            int fuzzy = 6;
+            const int min = 3;
+            const int max = 24;
+            fuzzy = m_paintNode.id == 0 ? m_paintNode.fuzzyBlur : m_paintNode.fuzzyMosaic;
+            fuzzy += stepY;
+            fuzzy = qBound<int>(min, fuzzy, max);
+
+            m_paintNode.id == 0 ? m_paintNode.fuzzyBlur = fuzzy : m_paintNode.fuzzyMosaic = fuzzy;
+            qDebug() << "----11-->" << m_paintNode.id << m_paintNode.fuzzyBlur << m_paintNode.fuzzyMosaic;
+            emit sigBottomBarUIChanged(BottomBarOtherData(PaintType::PT_mosaic, m_paintNode.id, m_paintNode.fuzzyBlur, m_paintNode.fuzzyMosaic));
+
+        } else {
+            int width = -1;
+            const int min = 1;
+            const int max = 1000;
+            width = m_paintNode.pen.width();
+            width += stepY;
+            width = qBound<int>(min, width, max);
+            m_paintNode.pen.setWidthF(width);
+        }
+
 
         updateLastShapeItem();
     }
@@ -206,9 +224,11 @@ void Capture::onBottomBar(const BottomBarData &da)
             else if (da.id == 2) penWidth = 10;
 
             m_paintNode.pen.setWidth(penWidth);
-
         } else {
             m_paintNode.id = da.id;  // fix: 选中点的时候, 不能重设这个序号
+
+            if (da.type == PaintType::PT_mosaic)
+                updateLastShapeItem();  // 形状在像素马赛克、平滑之间切换
         }
     } else if (da.colorDlg) {
         const auto& col = da.colorDlg->pickedColor();
@@ -220,6 +240,14 @@ void Capture::onBottomBar(const BottomBarData &da)
     m_view->update();
     da.printfInfo();
     ui_logDlg->plainTextEdit->update();
+}
+
+void Capture::onBottomBarOther(const BottomBarOtherData &da)
+{
+    if (da.type == PaintType::PT_mosaic) {
+        m_paintNode.fuzzyBlur = da.fuzzyBlur;
+        m_paintNode.fuzzyMosaic = da.fuzzyMosaic;
+    }
 }
 
 void Capture::dealMousePress(QMouseEvent *e)
@@ -484,7 +512,12 @@ void Capture::initConnect()
 
     connect(m_bar, &ToolBar::sigTopBar, this, &Capture::onTopBar);
     connect(m_bar, &ToolBar::sigBottomBar, this, &Capture::onBottomBar);
+    connect(m_bar, &ToolBar::sigBottomBarOther, this, &Capture::onBottomBarOther);
+
     connect(this, &Capture::sigAutoDisableUndoAndRedo, m_bar, &ToolBar::onAutoDisableUndoAndRedo);
+    connect(this, &Capture::sigBottomBarUIChanged, m_bar, &ToolBar::onBottomBarUIChanged);
+
+
 }
 
 void Capture::setWindowsSize()
@@ -712,7 +745,7 @@ void Capture::setGraphicsShapeItem(const bool stacked)
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
-        item->updateNode(m_node);
+        item->updatePaintNode(m_paintNode);
         ShapeType type = ShapeType::empty;
         if (m_paintNode.id == 0) type = ShapeType::Arrow;
         else if (m_paintNode.id == 1) type = ShapeType::Line;
@@ -722,14 +755,14 @@ void Capture::setGraphicsShapeItem(const bool stacked)
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
-        item->updateNode(m_node);
+        item->updatePaintNode(m_paintNode);
         item->setShapeType(ShapeType::manualCurve);
 
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
     } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
-        item->updateNode(m_node);
+        item->updatePaintNode(m_paintNode);
         ShapeType type = ShapeType::empty;
         if (m_paintNode.id == 0) type = ShapeType::blur;
         else if (m_paintNode.id == 1) type = ShapeType::mosaic;
@@ -767,9 +800,23 @@ void Capture::updateLastShapeItem()
     int itemCount = itemList.size();
     if (itemCount < 2 || m_redo.size() <= 0) return;
     QAbstractGraphicsShapeItem *item = static_cast<QAbstractGraphicsShapeItem*>(itemList.at(1));
+
     if (item) {
-        item->setPen(m_paintNode.pen);
-        item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+
+        if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {  // 横线的宽度，透明度的调节？
+
+        } if (m_paintNode.pst == PaintShapeType::PST_mosaic) {    // 马赛克的模糊程度
+
+            CustomGraphicsShapeItem *cusItem = static_cast<CustomGraphicsShapeItem*>(item);
+            ShapeType type = m_paintNode.id == 0 ? ShapeType::blur : ShapeType::mosaic;
+            cusItem->updatePaintNode(m_paintNode);
+            cusItem->setShapeType(type);
+
+        } else {
+            item->setPen(m_paintNode.pen);
+            item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+        }
+
         m_redo.back().id = m_paintNode.id;
         // m_redo.back().id
     }
@@ -960,6 +1007,11 @@ void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
           << "editType:" << (int)m_paintNode.editType << "m_redo:" << m_redo.size() << "m_undo:" << m_undo.size();
 
     ui_logDlg->plainTextEdit->setPlainText(t1 + t2 + t3 + t4 + str1);
+}
+
+PaintNode Capture::paintNode() const
+{
+    return m_paintNode;
 }
 
 QPixmap Capture::origPixCopy(const QRect &rect)

@@ -40,8 +40,11 @@ public:
     ActionType actionType() const;
     QPixmap origPixCopy(const QRect &rect);
 
+    PaintNode paintNode() const;
+
 signals:
     void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
+    void sigBottomBarUIChanged(const BottomBarOtherData& date);
 
 private slots:
     void onMousePressEvent(QMouseEvent *e);     // 实际的此函数的重载鼠标相关
@@ -53,6 +56,7 @@ private slots:
 
     void onTopBar(const TopBarData& date);
     void onBottomBar(const BottomBarData& da);
+    void onBottomBarOther(const BottomBarOtherData& da);
 
 private:
     void dealMousePress(QMouseEvent *e);
@@ -98,16 +102,16 @@ private:
     ZGraphicsView*                m_view;
     QGraphicsScene*               m_scene;
     QGraphicsPathItem*            m_garyItem;
-    QAbstractGraphicsShapeItem*   m_item;    // press-创建新的 item； move-更改其尺寸和大小； release-添加进 scene
+    QAbstractGraphicsShapeItem*   m_item;               // press-创建新的 item； move-更改其尺寸和大小； release-添加进 scene
     QPointer<ToolBar>             m_bar;
-    QPointer<ColorLens>           m_colorLens;     // 取色器+放大镜
+    QPointer<ColorLens>           m_colorLens;          // 取色器+放大镜
 
     QList<QScreen *>              m_screens;
     QScreen*                      m_mainScrn;
     QPixmap                       m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
     QRect                         m_vdRect;             // virtual Desktop Rect;
 
-    bool                          m_bFistUse;       // true-已经按下; false-还没有按过 是否按下过第一次
+    bool                          m_bFistUse;           // true-已经按下; false-还没有按过 是否按下过第一次
     bool                          m_bAutoDetectRect;    // 是否自动监测矩形
     OrientationType               m_stretchPickedRectOrieType;
     ActionType                    m_actType;            // 当前的操作状态

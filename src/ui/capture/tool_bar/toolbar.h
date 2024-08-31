@@ -54,6 +54,18 @@ struct BottomBarData
     }
 };
 
+struct BottomBarOtherData
+{
+    PaintType type;           // 马赛克，字体，序号这种有额外控件的 进行消息传递
+    int id = -1;
+    int fuzzyBlur  = 6;
+    int fuzzyMosaic = 6;      // PST_mosaic
+
+    // 带参数的构造函数
+    BottomBarOtherData(PaintType t, int i, int fb, int fm)
+        : type(t), id(i), fuzzyBlur(fb), fuzzyMosaic(fm) {}
+};
+
 
 class ToolBar : public QWidget
 {
@@ -73,19 +85,27 @@ private:
     int deteBottomBtnChecked(const PaintType& type);
 
     void switchBottomDlg(const PaintType type, const bool colorPickVisible = true);
+    void setFuzzlySliderVisible(PaintType type, int id);
+
+signals:
+    void sigTopBar(const TopBarData& date);
+    void sigBottomBar(const BottomBarData& date);
+    void sigBottomBarOther(const BottomBarOtherData& da);
 
 public slots:
     void onTopBtn();
     void onBottomBtn(int id, bool checked);
     void onAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
+    void onBottomBarUIChanged(const BottomBarOtherData& date);     // 马赛克状态响应滑轮，其滑动条的滚动
 
-signals:
-    void sigTopBar(const TopBarData& date);
-    void sigBottomBar(const BottomBarData& date);
+private slots:
+    void onSliderFuzzy(int value);
 
 protected:
     void enterEvent(QEvent *e) override;
     void leaveEvent(QEvent *e) override;
+
+
 
 private:
     Ui::ToolBar    *ui;

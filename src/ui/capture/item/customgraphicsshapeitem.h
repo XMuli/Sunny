@@ -23,14 +23,11 @@ class CustomGraphicsShapeItem : public QAbstractGraphicsShapeItem
 {
 public:
     CustomGraphicsShapeItem(ShapeType type, QGraphicsItem* parent = nullptr, Capture* const capture = nullptr);
-    void setRect(const QRectF &rect);
-    void updateNode(const Node& node);
+    void updatePaintNode(const PaintNode& paNode);
 
     QRectF boundingRect() const override;
     void paint(QPainter* pa, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
 
-    Node node() const;
-    void setNode(const Node &newNode);
     ShapeType shapeType() const;
     void setShapeType(ShapeType newShapeType);
 
@@ -45,7 +42,7 @@ private:
 
 private:
     ShapeType m_shapeType;
-    Node      m_node;
+    PaintNode m_paNode;
     Capture*  m_capture;
 };
 

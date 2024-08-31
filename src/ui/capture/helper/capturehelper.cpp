@@ -493,6 +493,74 @@ void pixelatedMosaic(QPixmap &pixmap, const int& px)
 
 void smoothMosaic(QPixmap &pixmap, int radius)
 {
+#if 0
+
+    int tab[] = { 14, 10, 8, 6, 5, 5, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2 };
+    int alpha = (radius < 1) ? 16 : (radius > 17) ? 1 : tab[radius - 1];
+
+    QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    int width = image.width();
+    int height = image.height();
+
+    int bpl = image.bytesPerLine();
+    int rgba[4];
+    unsigned char* p;
+
+    int i1 = 0;
+    int i2 = 3;
+
+    // Process each column
+    for (int col = 0; col < width; col++) {
+        p = image.scanLine(0) + col * 4;
+        for (int i = i1; i <= i2; i++)
+            rgba[i] = p[i] << 4;
+
+        p += bpl;
+        for (int j = 1; j < height; j++, p += bpl)
+            for (int i = i1; i <= i2; i++)
+                p[i] = (rgba[i] += ((p[i] << 4) - rgba[i]) * alpha / 16) >> 4;
+    }
+
+    // Process each row
+    for (int row = 0; row < height; row++) {
+        p = image.scanLine(row) + 0 * 4;
+        for (int i = i1; i <= i2; i++)
+            rgba[i] = p[i] << 4;
+
+        p += 4;
+        for (int j = 1; j < width; j++, p += 4)
+            for (int i = i1; i <= i2; i++)
+                p[i] = (rgba[i] += ((p[i] << 4) - rgba[i]) * alpha / 16) >> 4;
+    }
+
+    // Reverse process each column
+    for (int col = 0; col < width; col++) {
+        p = image.scanLine(height - 1) + col * 4;
+        for (int i = i1; i <= i2; i++)
+            rgba[i] = p[i] << 4;
+
+        p -= bpl;
+        for (int j = height - 2; j >= 0; j--, p -= bpl)
+            for (int i = i1; i <= i2; i++)
+                p[i] = (rgba[i] += ((p[i] << 4) - rgba[i]) * alpha / 16) >> 4;
+    }
+
+    // Reverse process each row
+    for (int row = 0; row < height; row++) {
+        p = image.scanLine(row) + (width - 1) * 4;
+        for (int i = i1; i <= i2; i++)
+            rgba[i] = p[i] << 4;
+
+        p -= 4;
+        for (int j = width - 2; j >= 0; j--, p -= 4)
+            for (int i = i1; i <= i2; i++)
+                p[i] = (rgba[i] += ((p[i] << 4) - rgba[i]) * alpha / 16) >> 4;
+    }
+
+    // Convert back to QPixmap
+    pixmap.convertFromImage(image);
+
+#else
     if (pixmap.isNull() || radius <= 0) return;
 
     radius = qMax<int>(10, radius);
@@ -512,6 +580,8 @@ void smoothMosaic(QPixmap &pixmap, int radius)
     blur->setBlurRadius(radius + 2);
     // multiple repeat for make blur effect stronger
     scene.render(&painter, tRt, QRectF());
+#endif
+
 }
 
 // 返回此时此刻的桌面截图，作为马赛克原始素材使用

@@ -43,7 +43,7 @@ enum class PaintShapeType {
     PST_arrow,
     PST_manual_curve,   // 手绘曲线
     PST_marker_pen,
-    PST_mosaic,
+    PST_fuzzy,
     PST_text,
     PST_serial,
     PST_point
@@ -138,9 +138,9 @@ struct PaintNode
     QAbstractGraphicsShapeItem* item;
     PaintShapeType              pst;             // 当前绘画的图案枚举
     bool         visible;                                         // true-在 paintEvent 中绘画;反之则不绘画
-    int          id;                  // PST_rect/PST_ellipse/PST_arrow/PST_manual_curve?/PST_marker_pen/PST_mosaic/PST_serial  记号笔的宽度
+    int          id;                  // PST_rect/PST_ellipse/PST_arrow/PST_manual_curve?/PST_marker_pen/PST_fuzzy/PST_serial  记号笔的宽度
     int          pointWidth;          // 线宽 1 px- 也就点的宽度 pointWidth
-    int          fuzzyMosaic;         // PST_mosaic: mosaic、 blur    模糊值
+    int          fuzzyMosaic;         // PST_fuzzy: mosaic、 blur    模糊值
     int          fuzzyBlur;
     SerialNode   serialNode;          // PST_serial 序号相关
     EditType     editType;

@@ -283,7 +283,7 @@ void ToolBar::setFuzzlySliderVisible(PaintType type, int id)
     ui_bottom_bar->lab_blur->setVisible(bulrVisible);
 
     ui_bottom_bar->slider_mosaic->setVisible(mosaicVisible);
-    int mosaicSpace = bulrVisible ? 10 : 0;
+    int mosaicSpace = mosaicVisible ? 10 : 0;
     ui_bottom_bar->space_mosaic->changeSize(mosaicSpace, 1, QSizePolicy::Fixed, QSizePolicy::Fixed);
     ui_bottom_bar->lab_mosaic->setVisible(mosaicVisible);
 }

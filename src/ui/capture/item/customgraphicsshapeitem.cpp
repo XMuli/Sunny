@@ -42,17 +42,23 @@ void CustomGraphicsShapeItem::paint(QPainter* pa, const QStyleOptionGraphicsItem
     Q_UNUSED(option);
     Q_UNUSED(widget);
 
-    pa->setPen(pen());
-    pa->setBrush(brush());
+    pa->setPen(m_paNode.pen);
+    pa->setBrush(m_paNode.brush);
 
     switch (m_shapeType) {
-    case ShapeType::Arrow:
+    case ShapeType::rectangle:
+        drawRectangle(pa);
+        break;
+    case ShapeType::ellipse:
+        drawEllipse(pa);
+        break;
+    case ShapeType::arrow:
         drawArrow(pa);
         break;
-    case ShapeType::Line:
+    case ShapeType::line:
         drawLine(pa);
         break;
-    case ShapeType::Polyline:
+    case ShapeType::polyline:
         drawPolyline(pa);
         break;
     case ShapeType::manualCurve:
@@ -67,6 +73,18 @@ void CustomGraphicsShapeItem::paint(QPainter* pa, const QStyleOptionGraphicsItem
     case ShapeType::picture:
         break;
     }
+}
+
+void CustomGraphicsShapeItem::drawRectangle(QPainter *pa)
+{
+    pa->setBrush(m_paNode.id == 0 ? Qt::NoBrush : m_paNode.brush);
+    pa->drawRect(m_paNode.node.absoluteRect);
+}
+
+void CustomGraphicsShapeItem::drawEllipse(QPainter *pa)
+{
+    pa->setBrush(m_paNode.id == 0 ? Qt::NoBrush : m_paNode.brush);
+    pa->drawEllipse(m_paNode.node.absoluteRect);
 }
 
 void CustomGraphicsShapeItem::drawArrow(QPainter* pa)
@@ -194,4 +212,6 @@ void CustomGraphicsShapeItem::setShapeType(ShapeType newShapeType)
 {
     m_shapeType = newShapeType;
 }
+
+
 

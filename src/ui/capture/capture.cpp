@@ -134,7 +134,7 @@ void Capture::onWheelEvent(QWheelEvent *e)
 
         if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {  // 横线的宽度，透明度的调节？
 
-        } if (m_paintNode.pst == PaintShapeType::PST_mosaic) {    // 马赛克的模糊程度
+        } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
             int fuzzy = 6;
             const int min = 3;
             const int max = 24;
@@ -183,7 +183,7 @@ void Capture::onTopBar(const TopBarData &date)
             } else if (type == PaintType::PT_arrow) {      m_paintNode.pst = PaintShapeType::PST_arrow;
             } else if (type == PaintType::PT_pencil) {     m_paintNode.pst = PaintShapeType::PST_manual_curve;
             } else if (type == PaintType::PT_marker_pen) { m_paintNode.pst = PaintShapeType::PST_marker_pen;
-            } else if (type == PaintType::PT_mosaic) {     m_paintNode.pst = PaintShapeType::PST_mosaic;
+            } else if (type == PaintType::PT_mosaic) {     m_paintNode.pst = PaintShapeType::PST_fuzzy;
             } else if (type == PaintType::PT_text) {
                 m_paintNode.pst = PaintShapeType::PST_text;
                 m_actType = ActionType::AT_drawing_only_text; // 其它都默认是 ActionType::AT_drawing_shap_without_text， 故特殊，需要补一下
@@ -207,6 +207,8 @@ void Capture::onTopBar(const TopBarData &date)
 
     }
 
+    updateLastShapeItem();  // 自动切换形状
+
     m_view->update();
     date.printfInfo();
     ui_logDlg->plainTextEdit->update();
@@ -226,16 +228,14 @@ void Capture::onBottomBar(const BottomBarData &da)
             m_paintNode.pen.setWidth(penWidth);
         } else {
             m_paintNode.id = da.id;  // fix: 选中点的时候, 不能重设这个序号
-
-            if (da.type == PaintType::PT_mosaic)
-                updateLastShapeItem();  // 形状在像素马赛克、平滑之间切换
         }
     } else if (da.colorDlg) {
         const auto& col = da.colorDlg->pickedColor();
         m_paintNode.pen.setColor(col);
         m_paintNode.brush.setColor(col);
-        updateLastShapeItem();  // 理论次形状在椭圆和矩形之间切换都可以
     }
+
+    updateLastShapeItem();  // 自动切换形状
 
     m_view->update();
     da.printfInfo();
@@ -696,15 +696,15 @@ void Capture::setItemProperty(QGraphicsItem *item)
 void Capture::addGraphicsShapeItem()
 {
     if (m_paintNode.pst == PaintShapeType::PST_rect) {
-        m_item = new QGraphicsRectItem(nullptr);
+        m_item = new CustomGraphicsShapeItem(ShapeType::rectangle, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
-        m_item = new QGraphicsEllipseItem(nullptr);
+        m_item = new CustomGraphicsShapeItem(ShapeType::ellipse, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
-        m_item = new CustomGraphicsShapeItem(ShapeType::Arrow, nullptr);
+        m_item = new CustomGraphicsShapeItem(ShapeType::arrow, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
         m_item = new CustomGraphicsShapeItem(ShapeType::manualCurve, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
-    } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+    } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {
         m_item = new CustomGraphicsShapeItem(ShapeType::blur, nullptr, this);
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
     } else if (m_paintNode.pst == PaintShapeType::PST_point) {
@@ -737,19 +737,19 @@ void Capture::setGraphicsShapeItem(const bool stacked)
     m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
 
     if (m_paintNode.pst == PaintShapeType::PST_rect) {
-        QGraphicsRectItem* item = static_cast<QGraphicsRectItem*>(m_item);
-        item->setRect(m_node.absoluteRect);  // 重新更改其大小
+        CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
+        item->updatePaintNode(m_paintNode);  // 重新更改其大小
     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
-        QGraphicsEllipseItem* item = static_cast<QGraphicsEllipseItem*>(m_item);
-        item->setRect(m_node.absoluteRect);
+        CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
+        item->updatePaintNode(m_paintNode);
     } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
         item->updatePaintNode(m_paintNode);
         ShapeType type = ShapeType::empty;
-        if (m_paintNode.id == 0) type = ShapeType::Arrow;
-        else if (m_paintNode.id == 1) type = ShapeType::Line;
-        else if (m_paintNode.id == 2) type = ShapeType::Polyline;
+        if (m_paintNode.id == 0) type = ShapeType::arrow;
+        else if (m_paintNode.id == 1) type = ShapeType::line;
+        else if (m_paintNode.id == 2) type = ShapeType::polyline;
         item->setShapeType(type);
 
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
@@ -759,7 +759,7 @@ void Capture::setGraphicsShapeItem(const bool stacked)
         item->setShapeType(ShapeType::manualCurve);
 
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
-    } else if (m_paintNode.pst == PaintShapeType::PST_mosaic) {
+    } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item);
         item->updatePaintNode(m_paintNode);
@@ -799,25 +799,32 @@ void Capture::updateLastShapeItem()
     QList<QGraphicsItem*> itemList = m_scene->items(Qt::DescendingOrder); // 按照添加顺序获取
     int itemCount = itemList.size();
     if (itemCount < 2 || m_redo.size() <= 0) return;
-    QAbstractGraphicsShapeItem *item = static_cast<QAbstractGraphicsShapeItem*>(itemList.at(1));
+    CustomGraphicsShapeItem *item = static_cast<CustomGraphicsShapeItem*>(itemList.at(1));
 
     if (item) {
 
-        if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {  // 横线的宽度，透明度的调节？
+        if (m_paintNode.pst == PaintShapeType::PST_rect) {
+            item->setShapeType(ShapeType::rectangle);
+        } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
+            item->setShapeType(ShapeType::ellipse);
+        } else if (m_paintNode.pst == PaintShapeType::PST_arrow) {
 
-        } if (m_paintNode.pst == PaintShapeType::PST_mosaic) {    // 马赛克的模糊程度
+            ShapeType type = ShapeType::empty;
+            if (m_paintNode.id == 0) type = ShapeType::arrow;
+            else if (m_paintNode.id == 1) type = ShapeType::line;
+            else if (m_paintNode.id == 2) type = ShapeType::polyline;
+            item->setShapeType(type);
 
-            CustomGraphicsShapeItem *cusItem = static_cast<CustomGraphicsShapeItem*>(item);
+        } if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
             ShapeType type = m_paintNode.id == 0 ? ShapeType::blur : ShapeType::mosaic;
-            cusItem->updatePaintNode(m_paintNode);
-            cusItem->setShapeType(type);
-
-        } else {
+            item->setShapeType(type);
+        } else {  // PST_manual_curve,  PST_marker_pen 横线的宽度，透明度的调节？;
             item->setPen(m_paintNode.pen);
             item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
         }
 
         m_redo.back().id = m_paintNode.id;
+        item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形
         // m_redo.back().id
     }
 

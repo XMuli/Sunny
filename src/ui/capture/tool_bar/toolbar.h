@@ -59,7 +59,7 @@ struct BottomBarOtherData
     PaintType type;           // 马赛克，字体，序号这种有额外控件的 进行消息传递
     int id = -1;
     int fuzzyBlur  = 6;
-    int fuzzyMosaic = 6;      // PST_mosaic
+    int fuzzyMosaic = 6;      // PST_fuzzy
 
     // 带参数的构造函数
     BottomBarOtherData(PaintType t, int i, int fb, int fm)

@@ -96,8 +96,8 @@ QString paintShapeTypeToString(PaintShapeType pst)
         return "PST_manual_curve";
     case PaintShapeType::PST_marker_pen:
         return "PST_marker_pen";
-    case PaintShapeType::PST_mosaic:
-        return "PST_mosaic";
+    case PaintShapeType::PST_fuzzy:
+        return "PST_fuzzy";
     case PaintShapeType::PST_text:
         return "PST_text";
     case PaintShapeType::PST_serial:
@@ -374,7 +374,7 @@ void drawShape(const PaintNode &paintNode, QGraphicsScene* scene, const bool &is
         //     view.drawRect(largestRect(paintNode.node.p1, paintNode.node.p2));
         // }
 
-    } else if (paintNode.pst == PaintShapeType::PST_mosaic) {
+    } else if (paintNode.pst == PaintShapeType::PST_fuzzy) {
         /* 绘画马赛克/毛玻璃功能思路:
          * 1. Mouse Press + drawing_shap(mosaic) 条件下,保存此刻整个屏幕的截图，备用
          * 2. Mouse Move/Release 时刻，都通过深拷贝 pix = m_mosaicPix.copy(rect) 获取局部元素

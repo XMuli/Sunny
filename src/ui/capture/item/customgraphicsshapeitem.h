@@ -9,9 +9,11 @@
 
 enum class ShapeType {
     empty,
-    Arrow,
-    Line,
-    Polyline,
+    rectangle,
+    ellipse,
+    arrow,
+    line,
+    polyline,
     manualCurve,
     mosaic,
     blur,
@@ -32,6 +34,8 @@ public:
     void setShapeType(ShapeType newShapeType);
 
 private:
+    void drawRectangle(QPainter* pa);
+    void drawEllipse(QPainter* pa);
     void drawArrow(QPainter* pa);
     void drawLine(QPainter* pa);
     void drawPolyline(QPainter* pa);

@@ -23,7 +23,9 @@ public:
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
     QTextDocument *textDocument() const;
+    void setTextFont(const QFont &newFont);
     void setTextColor(const QColor& color);
+
 
 protected:
     void focusOutEvent(QFocusEvent *event) override;
@@ -44,6 +46,7 @@ private:
     QTextCursor*   m_textCursor;
     QRectF         m_boundingRect;
     QFont          m_font;
+    QColor         m_color;
     QTimer         m_timer; //光标闪烁计时
     QPointF        m_textCursorPos1; //光标线段p1点
     QPointF        m_textCursorPos2; //光标线段p2点

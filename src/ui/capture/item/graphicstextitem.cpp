@@ -66,6 +66,7 @@ GraphicsTextItem::GraphicsTextItem(const QString &text, QAbstractGraphicsShapeIt
     , m_text(text)
     , m_textDocument(nullptr)
     , m_textCursor(nullptr)
+    , m_color(Qt::red)
     , m_isEditing(true)
 {
     m_isDisplayTextCursor = true;
@@ -95,6 +96,8 @@ void GraphicsTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 {
     Q_UNUSED(widget)
     // painter->save();
+    painter->setPen(QPen(Qt::red, 2));
+    painter->setBrush(Qt::green);
     m_textDocument->drawContents(painter, m_boundingRect);
     // painter->restore();
 
@@ -175,6 +178,11 @@ void GraphicsTextItem::keyPressEvent(QKeyEvent *event)
             modified = true;
             break;
         default:
+            // 设置插入文字的颜色
+            QTextCharFormat format;
+            format.setForeground(m_color);
+            m_textCursor->setCharFormat(format);
+
             m_textCursor->insertText(event->text());
             modified = true;
             break;
@@ -248,6 +256,11 @@ void GraphicsTextItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 void GraphicsTextItem::inputMethodEvent(QInputMethodEvent *event)
 {
     if (event->commitString().isEmpty()) return;
+
+    // 设置插入文字的颜色
+    QTextCharFormat format;
+    format.setForeground(m_color);
+    m_textCursor->setCharFormat(format);
 
     // 插入输入法事件的文本
     m_textCursor->insertText(event->commitString());
@@ -328,6 +341,14 @@ void GraphicsTextItem::cursorFlag()
 QTextDocument *GraphicsTextItem::textDocument() const
 {
     return m_textDocument;
+}
+
+
+void GraphicsTextItem::setTextFont(const QFont &newFont)
+{
+    m_font = newFont;
+    // m_font.setPointSize(m_font.pointSize() - 10);
+    test();
 }
 
 void GraphicsTextItem::setTextColor(const QColor &color)

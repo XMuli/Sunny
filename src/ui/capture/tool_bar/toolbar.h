@@ -100,6 +100,7 @@ public slots:
 
 private slots:
     void onSliderFuzzy(int value);
+    void onPickedColor(const QColor& color);
 
 protected:
     void enterEvent(QEvent *e) override;

@@ -31,6 +31,7 @@ namespace Ui {
 class CaptureLogDlg;
 }
 
+class GraphicsTextItem;
 class Capture : public QWidget
 {
     Q_OBJECT
@@ -88,6 +89,8 @@ private:
     void addGraphicsShapeItem();
     void setGraphicsShapeItem(const bool stacked);
     void updateLastShapeItem();
+    GraphicsTextItem* lastTextItem();
+    void autoRemovelLastIsText();
     // 中间过程计算
     void setMovePickedRect();
     void setCursorShape(const OrientationType &type, const QPoint &pt);
@@ -120,7 +123,7 @@ private:
     PaintNode                     m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>        m_undo;               // 撤销-图案元素
     std::vector<PaintNode>        m_redo;               // 重做-图案元素
-    void dealLastIsText();
+
 };
 
 const QRect xrectToQRect(const XRECT &rect);

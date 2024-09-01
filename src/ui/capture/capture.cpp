@@ -239,9 +239,16 @@ void Capture::onBottomBar(const BottomBarData &da)
         }
     } else if (da.colorDlg) {
         const auto& col = da.colorDlg->pickedColor();
-        m_paintNode.pen.setColor(col);
-        m_paintNode.brush.setColor(col);
-        updateLastShapeItem();  // 自动切换形状
+
+        if (da.type == PaintType::PT_text) {
+            GraphicsTextItem* item = lastTextItem();
+            item->setTextColor(col);
+        } else {
+            m_paintNode.pen.setColor(col);
+            m_paintNode.brush.setColor(col);
+            updateLastShapeItem();  // 自动切换形状
+        }
+
     }        
 
     m_view->update();
@@ -709,24 +716,11 @@ void Capture::setItemProperty(QGraphicsItem *item)
     // item->setSelected(true);
 }
 
-void Capture::dealLastIsText()
-{
-    if (m_redo.size() > 0 && m_redo.back().pst == PaintShapeType::PST_text) {
-        GraphicsTextItem* textItem = static_cast<GraphicsTextItem*>(m_redo.back().item); // 判断最后一个是否是 text 且没有填写任何内容？
-        if (textItem && textItem->textDocument()->isEmpty()) {
 
-            if (!m_redo.empty()) m_redo.pop_back(); // 丢弃最后一个元素
-            m_scene->removeItem(textItem);
-            textItem->deleteLater();
-            textItem = nullptr;
-            // 理论z序号也要少一个，这里就暂时先忽略吧
-        }
-    }
-}
 
 void Capture::addGraphicsShapeItem()
 {
-    dealLastIsText();
+    autoRemovelLastIsText();
     if (m_paintNode.pst == PaintShapeType::PST_rect) {
         m_item = new CustomGraphicsShapeItem(ShapeType::rectangle, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_ellipse) {
@@ -743,6 +737,8 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_text) {
 
         m_item = new GraphicsTextItem("", nullptr);
+        GraphicsTextItem* text = static_cast<GraphicsTextItem*>(m_item);
+        text->setTextColor(Qt::red);
         m_item->setPos(m_paintNode.node.p1);
         m_paintNode.item = m_item;
         m_redo.push_back(m_paintNode);    // Text 特殊，单击时候就入栈
@@ -762,7 +758,7 @@ void Capture::addGraphicsShapeItem()
 
 void Capture::setGraphicsShapeItem(const bool stacked)
 {
-    // dealLastIsText();
+    // autoRemovelLastIsText();
     if (!m_item) return;
     m_item->setPen(m_paintNode.pen);
     m_item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
@@ -786,7 +782,7 @@ void Capture::setGraphicsShapeItem(const bool stacked)
             m_view->update();
             return;
 
-        } else {
+        } else { // 除了 Text 之外的图形
 
             CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item); // 除了 PST_text 是GraphicsTextItem ，其余都是 CustomGraphicsShapeItem
             if (m_paintNode.pst == PaintShapeType::PST_rect) {
@@ -816,28 +812,30 @@ void Capture::setGraphicsShapeItem(const bool stacked)
             }
 
             item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形,重新更改其大小
+
+            if (stacked) { // mouse release 比 move 多次一步骤
+
+                const bool& valid = m_paintNode.node.p1 != m_paintNode.node.p2;
+                if (valid) {  // 按下-松开点构成的矩形是有效，则入栈
+                    m_paintNode.item = m_item;
+                    m_redo.push_back(m_paintNode);
+                    setAutoDisableUndoAndRedo();
+                    m_item= nullptr;
+                } else {
+                    m_scene->removeItem(m_item);
+                    delete m_item;
+                    m_item = nullptr;
+                }
+
+            }
+
+            // qDebug() << "--------2------>" << m_scene->items().size() << m_scene->items() << m_paintNode.pen;
+            m_view->update();
         }
 
     }
 
-    if (stacked) { // mouse release 比 move 多次一步骤
 
-        const bool& valid = m_paintNode.node.p1 != m_paintNode.node.p2;
-        if (valid) {  // 按下-松开点构成的矩形是有效，则入栈
-            m_paintNode.item = m_item;
-            m_redo.push_back(m_paintNode);
-            setAutoDisableUndoAndRedo();
-            m_item= nullptr;
-        } else {
-            m_scene->removeItem(m_item);
-            delete m_item;
-            m_item = nullptr;
-        }
-
-    }
-
-    // qDebug() << "--------2------>" << m_scene->items().size() << m_scene->items() << m_paintNode.pen;
-    m_view->update();
 }
 
 void Capture::updateLastShapeItem()
@@ -847,43 +845,75 @@ void Capture::updateLastShapeItem()
     if (itemCount < 2 || m_redo.size() <= 0) return;
     // CustomGraphicsShapeItem *item = static_cast<CustomGraphicsShapeItem*>(itemList.at(1));
     PaintNode& paNode = m_redo.back();
-    CustomGraphicsShapeItem *item = static_cast<CustomGraphicsShapeItem*>(paNode.item);
-    if (m_paintNode.pst != paNode.pst) return;
 
-    if (item) {
+    if (paNode.pst == PaintShapeType::PST_text) {
 
-        // 【绘画完成后，点击工具栏或滑动滚轮】 对 外层 if 判断用 paNode（已入栈，避免 pst 发生修改）； 内层判断 id 用 m_paintNode.id(当前实际点击的)
-        if (paNode.pst == PaintShapeType::PST_rect) {
-            item->setShapeType(ShapeType::rectangle);
-        } else if (paNode.pst == PaintShapeType::PST_ellipse) {
-            item->setShapeType(ShapeType::ellipse);
-        } else if (paNode.pst == PaintShapeType::PST_arrow) {
+    } else {
 
-            ShapeType type = ShapeType::empty;
-            if (m_paintNode.id == 0) type = ShapeType::arrow;
-            else if (m_paintNode.id == 1) type = ShapeType::line;
-            else if (m_paintNode.id == 2) type = ShapeType::polyline;
-            item->setShapeType(type);
+        CustomGraphicsShapeItem *item = static_cast<CustomGraphicsShapeItem*>(paNode.item);
+        if (m_paintNode.pst != paNode.pst) return;
+        if (item) {
 
-        } else if (paNode.pst == PaintShapeType::PST_manual_curve) {
-            item->setShapeType(ShapeType::manualCurve);
-        } if (paNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
+            // 【绘画完成后，点击工具栏或滑动滚轮】 对 外层 if 判断用 paNode（已入栈，避免 pst 发生修改）； 内层判断 id 用 m_paintNode.id(当前实际点击的)
+            if (paNode.pst == PaintShapeType::PST_rect) {
+                item->setShapeType(ShapeType::rectangle);
+            } else if (paNode.pst == PaintShapeType::PST_ellipse) {
+                item->setShapeType(ShapeType::ellipse);
+            } else if (paNode.pst == PaintShapeType::PST_arrow) {
 
-            ShapeType type = ShapeType::empty;
-            if (m_paintNode.id == 0) type = ShapeType::blur;
-            else if (m_paintNode.id == 1) type = ShapeType::mosaic;
-            item->setShapeType(type);
+                ShapeType type = ShapeType::empty;
+                if (m_paintNode.id == 0) type = ShapeType::arrow;
+                else if (m_paintNode.id == 1) type = ShapeType::line;
+                else if (m_paintNode.id == 2) type = ShapeType::polyline;
+                item->setShapeType(type);
 
-        } else {  // PST_manual_curve,  PST_marker_pen 横线的宽度，透明度的调节？;
-            item->setPen(m_paintNode.pen);
-            item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+            } else if (paNode.pst == PaintShapeType::PST_manual_curve) {
+                item->setShapeType(ShapeType::manualCurve);
+            } if (paNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
+
+                ShapeType type = ShapeType::empty;
+                if (m_paintNode.id == 0) type = ShapeType::blur;
+                else if (m_paintNode.id == 1) type = ShapeType::mosaic;
+                item->setShapeType(type);
+
+            } else {  // PST_manual_curve,  PST_marker_pen 横线的宽度，透明度的调节？;
+                item->setPen(m_paintNode.pen);
+                item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
+            }
+            item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形
+            m_redo.back().id = m_paintNode.id;
+            //
         }
-        item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形
-        m_redo.back().id = m_paintNode.id;
-        //
+
+        // item->update();
     }
 
-    // item->update();
+}
+
+GraphicsTextItem *Capture::lastTextItem()
+{
+    if (m_redo.size() > 0 && m_redo.back().pst == PaintShapeType::PST_text) {
+        GraphicsTextItem* textItem = static_cast<GraphicsTextItem*>(m_redo.back().item); // 判断最后一个是否是 text 且没有填写任何内容？
+        if (textItem && !textItem->textDocument()->isEmpty())
+            return textItem;
+    }
+
+    return nullptr;
+}
+
+void Capture::autoRemovelLastIsText()
+{
+    if (m_redo.size() > 0 && m_redo.back().pst == PaintShapeType::PST_text) {
+        GraphicsTextItem* textItem = static_cast<GraphicsTextItem*>(m_redo.back().item); // 判断最后一个是否是 text 且没有填写任何内容？
+        if (textItem && textItem->textDocument()->isEmpty()) {
+
+            if (!m_redo.empty()) m_redo.pop_back(); // 丢弃最后一个元素
+            m_scene->removeItem(textItem);
+            textItem->deleteLater();
+            textItem = nullptr;
+            // 理论z序号也要少一个，这里就暂时先忽略吧
+        }
+    }
 }
 
 void Capture::setMovePickedRect()

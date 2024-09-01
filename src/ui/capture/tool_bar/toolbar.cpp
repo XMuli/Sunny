@@ -98,7 +98,7 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_serial->setProperty("type", int(PaintType::PT_serial));
     ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
 
-    connect(ui_bottom_bar->colorPickerDlg, &ColorPicker::sigPickedColor, this, [this](){ emit sigBottomBar(BottomBarData(PaintType::PT_max, -1, true, nullptr, ui_bottom_bar->colorPickerDlg));}); // 实际上只使用了最后一个参数 colorDlg})
+    connect(ui_bottom_bar->colorPickerDlg, &ColorPicker::sigPickedColor, this, &ToolBar::onPickedColor);
     connect(ui_bottom_bar->slider_blur, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
     connect(ui_bottom_bar->slider_mosaic, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
     // 用户初次点击查看的效果
@@ -355,6 +355,20 @@ void ToolBar::onSliderFuzzy(int value)
     int fuzzyMosaic  = ui_bottom_bar->slider_mosaic->value();
 
     emit sigBottomBarOther(BottomBarOtherData(PaintType::PT_fluzzy, -1, fuzzyBlur, fuzzyMosaic));
+}
+
+void ToolBar::onPickedColor(const QColor &color)
+{
+    PaintType type = PaintType::PT_max;
+    for (const auto& it : childrenTopBtn()) {
+        if (it->isCheckable() && it->isChecked()) {
+            int val = it->property("type").toInt();
+            type = static_cast<PaintType>(val);
+            break;
+        }
+    }
+
+    emit sigBottomBar(BottomBarData(type, -1, true, nullptr, ui_bottom_bar->colorPickerDlg));
 }
 
 void ToolBar::enterEvent(QEvent *e)

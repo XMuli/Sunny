@@ -12,21 +12,23 @@
 #include <QPlainTextDocumentLayout>
 #include <QTimer>
 
-class GraphicsTextItem : public QObject, public QGraphicsItem
+class GraphicsTextItem : public QObject, public QAbstractGraphicsShapeItem
 {
     Q_OBJECT
 public:
-    GraphicsTextItem(const QString &text = "please enter text!", QGraphicsItem *parent = nullptr);
+    GraphicsTextItem(const QString &text = "", QAbstractGraphicsShapeItem *parent = nullptr);
 
     // QGraphicsItem interface
 public:
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+    QTextDocument *textDocument() const;
+    void setTextColor(const QColor& color);
 
 protected:
     void focusOutEvent(QFocusEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
-    void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void inputMethodEvent(QInputMethodEvent *event) override;                           // 重写 输入法事件（中文）
     QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;               // 修复 中文输入框的位置不正确
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;     // 字符事件(英文）

@@ -61,25 +61,24 @@ static void qt_graphicsItem_highlightSelected(
 }
 
 
-GraphicsTextItem::GraphicsTextItem(const QString &text, QGraphicsItem *parent)
-    : QGraphicsItem(parent)
+GraphicsTextItem::GraphicsTextItem(const QString &text, QAbstractGraphicsShapeItem *parent)
+    : QAbstractGraphicsShapeItem(parent)
     , m_text(text)
     , m_textDocument(nullptr)
     , m_textCursor(nullptr)
-    , m_isEditing(false)
+    , m_isEditing(true)
 {
-    // setFocusProxy(Qt::StrongFocus);
-    // setAttribute(Qt::WA_InputMethodEnabled, true);
-    m_isDisplayTextCursor = false;
+    m_isDisplayTextCursor = true;
 
     m_textDocument = new QTextDocument(this);
     m_textDocument->setDefaultFont(m_font);
 
     m_textCursor = new QTextCursor(m_textDocument);
     m_textCursor->insertText(m_text);
-    m_boundingRect.setSize(m_textDocument->size());
+    m_boundingRect.setSize(QSizeF(100, m_textDocument->size().height()));
 
     m_timer.setInterval(500);
+    m_timer.start();
     setFlags(ItemIsMovable | ItemIsSelectable | ItemIsFocusable | ItemAcceptsInputMethod);
 
     connect(m_textDocument, &QTextDocument::contentsChanged, this, &GraphicsTextItem::test);
@@ -95,12 +94,9 @@ QRectF GraphicsTextItem::boundingRect() const
 void GraphicsTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
     Q_UNUSED(widget)
-    painter->save();
-    // QPen p(Qt::red);
-    // painter->setPen(p);
-    // painter->setFont(m_font);
+    // painter->save();
     m_textDocument->drawContents(painter, m_boundingRect);
-    painter->restore();
+    // painter->restore();
 
     if((option->state & QStyle::State_HasFocus) && m_isDisplayTextCursor)
         painter->drawLine(m_textCursorPos1, m_textCursorPos2);
@@ -194,7 +190,7 @@ void GraphicsTextItem::keyPressEvent(QKeyEvent *event)
 }
 
 // fix: 鼠标点击时，在多行文字情况下，显示的光标位置是符合预期的
-void GraphicsTextItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
+void GraphicsTextItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     m_isEditing = true; // 进入编辑状态
     m_isDisplayTextCursor = true;
@@ -327,5 +323,24 @@ void GraphicsTextItem::cursorFlag()
 {
     m_isDisplayTextCursor = !m_isDisplayTextCursor;
     update();
+}
+
+QTextDocument *GraphicsTextItem::textDocument() const
+{
+    return m_textDocument;
+}
+
+void GraphicsTextItem::setTextColor(const QColor &color)
+{
+    // 设置整个文档的文本颜色
+    QTextCharFormat format;
+    format.setForeground(color); // 设置为蓝色
+    m_textCursor->select(QTextCursor::Document);
+    m_textCursor->setCharFormat(format);
+    m_textCursor->clearSelection();
+
+    prepareGeometryChange();
+    m_boundingRect.setSize(m_textDocument->size());
+    calcCursorPos();
 }
 

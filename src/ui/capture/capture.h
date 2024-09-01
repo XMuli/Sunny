@@ -120,6 +120,7 @@ private:
     PaintNode                     m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>        m_undo;               // 撤销-图案元素
     std::vector<PaintNode>        m_redo;               // 重做-图案元素
+    void dealLastIsText();
 };
 
 const QRect xrectToQRect(const XRECT &rect);

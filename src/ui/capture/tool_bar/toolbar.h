@@ -17,6 +17,7 @@
 #include "groupdlg.h"
 #include "verlinewithspace.h"
 #include "../helper/paintbarhelper.h"
+#include "../item/graphicstextitem.h"
 
 namespace Ui {
 class ToolBar;
@@ -60,12 +61,14 @@ struct BottomBarOtherData
     int id = -1;
     int fuzzyBlur  = 6;
     int fuzzyMosaic = 6;      // PST_fuzzy
+    static TextStyles textStyles;
+    static QFont font;
 
     // 带参数的构造函数
+    BottomBarOtherData() {}
     BottomBarOtherData(PaintType t, int i, int fb, int fm)
         : type(t), id(i), fuzzyBlur(fb), fuzzyMosaic(fm) {}
 };
-
 
 class ToolBar : public QWidget
 {
@@ -89,7 +92,7 @@ private:
 
 signals:
     void sigTopBar(const TopBarData& date);
-    void sigBottomBar(const BottomBarData& date);
+    void sigBottomBar(BottomBarData date);
     void sigBottomBarOther(const BottomBarOtherData& da);
 
 public slots:
@@ -100,7 +103,10 @@ public slots:
 
 private slots:
     void onSliderFuzzy(int value);
+    void onFontFamily(const QFont &f);
+    void onFontSize(const QString &val);
     void onPickedColor(const QColor& color);
+
 
 protected:
     void enterEvent(QEvent *e) override;

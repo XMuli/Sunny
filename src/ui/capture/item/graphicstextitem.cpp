@@ -96,8 +96,8 @@ void GraphicsTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *
 {
     Q_UNUSED(widget)
     // painter->save();
-    painter->setPen(QPen(Qt::red, 2));
-    painter->setBrush(Qt::green);
+    // painter->setPen(QPen(Qt::green, 2));  // 改变的是光标的颜色，因为是绘画光标；氪！
+    // painter->setBrush(Qt::blue);
     m_textDocument->drawContents(painter, m_boundingRect);
     // painter->restore();
 
@@ -179,9 +179,9 @@ void GraphicsTextItem::keyPressEvent(QKeyEvent *event)
             break;
         default:
             // 设置插入文字的颜色
-            QTextCharFormat format;
+            QTextCharFormat format = m_textCursor->charFormat();
             format.setForeground(m_color);
-            m_textCursor->setCharFormat(format);
+            m_textCursor->mergeCharFormat(format);
 
             m_textCursor->insertText(event->text());
             modified = true;
@@ -258,7 +258,7 @@ void GraphicsTextItem::inputMethodEvent(QInputMethodEvent *event)
     if (event->commitString().isEmpty()) return;
 
     // 设置插入文字的颜色
-    QTextCharFormat format;
+    QTextCharFormat format = m_textCursor->charFormat();
     format.setForeground(m_color);
     m_textCursor->setCharFormat(format);
 
@@ -351,13 +351,58 @@ void GraphicsTextItem::setTextFont(const QFont &newFont)
     test();
 }
 
+// #include "../capture.h"
+
+void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
+{
+    // // 检查是否包含某个样式
+    // bool hasBold = BottomBarOtherData::textStyles.testFlag(TextStyleBold);
+    // bool hasItalic = BottomBarOtherData::textStyles.testFlag(TextStyleItalic);
+    // bool hasOutline = BottomBarOtherData::textStyles.testFlag(TextStyleOutline);
+    // bool hasUnderline = BottomBarOtherData::textStyles.testFlag(TextStyleUnderline);
+    // bool hasStrikeout = BottomBarOtherData::textStyles.testFlag(TextStyleStrikeout);
+
+    // // 输出结果
+    // qDebug() << "Bold:" << hasBold;
+    // qDebug() << "Italic:" << hasItalic;
+    // qDebug() << "Outline:" << hasOutline;
+    // qDebug() << "Underline:" << hasUnderline;
+    // qDebug() << "Strikeout:" << hasStrikeout;
+
+    QTextCharFormat format;
+    if (styles.testFlag(TextStyleBold)) format.setFontWeight(QFont::Bold);  // 设置粗体
+    else format.setFontWeight(QFont::Normal);
+    format.setFontItalic(styles.testFlag(TextStyleItalic));   // 设置斜体
+
+    // 设置轮廓/描边（Qt 不直接支持轮廓，通常可以通过设置笔画宽度来模拟）
+    if (styles.testFlag(TextStyleOutline)) {
+        format.setFontUnderline(true); // 如果你的需求允许下划线代替轮廓
+        // 轮廓效果需要特殊处理，Qt 没有直接支持轮廓效果
+    }
+
+    format.setFontUnderline(styles.testFlag(TextStyleUnderline));  // 设置下划线
+    format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));  // 设置删除线
+
+    // 应用样式到整个文档
+    m_textCursor->select(QTextCursor::Document);
+    m_textCursor->mergeCharFormat(format);
+    m_textCursor->clearSelection();
+
+    // 更新视图
+    prepareGeometryChange();
+    m_boundingRect.setSize(m_textDocument->size());
+    calcCursorPos();
+}
+
+
 void GraphicsTextItem::setTextColor(const QColor &color)
 {
     // 设置整个文档的文本颜色
+    m_color = color;
     QTextCharFormat format;
-    format.setForeground(color); // 设置为蓝色
+    format.setForeground(m_color); // 设置为蓝色
     m_textCursor->select(QTextCursor::Document);
-    m_textCursor->setCharFormat(format);
+    m_textCursor->mergeCharFormat(format);
     m_textCursor->clearSelection();
 
     prepareGeometryChange();

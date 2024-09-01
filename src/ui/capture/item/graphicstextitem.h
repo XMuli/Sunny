@@ -12,6 +12,18 @@
 #include <QPlainTextDocumentLayout>
 #include <QTimer>
 
+enum TextStyle {
+    TextStyleNone        = 0x0,      // 无样式
+    TextStyleBold        = 0x1,      // 粗体
+    TextStyleItalic      = 0x2,      // 斜体
+    TextStyleOutline     = 0x4,      // 轮廓/描边
+    TextStyleUnderline   = 0x8,      // 下划线
+    TextStyleStrikeout   = 0x10      // 删除线
+};
+Q_DECLARE_METATYPE(TextStyle)                     // 可以被 QVariant 类型存储
+Q_DECLARE_FLAGS(TextStyles, TextStyle)            // 枚举 TextStyle 生成宏 TextStyles
+Q_DECLARE_OPERATORS_FOR_FLAGS(TextStyles)         // 重载宏 TextStyles 的 |() 函数
+
 class GraphicsTextItem : public QObject, public QAbstractGraphicsShapeItem
 {
     Q_OBJECT
@@ -24,6 +36,7 @@ public:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
     QTextDocument *textDocument() const;
     void setTextFont(const QFont &newFont);
+    void setTextCharFormat(const TextStyles& styles);
     void setTextColor(const QColor& color);
 
 

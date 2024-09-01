@@ -157,8 +157,21 @@ void Capture::onWheelEvent(QWheelEvent *e)
             m_paintNode.pen.setWidthF(width);
         }
 
-
         updateLastShapeItem();
+
+    } else if (m_actType == ActionType::AT_drawing_only_text) {
+
+        GraphicsTextItem* text = lastTextItem();
+        if (!text) return;
+
+        int width = -1;
+        const int min = 1;
+        const int max = 10000;
+        width = BottomBarOtherData::font.pointSize();
+        width += stepY;
+        width = qBound<int>(min, width, max);
+        BottomBarOtherData::font.setPointSize(width);
+        text->setTextFont(BottomBarOtherData::font);
     }
 
     e->accept();
@@ -242,13 +255,14 @@ void Capture::onBottomBar(const BottomBarData &da)
 
         if (da.type == PaintType::PT_text) {
             GraphicsTextItem* item = lastTextItem();
+            if (!item) return;
             item->setTextColor(col);
+            m_paintNode.pen.setColor(col); // 新创将text时候，初始化颜色时用
         } else {
             m_paintNode.pen.setColor(col);
             m_paintNode.brush.setColor(col);
             updateLastShapeItem();  // 自动切换形状
         }
-
     }        
 
     m_view->update();
@@ -261,6 +275,12 @@ void Capture::onBottomBarOther(const BottomBarOtherData &da)
     if (da.type == PaintType::PT_fluzzy) {
         m_paintNode.fuzzyBlur = da.fuzzyBlur;
         m_paintNode.fuzzyMosaic = da.fuzzyMosaic;
+    } else if (da.type == PaintType::PT_text) {
+
+        GraphicsTextItem* text = lastTextItem();
+        if (!text) return;
+        text->setTextCharFormat(BottomBarOtherData::textStyles);
+        text->setTextFont(da.font);
     }
 }
 
@@ -716,8 +736,6 @@ void Capture::setItemProperty(QGraphicsItem *item)
     // item->setSelected(true);
 }
 
-
-
 void Capture::addGraphicsShapeItem()
 {
     autoRemovelLastIsText();
@@ -738,7 +756,9 @@ void Capture::addGraphicsShapeItem()
 
         m_item = new GraphicsTextItem("", nullptr);
         GraphicsTextItem* text = static_cast<GraphicsTextItem*>(m_item);
-        text->setTextColor(Qt::red);
+        if (!text) return;
+        text->setTextFont(BottomBarOtherData::font);
+        text->setTextColor(m_paintNode.pen.color());
         m_item->setPos(m_paintNode.node.p1);
         m_paintNode.item = m_item;
         m_redo.push_back(m_paintNode);    // Text 特殊，单击时候就入栈

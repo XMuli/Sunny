@@ -13,7 +13,12 @@
 #include <QShortcut>
 #include <QKeySequence>
 #include "../helper/paintbarhelper.h"
+#include "../item/graphicstextitem.h"
 #include "../capture.h"
+
+// BottomBarOtherData.cpp
+TextStyles BottomBarOtherData::textStyles;
+QFont BottomBarOtherData::font = QFont("Segoe UI", 4);
 
 ToolBar::ToolBar(QWidget *parent)
     : QWidget(parent)
@@ -101,6 +106,9 @@ void ToolBar::initUI()
     connect(ui_bottom_bar->colorPickerDlg, &ColorPicker::sigPickedColor, this, &ToolBar::onPickedColor);
     connect(ui_bottom_bar->slider_blur, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
     connect(ui_bottom_bar->slider_mosaic, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
+
+    connect(ui_bottom_bar->fcb_font_family, &QFontComboBox::currentFontChanged, this, &ToolBar::onFontFamily);
+    connect(ui_bottom_bar->cbb_font_size, &QComboBox::currentTextChanged, this, &ToolBar::onFontSize);
     // 用户初次点击查看的效果
     ui->bottomDlg->hide();
     adjustSize();
@@ -319,8 +327,26 @@ void ToolBar::onBottomBtn(int id, bool checked)
 
     if (dlg) {
         PaintType type = static_cast<PaintType>(dlg->property("type").toInt());
-        emit sigBottomBar(BottomBarData(type, id, checked, dlg, nullptr));
-        setFuzzlySliderVisible(type, id);
+
+        if (type == PaintType::PT_text) {
+
+            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleBold, ui_bottom_bar->tb_bold->isChecked());
+            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleItalic, ui_bottom_bar->tb_italic->isChecked());
+            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleOutline, ui_bottom_bar->tb_outline->isChecked());
+            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleUnderline, ui_bottom_bar->tb_underline->isChecked());
+            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleStrikeout, ui_bottom_bar->tb_strikeout->isChecked());
+            BottomBarOtherData da;
+            da.type = PaintType::PT_text;
+            emit sigBottomBarOther(da);
+
+            qDebug() << "---@2-->dlg:" << dlg << "id:" << id << "checked:" << checked;
+
+        } else {
+
+            emit sigBottomBar(BottomBarData(type, id, checked, dlg, nullptr));
+            setFuzzlySliderVisible(type, id);
+        }
+
     // } else if (colorDlg) {
         // emit sigBottomBar(BottomBarData(PaintType::PT_max, -1, true, nullptr, colorDlg)); // 实际上只使用了最后一个参数 colorDlg
     }
@@ -355,6 +381,23 @@ void ToolBar::onSliderFuzzy(int value)
     int fuzzyMosaic  = ui_bottom_bar->slider_mosaic->value();
 
     emit sigBottomBarOther(BottomBarOtherData(PaintType::PT_fluzzy, -1, fuzzyBlur, fuzzyMosaic));
+}
+
+void ToolBar::onFontFamily(const QFont &f)
+{
+    qDebug() << "---->" << sender() << "f:" << f;
+    BottomBarOtherData da;
+    da.type = PaintType::PT_text;
+    BottomBarOtherData::font.setFamily(f.family());
+    emit sigBottomBarOther(da);
+}
+
+void ToolBar::onFontSize(const QString &val)
+{
+    BottomBarOtherData::font.setPointSize(val.toInt());
+    BottomBarOtherData da;
+    da.type = PaintType::PT_text;
+    emit sigBottomBarOther(da);
 }
 
 void ToolBar::onPickedColor(const QColor &color)
@@ -397,5 +440,7 @@ void ToolBar::leaveEvent(QEvent *e)
     // emit sigScreenshotUpdate();
     QWidget::leaveEvent(e);
 }
+
+
 
 

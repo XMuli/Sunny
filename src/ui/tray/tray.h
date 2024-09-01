@@ -7,7 +7,6 @@
 #include <QSystemTrayIcon>
 #include "../setting/settingui.h"
 #include "../capture/capture.h"
-#include "../capture/ocr/ocrui.h"
 
 #define TRAY Tray::instance()
 
@@ -24,7 +23,6 @@ private:
 
 public slots:
     void onCapture();
-    void onExtractText();
     void onSetting();
     void onRestart();
     void onShowSystemMessagebox(const QString &title, const QString &msg, const int &msecs = 6000); // 系统消息通知
@@ -51,7 +49,6 @@ private:
     QPointer<QSystemTrayIcon>        m_trayIcon;
     QPointer<SettingUI>              m_setting;
     QPointer<Capture>                m_capture;
-    QPointer<OcrUI>                  m_ocrUI;
 };
 
 #endif // TRAY_H

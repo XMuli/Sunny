@@ -184,9 +184,18 @@ void ImageView::onSwitchImage()
     switchPixmap(m_showOrigin);
 }
 
-void ImageView::setPixmap(const QPixmap &newPix)
+void ImageView::setPixmap(const QPixmap &newPix, const bool extractText)
 {
     m_pix = newPix;
+
+    if (extractText) {
+        const QString& path = property("cacheDirIn").toString() + QDateTime::currentDateTime().toString("$yyyyMMdd_hhmmss$") + ".png";
+        bool ok = m_pix.save(path);
+        setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
+        update();
+        if (ok)
+            loadImageOCR(path);
+    }
 }
 
 void ImageView::initUI()
@@ -196,8 +205,9 @@ void ImageView::initUI()
     m_labZoom->raise();
     m_labZoom->hide();
     m_labZoom->move(10, 10);
+    creatInputOutputDir();
     setAcceptDrops(true);  // 启用拖放功能
-
+    setPixmap(QPixmap(":/images/ocr/select_image.svg"), false);
     connect(m_timerLabZoom, &QTimer::timeout, [this]() { m_labZoom->hide();});
 }
 
@@ -212,6 +222,8 @@ void ImageView::updateZoomLabel()
 
 void ImageView::loadImageOCR(QString imageFile)
 {
+
+    setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
     // imageFileOutput =  "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/output1";
     QString imageFileOutput = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/output").arg(XPROJECT_NAME);
     QDir dir(imageFileOutput);
@@ -310,6 +322,23 @@ void ImageView::switchPixmap(const bool &showOrigin)
     else m_pix.load(imageFile);
 
     update();
+}
+
+void ImageView::creatInputOutputDir()
+{
+    QString temp = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/").arg(XPROJECT_NAME);
+    QString dirIn = temp + "in";
+    QString dirOutput = temp + "output";
+
+    QDir qdir(dirIn);
+    if (!qdir.exists()) qdir.mkpath(dirIn); // 创建目录及其父目录
+
+    qdir.setPath(dirOutput);
+    if (!qdir.exists()) qdir.mkpath(dirOutput); // 创建目录及其父目录
+    qDebug() << "dirIn:" << dirIn << "dirOutput:" << dirOutput;
+
+    setProperty("cacheDirIn", dirIn);
+    setProperty("cacheDirOutput", dirOutput);
 }
 
 void ImageView::onLoadImage(void)

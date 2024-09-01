@@ -36,7 +36,7 @@ enum class PaintType
     PT_arrow,
     PT_pencil,
     PT_marker_pen,
-    PT_mosaic,
+    PT_fluzzy,
     PT_text,
     PT_serial,
 

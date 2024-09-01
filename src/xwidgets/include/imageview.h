@@ -16,7 +16,7 @@ class ImageView : public QWidget
 public:
     ImageView(QWidget *parent = nullptr);
     ~ImageView();
-    void setPixmap(const QPixmap &newPix);
+    void setPixmap(const QPixmap &newPix, const bool extractText);
 
 private:
     void initUI();
@@ -24,7 +24,7 @@ private:
     void loadImageOCR(QString imageFile);
     QString replaceLastTwoSlashesSubstring(QString imageFile);
     void switchPixmap(const bool& showOrigin);
-
+    void creatInputOutputDir();
 
 signals:
     void sigPaddleOCRFinish(ordered_json j);

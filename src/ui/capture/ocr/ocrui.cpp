@@ -60,7 +60,7 @@ OcrUI::~OcrUI()
 void OcrUI::setLeftPixmap(const QPixmap &pix)
 {
     if (pix.isNull()) return;
-    ui->Image->setPixmap(pix);
+    ui->Image->setPixmap(pix, true);
 }
 
 void OcrUI::setRightText(const QString &text)

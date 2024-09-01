@@ -73,7 +73,7 @@ void Tray::initUI()
 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
-    connect(extractText, &QAction::triggered, this, &Tray::onExtractText);
+    connect(extractText, &QAction::triggered, &COMM, &Communication::onExtractText);
     connect(setting, &QAction::triggered, this, &Tray::onSetting);
     connect(restart, &QAction::triggered, this, &Tray::onRestart);
     connect(quit, &QAction::triggered, [](){ qApp->quit(); });
@@ -101,12 +101,6 @@ void Tray::onCapture()
 {
     if (!m_capture) m_capture = new Capture();
     m_capture->show();
-}
-
-void Tray::onExtractText()
-{
-    if (!m_ocrUI) m_ocrUI = new OcrUI();
-    m_ocrUI->show();
 }
 
 void Tray::onSetting()
@@ -158,7 +152,6 @@ Tray::Tray(QObject *parent)
     , m_trayIcon(new QSystemTrayIcon(this))
     , m_setting(nullptr)
     , m_capture(nullptr)
-    , m_ocrUI(nullptr)
 {
     initUI();
 }

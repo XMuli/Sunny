@@ -85,13 +85,34 @@ void Communication::setAppFont(const QString &font)
 Communication::Communication(QObject *parent)
     : QObject(parent)
     , m_verUpdate(new VersionUpdater(QString(XPROJECT_VERSION), this))
+    , m_ocrUI(nullptr)
 {
 
+}
+
+Communication::~Communication()
+{
+    if (m_ocrUI) m_ocrUI->deleteLater();
 }
 
 QPointer<VersionUpdater> Communication::verUpdate() const
 {
     return m_verUpdate;
+}
+
+void Communication::extractTextLoadImage(const QPixmap &pix)
+{
+    if (pix.isNull() || !m_ocrUI) return;
+
+    m_ocrUI->setLeftPixmap(pix);
+    m_ocrUI->setRightText("");
+}
+
+void Communication::onExtractText()
+{
+    if (!m_ocrUI) m_ocrUI = new OcrUI();
+    m_ocrUI->show();
+    m_ocrUI->isActiveWindow();
 }
 
 

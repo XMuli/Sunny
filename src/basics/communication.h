@@ -10,6 +10,8 @@
 #include <QString>
 #include <QPointer>
 #include "../process/network/version_updater/versionupdater.h"
+#include "../ui/capture/ocr/ocrui.h"
+
 
 #define COMM Communication::instance()
 
@@ -34,8 +36,12 @@ public:
     void trialVersion();
     void setAppFont(const QString& font);
     static Communication &instance(); // signle
-
     QPointer<VersionUpdater> verUpdate() const;
+    void extractTextLoadImage(const QPixmap& pix);  // OCRUI 导入具体识别图片
+
+
+public slots:
+    void onExtractText();
 
 signals:
     void sigLanguageChange(const QString qmFile);
@@ -43,13 +49,14 @@ signals:
 
 private:
     explicit Communication(QObject *parent = nullptr);
-    virtual ~Communication() = default;
+    virtual ~Communication();
     Communication(const Communication&) = delete;
     Communication& operator=(const Communication&) = delete;
     Communication(Communication&&) = delete;
     Communication& operator=(Communication&&) = delete;
 
     QPointer<VersionUpdater>  m_verUpdate;
+    QPointer<OcrUI>           m_ocrUI;     // tray 和 工具栏都需要，故放此
 };
 
 std::map<QString, QString> languageMap();

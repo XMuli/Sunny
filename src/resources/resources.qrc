@@ -64,5 +64,8 @@
         <file>images/ocr/shrink.svg</file>
         <file>images/ocr/translate.svg</file>
         <file>images/ocr/zoom.svg</file>
+        <file>images/ocr/extract_text_loading.svg</file>
+        <file>images/ocr/folder.svg</file>
+        <file>images/ocr/select_image.svg</file>
     </qresource>
 </RCC>

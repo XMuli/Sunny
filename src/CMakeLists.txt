@@ -89,10 +89,16 @@ set(src_files
     ui/capture/item/graphicsarrowlineitem.cpp
     ui/capture/item/customgraphicsshapeitem.h
     ui/capture/item/customgraphicsshapeitem.cpp
+    ui/capture/item/graphicstextitem.h
+    ui/capture/item/graphicstextitem.cpp
 
     ui/capture/ocr/ocrui.h
     ui/capture/ocr/ocrui.cpp
     ui/capture/ocr/ocrui.ui
+
+    ui/capture/pin/pinui.h
+    ui/capture/pin/pinui.cpp
+    ui/capture/pin/pinui.ui
 
     ui/capture/tool_bar/topbar.ui
     ui/capture/tool_bar/bottombar.ui
@@ -229,8 +235,7 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files}
-    ui/capture/pin/pinui.h ui/capture/pin/pinui.cpp ui/capture/pin/pinui.ui)
+add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名

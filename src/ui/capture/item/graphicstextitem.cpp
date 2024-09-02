@@ -328,6 +328,8 @@ QTextDocument *GraphicsTextItem::textDocument() const
 
 void GraphicsTextItem::setTextFont(const QFont &newFont)
 {
+    int originalPosition = m_textCursor->position();      // 保存光标的当前位置
+
     m_font = newFont;
     m_textDocument->setDefaultFont(m_font);
 
@@ -336,6 +338,7 @@ void GraphicsTextItem::setTextFont(const QFont &newFont)
     if (m_textDocument->toPlainText().isEmpty())
         size.setWidth(m_font.pointSizeF());
 
+    m_textCursor->setPosition(originalPosition);  // 恢复光标的位置
     prepareGeometryChange();
     m_boundingRect.setSize(size);
     calcCursorPos();
@@ -343,6 +346,8 @@ void GraphicsTextItem::setTextFont(const QFont &newFont)
 
 void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
 {
+    int originalPosition = m_textCursor->position();      // 保存光标的当前位置
+
     QTextCharFormat format = m_textCursor->charFormat();
     format.setFontWeight(styles.testFlag(TextStyleBold) ? QFont::Bold : QFont::Normal);  // 设置粗体
     format.setFontItalic(styles.testFlag(TextStyleItalic));                              // 设置斜体
@@ -351,9 +356,10 @@ void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
     format.setFontUnderline(styles.testFlag(TextStyleUnderline));                        // 设置下划线
     format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));                        // 设置删除线
 
-    m_textCursor->select(QTextCursor::Document);                                         // 应用样式到整个文档，和下行混徐不可乱
+    // m_textCursor->select(QTextCursor::Document);                                         // 应用样式到整个文档，和下行混徐不可乱
     m_textCursor->mergeCharFormat(format);
 
+    m_textCursor->setPosition(originalPosition);  // 恢复光标的位置
     prepareGeometryChange();                                                             // 更新视图
     m_boundingRect.setSize(m_textDocument->size());
     calcCursorPos();
@@ -362,6 +368,9 @@ void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
 
 void GraphicsTextItem::setTextColor(const QColor &color)
 {
+    // 保存光标的当前位置
+    int originalPosition = m_textCursor->position();
+
     // 设置整个文档的文本颜色
     m_color = color;
     QTextCharFormat format = m_textCursor->charFormat();
@@ -370,6 +379,7 @@ void GraphicsTextItem::setTextColor(const QColor &color)
     m_textCursor->mergeCharFormat(format);
     // m_textCursor->clearSelection(); // 不可执行，执行了所有的属性（粗体，倾斜）都会丢失
 
+    m_textCursor->setPosition(originalPosition);  // 恢复光标的位置
     prepareGeometryChange();
     m_boundingRect.setSize(m_textDocument->size());
     calcCursorPos();

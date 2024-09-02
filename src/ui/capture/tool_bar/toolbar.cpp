@@ -398,10 +398,8 @@ void ToolBar::onFontFamily(const QFont &f)
 
 void ToolBar::onFontSize(const QString &val)
 {
-    // BottomBarOtherData da;
     m_da.type = PaintType::PT_text;
     m_da.fontPt = val.toInt();
-    // m_da.font.setPointSize(val.toInt());
     emit sigBottomBarOther(m_da);
 }
 

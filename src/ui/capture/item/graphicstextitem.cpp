@@ -345,19 +345,16 @@ void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
 {
     QTextCharFormat format = m_textCursor->charFormat();
     format.setFontWeight(styles.testFlag(TextStyleBold) ? QFont::Bold : QFont::Normal);  // 设置粗体
-    format.setFontItalic(styles.testFlag(TextStyleItalic));         // 设置斜体
+    format.setFontItalic(styles.testFlag(TextStyleItalic));                              // 设置斜体
+    const double& penWidth = qBound<double>(1, m_font.pointSizeF() / 20.0, 100);         // 设置轮廓/描边
+    format.setTextOutline(styles.testFlag(TextStyleOutline) ? QPen(Qt::white, penWidth) : Qt::NoPen);
+    format.setFontUnderline(styles.testFlag(TextStyleUnderline));                        // 设置下划线
+    format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));                        // 设置删除线
 
-    // 设置轮廓/描边（Qt 不直接支持轮廓，通常可以通过设置笔画宽度来模拟）
-    // if (styles.testFlag(TextStyleOutline)) ;                     // 轮廓效果需要特殊处理，Qt 没有直接支持轮廓效果
-
-    format.setFontUnderline(styles.testFlag(TextStyleUnderline));   // 设置下划线
-    format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));   // 设置删除线
-
-
-    m_textCursor->select(QTextCursor::Document);                    // 应用样式到整个文档，和下行混徐不可乱
+    m_textCursor->select(QTextCursor::Document);                                         // 应用样式到整个文档，和下行混徐不可乱
     m_textCursor->mergeCharFormat(format);
 
-    prepareGeometryChange();                                        // 更新视图
+    prepareGeometryChange();                                                             // 更新视图
     m_boundingRect.setSize(m_textDocument->size());
     calcCursorPos();
 }

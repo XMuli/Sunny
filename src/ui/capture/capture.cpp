@@ -177,15 +177,10 @@ void Capture::onWheelEvent(QWheelEvent *e)
         width = qBound<int>(min, width, max);
         m_paintNode.fontPt = width;
 
-
         autoCurScrnScaleFontPoint(text->pos());
         text->setTextFont(m_paintNode.font);
 
-        // 外面改变了 字体大小，需要告知同步回去，也是需要对应UI做出改变
-        emit sigFontPtChanged(m_paintNode.fontPt);
-        // BottomBarOtherData newDa = m_bar->da();
-        // newDa.fontPt = m_paintNode.fontPt;
-        // m_bar->setDa(newDa);
+        emit sigFontPtChanged(m_paintNode.fontPt); // 外面改变了 字体大小，需要告知同步回去，也是需要对应UI做出改变
     }
 
     e->accept();

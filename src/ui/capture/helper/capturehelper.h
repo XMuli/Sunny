@@ -143,6 +143,7 @@ struct PaintNode
     int          fuzzyMosaic;         // PST_fuzzy: mosaic、 blur    模糊值
     int          fuzzyBlur;
     TextStyles   textStyles;
+    int          fontPt;
     QFont        font;
     SerialNode   serialNode;          // PST_serial 序号相关
     EditType     editType;

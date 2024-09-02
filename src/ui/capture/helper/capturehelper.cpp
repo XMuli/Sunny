@@ -605,6 +605,7 @@ PaintNode::PaintNode()
     , fuzzyMosaic(10)
     , fuzzyBlur(10)
     , textStyles()
+    , fontPt(10)
     , font("Segoe UI", 4)
     , editType(EditType::ET_nullptr)          // pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)   Qt::NoPen
     , pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)                                              // brush(Qt::red, Qt::SolidPattern)   Qt::NoBrush

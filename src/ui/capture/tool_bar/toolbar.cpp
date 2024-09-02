@@ -363,6 +363,12 @@ void ToolBar::onBottomBarUIChanged(const BottomBarOtherData &da)
     }
 }
 
+void ToolBar::onFontPtChanged(int pt)
+{
+    m_da.fontPt = pt;
+    ui_bottom_bar->cbb_font_size->setCurrentText(QString::number(pt));
+}
+
 void ToolBar::onSliderFuzzy(int value)
 {
     QSlider* slider = qobject_cast<QSlider*>(sender());
@@ -394,7 +400,8 @@ void ToolBar::onFontSize(const QString &val)
 {
     // BottomBarOtherData da;
     m_da.type = PaintType::PT_text;
-    m_da.font.setPointSize(val.toInt());
+    m_da.fontPt = val.toInt();
+    // m_da.font.setPointSize(val.toInt());
     emit sigBottomBarOther(m_da);
 }
 

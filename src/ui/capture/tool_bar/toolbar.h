@@ -62,7 +62,8 @@ struct BottomBarOtherData
     int fuzzyBlur  = 6;
     int fuzzyMosaic = 6;      // PST_fuzzy
     TextStyles textStyles = TextStyle::TextStyleNone;
-    QFont font = QFont("Segoe UI", 4);
+    int fontPt = 10;    //磅      磅（Points, pt）、毫米（mm）、像素（px）之间的关系：
+    QFont font = QFont("Segoe UI", 10);
 
     // 带参数的构造函数
     BottomBarOtherData() {}
@@ -103,6 +104,7 @@ public slots:
     void onBottomBtn(int id, bool checked);
     void onAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
     void onBottomBarUIChanged(const BottomBarOtherData& date);     // 马赛克状态响应滑轮，其滑动条的滚动
+    void onFontPtChanged(int pt);                                  // 影响鼠标滑轮滚动，文本编辑框的字号磅数发生改变
 
 private slots:
     void onSliderFuzzy(int value);

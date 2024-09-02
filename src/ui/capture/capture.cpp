@@ -172,16 +172,20 @@ void Capture::onWheelEvent(QWheelEvent *e)
         const int min = 1;
         const int max = 10000;
         const auto& da = m_bar->da();
-        width = m_paintNode.font.pointSize();
+        width = m_paintNode.fontPt;
         width += stepY;
         width = qBound<int>(min, width, max);
-        m_paintNode.font.setPointSize(width);
+        m_paintNode.fontPt = width;
+
+
+        autoCurScrnScaleFontPoint(text->pos());
         text->setTextFont(m_paintNode.font);
 
-        // 外面改变了 字体大小，需要告知同步回去
-        BottomBarOtherData newDa = m_bar->da();
-        newDa.font = m_paintNode.font;
-        m_bar->setDa(newDa);
+        // 外面改变了 字体大小，需要告知同步回去，也是需要对应UI做出改变
+        emit sigFontPtChanged(m_paintNode.fontPt);
+        // BottomBarOtherData newDa = m_bar->da();
+        // newDa.fontPt = m_paintNode.fontPt;
+        // m_bar->setDa(newDa);
     }
 
     e->accept();
@@ -280,6 +284,24 @@ void Capture::onBottomBar(const BottomBarData &da)
     ui_logDlg->plainTextEdit->update();
 }
 
+/*!
+ * \brief Capture::autoCurScrnScaleFontPoint
+ * \param pt 传入当前文本编辑框的的左上角坐标
+ * \see 自动将此时实际的字号（用户切换的），自动映射为当前鼠标所在显示屏幕缩放比的实际应该绘画的字号  m_paintNode.font.pointSizeF = m_paintNode.fontPt * scale
+ */
+void Capture::autoCurScrnScaleFontPoint(const QPointF& pt)
+{
+    QScreen *scrn = qGuiApp->screenAt(QPoint(pt.x(), pt.y()));
+#if defined(Q_OS_MACOS)
+        // In macos, mouse position at the bottom or right edge of the screen will crash
+    if (!scrn && (pos.x() >= m_vdRect.right() || pos.y() >= m_vdRect.bottom()))
+        scrn = qGuiApp->screenAt(m_vdRect.bottomRight() - QPoint(1, 1));
+#endif
+    if (!scrn) scrn = qGuiApp->primaryScreen();
+    double scale = dpiScale(scrn);
+    m_paintNode.font.setPointSizeF(m_paintNode.fontPt * scale);
+}
+
 void Capture::onBottomBarOther(const BottomBarOtherData &da)
 {
     if (da.type == PaintType::PT_fluzzy) {
@@ -287,11 +309,16 @@ void Capture::onBottomBarOther(const BottomBarOtherData &da)
         m_paintNode.fuzzyMosaic = da.fuzzyMosaic;
     } else if (da.type == PaintType::PT_text) {
 
+        m_paintNode.fontPt = da.fontPt;
         m_paintNode.font = da.font;
         m_paintNode.textStyles = da.textStyles;
 
-        GraphicsTextItem* text = lastTextItem();
+        qDebug() << "----------@------>" <<  m_paintNode.fontPt << m_paintNode.font;
+
+        GraphicsTextItem *text = lastTextItem();
         if (!text) return;
+
+        autoCurScrnScaleFontPoint(text->pos());   // 在 text->setTextFont(m_paintNode.font); 执行前一行执行
         text->setTextFont(m_paintNode.font);
         text->setTextCharFormat(m_paintNode.textStyles);
         text->setTextColor(m_paintNode.pen.color());
@@ -564,6 +591,7 @@ void Capture::initConnect()
 
     connect(this, &Capture::sigAutoDisableUndoAndRedo, m_bar, &ToolBar::onAutoDisableUndoAndRedo);
     connect(this, &Capture::sigBottomBarUIChanged, m_bar, &ToolBar::onBottomBarUIChanged);
+    connect(this, &Capture::sigFontPtChanged, m_bar, &ToolBar::onFontPtChanged);
 }
 
 void Capture::setWindowsSize()
@@ -773,6 +801,7 @@ void Capture::addGraphicsShapeItem()
         if (!text || !m_bar) return;
         const auto& da = m_bar->da();
 
+        autoCurScrnScaleFontPoint(text->pos());
         text->setTextFont(m_paintNode.font);
         text->setTextCharFormat(m_paintNode.textStyles);
         text->setTextColor(m_paintNode.pen.color());

@@ -46,6 +46,7 @@ public:
 signals:
     void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
     void sigBottomBarUIChanged(const BottomBarOtherData& date);
+    void sigFontPtChanged(int pt); // 文本编辑框的字号磅数发生改变
 
 private slots:
     void onMousePressEvent(QMouseEvent *e);     // 实际的此函数的重载鼠标相关
@@ -91,6 +92,7 @@ private:
     void updateLastShapeItem();
     GraphicsTextItem* lastTextItem();
     void autoRemovelLastIsText();
+    void autoCurScrnScaleFontPoint(const QPointF &pt);
     // 中间过程计算
     void setMovePickedRect();
     void setCursorShape(const OrientationType &type, const QPoint &pt);
@@ -123,7 +125,6 @@ private:
     PaintNode                     m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>        m_undo;               // 撤销-图案元素
     std::vector<PaintNode>        m_redo;               // 重做-图案元素
-
 };
 
 const QRect xrectToQRect(const XRECT &rect);

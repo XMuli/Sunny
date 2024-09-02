@@ -76,7 +76,7 @@ GraphicsTextItem::GraphicsTextItem(const QString &text, QAbstractGraphicsShapeIt
 
     m_textCursor = new QTextCursor(m_textDocument);
     m_textCursor->insertText(m_text);
-    m_boundingRect.setSize(QSizeF(400, m_textDocument->size().height()));
+    m_boundingRect.setSize(m_textDocument->size());
 
     m_timer.setInterval(500);
     m_timer.start();
@@ -95,11 +95,7 @@ QRectF GraphicsTextItem::boundingRect() const
 void GraphicsTextItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
     Q_UNUSED(widget)
-    // painter->save();
-    // painter->setPen(QPen(Qt::green, 2));  // 改变的是光标的颜色，因为是绘画光标；氪！
-    // painter->setBrush(Qt::blue);
     m_textDocument->drawContents(painter, m_boundingRect);
-    // painter->restore();
 
     if((option->state & QStyle::State_HasFocus) && m_isDisplayTextCursor)
         painter->drawLine(m_textCursorPos1, m_textCursorPos2);
@@ -125,15 +121,13 @@ void GraphicsTextItem::keyPressEvent(QKeyEvent *event)
     int add = 1;
 
     if (event->modifiers() & Qt::ControlModifier) {
-        if (key == Qt::Key_A) {
-            // Ctrl + A: 全选文本
+        if (key == Qt::Key_A) {   // Ctrl + A: 全选文本
             m_textCursor->select(QTextCursor::Document);
             QTextCharFormat fmt;
             fmt.setBackground(QBrush(QColor(0, 129, 255, 0.5 * 255))); // 设置选中状态的背景色
             m_textCursor->setCharFormat(fmt);
             modified = true;
-        } else if (key == Qt::Key_C) {
-            // Ctrl + C: 复制选中的文本到剪切板
+        } else if (key == Qt::Key_C) {   // Ctrl + C: 复制选中的文本到剪切板
             QClipboard *clipboard = QGuiApplication::clipboard();
             clipboard->setText(m_textDocument->toPlainText());
         }
@@ -178,13 +172,6 @@ void GraphicsTextItem::keyPressEvent(QKeyEvent *event)
             modified = true;
             break;
         default:
-            // 设置插入文字的颜色
-            // QTextCharFormat format = m_textCursor->charFormat();
-            // format.setForeground(m_color);
-            // m_textCursor->mergeCharFormat(format);
-
-            // qDebug() << "---------#1---->:m_color" << m_color << format
-                     // << m_textCursor->charFormat();
             m_textCursor->insertText(event->text());
             modified = true;
             break;
@@ -258,12 +245,6 @@ void GraphicsTextItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 void GraphicsTextItem::inputMethodEvent(QInputMethodEvent *event)
 {
     if (event->commitString().isEmpty()) return;
-
-    // // 设置插入文字的颜色
-    // QTextCharFormat format = m_textCursor->charFormat();
-    // format.setForeground(m_color);
-    // m_textCursor->mergeCharFormat(format);
-
     // 插入输入法事件的文本
     m_textCursor->insertText(event->commitString());
     m_text = m_textDocument->toPlainText();
@@ -348,46 +329,35 @@ QTextDocument *GraphicsTextItem::textDocument() const
 void GraphicsTextItem::setTextFont(const QFont &newFont)
 {
     m_font = newFont;
-    // m_font.setPointSize(m_font.pointSize() - 10);
-    test();
-}
+    m_textDocument->setDefaultFont(m_font);
 
-// #include "../capture.h"
+    QSizeF size(m_textDocument->size());
+    qDebug()  << "size:" << size << m_textDocument->toPlainText().isEmpty();
+    if (m_textDocument->toPlainText().isEmpty())
+        size.setWidth(m_font.pointSizeF());
+
+    prepareGeometryChange();
+    m_boundingRect.setSize(size);
+    calcCursorPos();
+}
 
 void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
 {
-    // // 检查是否包含某个样式
-    // bool hasBold = BottomBarOtherData::textStyles.testFlag(TextStyleBold);
-    // bool hasItalic = BottomBarOtherData::textStyles.testFlag(TextStyleItalic);
-    // bool hasOutline = BottomBarOtherData::textStyles.testFlag(TextStyleOutline);
-    // bool hasUnderline = BottomBarOtherData::textStyles.testFlag(TextStyleUnderline);
-    // bool hasStrikeout = BottomBarOtherData::textStyles.testFlag(TextStyleStrikeout);
-
-    // // 输出结果
-    // qDebug() << "Bold:" << hasBold;
-    // qDebug() << "Italic:" << hasItalic;
-    // qDebug() << "Outline:" << hasOutline;
-    // qDebug() << "Underline:" << hasUnderline;
-    // qDebug() << "Strikeout:" << hasStrikeout;
-
-    // m_textCursor->clearSelection();
     QTextCharFormat format = m_textCursor->charFormat();
     format.setFontWeight(styles.testFlag(TextStyleBold) ? QFont::Bold : QFont::Normal);  // 设置粗体
-    format.setFontItalic(styles.testFlag(TextStyleItalic));   // 设置斜体
+    format.setFontItalic(styles.testFlag(TextStyleItalic));         // 设置斜体
 
     // 设置轮廓/描边（Qt 不直接支持轮廓，通常可以通过设置笔画宽度来模拟）
-    // if (styles.testFlag(TextStyleOutline)) ;// 轮廓效果需要特殊处理，Qt 没有直接支持轮廓效果
+    // if (styles.testFlag(TextStyleOutline)) ;                     // 轮廓效果需要特殊处理，Qt 没有直接支持轮廓效果
 
-    format.setFontUnderline(styles.testFlag(TextStyleUnderline));  // 设置下划线
-    format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));  // 设置删除线
+    format.setFontUnderline(styles.testFlag(TextStyleUnderline));   // 设置下划线
+    format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));   // 设置删除线
 
-    // 应用样式到整个文档
-    m_textCursor->select(QTextCursor::Document);
+
+    m_textCursor->select(QTextCursor::Document);                    // 应用样式到整个文档，和下行混徐不可乱
     m_textCursor->mergeCharFormat(format);
 
-
-    // 更新视图
-    prepareGeometryChange();
+    prepareGeometryChange();                                        // 更新视图
     m_boundingRect.setSize(m_textDocument->size());
     calcCursorPos();
 }
@@ -401,7 +371,7 @@ void GraphicsTextItem::setTextColor(const QColor &color)
     format.setForeground(m_color); // 设置为蓝色
     m_textCursor->select(QTextCursor::Document);
     m_textCursor->mergeCharFormat(format);
-    // m_textCursor->clearSelection();
+    // m_textCursor->clearSelection(); // 不可执行，执行了所有的属性（粗体，倾斜）都会丢失
 
     prepareGeometryChange();
     m_boundingRect.setSize(m_textDocument->size());

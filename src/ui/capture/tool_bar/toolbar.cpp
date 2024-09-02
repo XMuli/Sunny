@@ -16,10 +16,6 @@
 #include "../item/graphicstextitem.h"
 #include "../capture.h"
 
-// BottomBarOtherData.cpp
-// TextStyles BottomBarOtherData::textStyles;
-// QFont BottomBarOtherData::font = QFont("Segoe UI", 4);
-
 ToolBar::ToolBar(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::ToolBar)

@@ -110,12 +110,9 @@ private slots:
     void onFontSize(const QString &val);
     void onPickedColor(const QColor& color);
 
-
 protected:
     void enterEvent(QEvent *e) override;
     void leaveEvent(QEvent *e) override;
-
-
 
 private:
     Ui::ToolBar    *ui;

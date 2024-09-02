@@ -161,9 +161,13 @@ void Capture::onWheelEvent(QWheelEvent *e)
 
     } else if (m_actType == ActionType::AT_drawing_only_text) {
 
-        GraphicsTextItem* text = lastTextItem();
-        if (!text) return;
+        GraphicsTextItem* text = nullptr;
+        if (m_redo.size() > 0 && m_redo.back().pst == PaintShapeType::PST_text) {
+            GraphicsTextItem* textItem = static_cast<GraphicsTextItem*>(m_redo.back().item); // 判断最后一个是否是 text 且没有填写任何内容？
+            if (textItem)   text = textItem;  // 无论里面是否有文字，只要是  GraphicsTextItem 就行
+        }
 
+        if (!text) return;
         int width = -1;
         const int min = 1;
         const int max = 10000;

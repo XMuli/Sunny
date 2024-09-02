@@ -76,7 +76,7 @@ GraphicsTextItem::GraphicsTextItem(const QString &text, QAbstractGraphicsShapeIt
 
     m_textCursor = new QTextCursor(m_textDocument);
     m_textCursor->insertText(m_text);
-    m_boundingRect.setSize(QSizeF(100, m_textDocument->size().height()));
+    m_boundingRect.setSize(QSizeF(400, m_textDocument->size().height()));
 
     m_timer.setInterval(500);
     m_timer.start();
@@ -179,10 +179,12 @@ void GraphicsTextItem::keyPressEvent(QKeyEvent *event)
             break;
         default:
             // 设置插入文字的颜色
-            QTextCharFormat format = m_textCursor->charFormat();
-            format.setForeground(m_color);
-            m_textCursor->mergeCharFormat(format);
+            // QTextCharFormat format = m_textCursor->charFormat();
+            // format.setForeground(m_color);
+            // m_textCursor->mergeCharFormat(format);
 
+            // qDebug() << "---------#1---->:m_color" << m_color << format
+                     // << m_textCursor->charFormat();
             m_textCursor->insertText(event->text());
             modified = true;
             break;
@@ -257,10 +259,10 @@ void GraphicsTextItem::inputMethodEvent(QInputMethodEvent *event)
 {
     if (event->commitString().isEmpty()) return;
 
-    // 设置插入文字的颜色
-    QTextCharFormat format = m_textCursor->charFormat();
-    format.setForeground(m_color);
-    m_textCursor->setCharFormat(format);
+    // // 设置插入文字的颜色
+    // QTextCharFormat format = m_textCursor->charFormat();
+    // format.setForeground(m_color);
+    // m_textCursor->mergeCharFormat(format);
 
     // 插入输入法事件的文本
     m_textCursor->insertText(event->commitString());
@@ -290,17 +292,16 @@ QVariant GraphicsTextItem::inputMethodQuery(Qt::InputMethodQuery query) const
 }
 
 
-QVariant GraphicsTextItem::itemChange(QGraphicsItem::GraphicsItemChange change, const QVariant &value)
-{
-    return QGraphicsItem::itemChange(change, value);
-}
+// QVariant GraphicsTextItem::itemChange(QGraphicsItem::GraphicsItemChange change, const QVariant &value)
+// {
+//     return QGraphicsItem::itemChange(change, value);
+// }
 
 
 void GraphicsTextItem::test()
 {
     qDebug() << "m_font:" << m_font;
     m_textDocument->setDefaultFont(m_font);
-
     prepareGeometryChange();
     m_boundingRect.setSize(m_textDocument->size());
     calcCursorPos();
@@ -369,16 +370,13 @@ void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
     // qDebug() << "Underline:" << hasUnderline;
     // qDebug() << "Strikeout:" << hasStrikeout;
 
-    QTextCharFormat format;
-    if (styles.testFlag(TextStyleBold)) format.setFontWeight(QFont::Bold);  // 设置粗体
-    else format.setFontWeight(QFont::Normal);
+    // m_textCursor->clearSelection();
+    QTextCharFormat format = m_textCursor->charFormat();
+    format.setFontWeight(styles.testFlag(TextStyleBold) ? QFont::Bold : QFont::Normal);  // 设置粗体
     format.setFontItalic(styles.testFlag(TextStyleItalic));   // 设置斜体
 
     // 设置轮廓/描边（Qt 不直接支持轮廓，通常可以通过设置笔画宽度来模拟）
-    if (styles.testFlag(TextStyleOutline)) {
-        format.setFontUnderline(true); // 如果你的需求允许下划线代替轮廓
-        // 轮廓效果需要特殊处理，Qt 没有直接支持轮廓效果
-    }
+    // if (styles.testFlag(TextStyleOutline)) ;// 轮廓效果需要特殊处理，Qt 没有直接支持轮廓效果
 
     format.setFontUnderline(styles.testFlag(TextStyleUnderline));  // 设置下划线
     format.setFontStrikeOut(styles.testFlag(TextStyleStrikeout));  // 设置删除线
@@ -386,7 +384,7 @@ void GraphicsTextItem::setTextCharFormat(const TextStyles &styles)
     // 应用样式到整个文档
     m_textCursor->select(QTextCursor::Document);
     m_textCursor->mergeCharFormat(format);
-    m_textCursor->clearSelection();
+
 
     // 更新视图
     prepareGeometryChange();
@@ -399,11 +397,11 @@ void GraphicsTextItem::setTextColor(const QColor &color)
 {
     // 设置整个文档的文本颜色
     m_color = color;
-    QTextCharFormat format;
+    QTextCharFormat format = m_textCursor->charFormat();
     format.setForeground(m_color); // 设置为蓝色
     m_textCursor->select(QTextCursor::Document);
     m_textCursor->mergeCharFormat(format);
-    m_textCursor->clearSelection();
+    // m_textCursor->clearSelection();
 
     prepareGeometryChange();
     m_boundingRect.setSize(m_textDocument->size());

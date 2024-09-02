@@ -167,11 +167,17 @@ void Capture::onWheelEvent(QWheelEvent *e)
         int width = -1;
         const int min = 1;
         const int max = 10000;
-        width = BottomBarOtherData::font.pointSize();
+        const auto& da = m_bar->da();
+        width = m_paintNode.font.pointSize();
         width += stepY;
         width = qBound<int>(min, width, max);
-        BottomBarOtherData::font.setPointSize(width);
-        text->setTextFont(BottomBarOtherData::font);
+        m_paintNode.font.setPointSize(width);
+        text->setTextFont(m_paintNode.font);
+
+        // 外面改变了 字体大小，需要告知同步回去
+        BottomBarOtherData newDa = m_bar->da();
+        newDa.font = m_paintNode.font;
+        m_bar->setDa(newDa);
     }
 
     e->accept();
@@ -277,10 +283,14 @@ void Capture::onBottomBarOther(const BottomBarOtherData &da)
         m_paintNode.fuzzyMosaic = da.fuzzyMosaic;
     } else if (da.type == PaintType::PT_text) {
 
+        m_paintNode.font = da.font;
+        m_paintNode.textStyles = da.textStyles;
+
         GraphicsTextItem* text = lastTextItem();
         if (!text) return;
-        text->setTextCharFormat(BottomBarOtherData::textStyles);
-        text->setTextFont(da.font);
+        text->setTextFont(m_paintNode.font);
+        text->setTextCharFormat(m_paintNode.textStyles);
+        text->setTextColor(m_paintNode.pen.color());
     }
 }
 
@@ -290,7 +300,7 @@ void Capture::dealMousePress(QMouseEvent *e)
     m_node.p1 = e->pos();
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-    qDebug() << "MousePressEvent, m_node.p1:" << m_node.p1;
+    // qDebug() << "MousePressEvent, m_node.p1:" << m_node.p1;
 
     if (m_actType == ActionType::AT_wait) {
 
@@ -338,7 +348,7 @@ void Capture::dealMouseRelease(QMouseEvent *e)
 {
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-    qDebug() << "MouseReleaseEvent, m_node.p2:" << m_node.p2 << "m_node.pickedRect:" << m_node.pickedRect;
+    // qDebug() << "MouseReleaseEvent, m_node.p2:" << m_node.p2 << "m_node.pickedRect:" << m_node.pickedRect;
 
     if (m_actType == ActionType::AT_wait) {
 
@@ -388,7 +398,7 @@ void Capture::dealMouseMove(QMouseEvent *e)
 {
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-    qDebug() << "MouseMoveEvent, m_node.p3:" << m_node.p3 << "m_node.pickedRect:" << m_node.pickedRect;
+    // qDebug() << "MouseMoveEvent, m_node.p3:" << m_node.p3 << "m_node.pickedRect:" << m_node.pickedRect;
 
     const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
     setCursorShape(orieType, m_node.p3);
@@ -756,11 +766,15 @@ void Capture::addGraphicsShapeItem()
 
         m_item = new GraphicsTextItem("", nullptr);
         GraphicsTextItem* text = static_cast<GraphicsTextItem*>(m_item);
-        if (!text) return;
-        text->setTextFont(BottomBarOtherData::font);
+        if (!text || !m_bar) return;
+        const auto& da = m_bar->da();
+
+        text->setTextFont(m_paintNode.font);
+        text->setTextCharFormat(m_paintNode.textStyles);
         text->setTextColor(m_paintNode.pen.color());
         m_item->setPos(m_paintNode.node.p1);
         m_paintNode.item = m_item;
+
         m_redo.push_back(m_paintNode);    // Text 特殊，单击时候就入栈
         setAutoDisableUndoAndRedo();
 

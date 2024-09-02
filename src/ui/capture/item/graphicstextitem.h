@@ -46,7 +46,7 @@ protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void inputMethodEvent(QInputMethodEvent *event) override;                           // 重写 输入法事件（中文）
     QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;               // 修复 中文输入框的位置不正确
-    QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;     // 字符事件(英文）
+    // QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;     // 字符事件(英文）
 
 private slots:
     void test();

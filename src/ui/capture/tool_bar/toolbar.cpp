@@ -17,8 +17,8 @@
 #include "../capture.h"
 
 // BottomBarOtherData.cpp
-TextStyles BottomBarOtherData::textStyles;
-QFont BottomBarOtherData::font = QFont("Segoe UI", 4);
+// TextStyles BottomBarOtherData::textStyles;
+// QFont BottomBarOtherData::font = QFont("Segoe UI", 4);
 
 ToolBar::ToolBar(QWidget *parent)
     : QWidget(parent)
@@ -330,14 +330,13 @@ void ToolBar::onBottomBtn(int id, bool checked)
 
         if (type == PaintType::PT_text) {
 
-            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleBold, ui_bottom_bar->tb_bold->isChecked());
-            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleItalic, ui_bottom_bar->tb_italic->isChecked());
-            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleOutline, ui_bottom_bar->tb_outline->isChecked());
-            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleUnderline, ui_bottom_bar->tb_underline->isChecked());
-            BottomBarOtherData::textStyles.setFlag(TextStyle::TextStyleStrikeout, ui_bottom_bar->tb_strikeout->isChecked());
-            BottomBarOtherData da;
-            da.type = PaintType::PT_text;
-            emit sigBottomBarOther(da);
+            m_da.type = PaintType::PT_text;
+            m_da.textStyles.setFlag(TextStyle::TextStyleBold, ui_bottom_bar->tb_bold->isChecked());
+            m_da.textStyles.setFlag(TextStyle::TextStyleItalic, ui_bottom_bar->tb_italic->isChecked());
+            m_da.textStyles.setFlag(TextStyle::TextStyleOutline, ui_bottom_bar->tb_outline->isChecked());
+            m_da.textStyles.setFlag(TextStyle::TextStyleUnderline, ui_bottom_bar->tb_underline->isChecked());
+            m_da.textStyles.setFlag(TextStyle::TextStyleStrikeout, ui_bottom_bar->tb_strikeout->isChecked());
+            emit sigBottomBarOther(m_da);
 
             qDebug() << "---@2-->dlg:" << dlg << "id:" << id << "checked:" << checked;
 
@@ -380,24 +379,27 @@ void ToolBar::onSliderFuzzy(int value)
     int fuzzyBlur = ui_bottom_bar->slider_blur->value();
     int fuzzyMosaic  = ui_bottom_bar->slider_mosaic->value();
 
-    emit sigBottomBarOther(BottomBarOtherData(PaintType::PT_fluzzy, -1, fuzzyBlur, fuzzyMosaic));
+    m_da.type = PaintType::PT_fluzzy;
+    m_da.id = -1;
+    m_da.fuzzyBlur = fuzzyBlur;
+    m_da.fuzzyMosaic = fuzzyMosaic;
+    emit sigBottomBarOther(m_da);
 }
 
 void ToolBar::onFontFamily(const QFont &f)
 {
     qDebug() << "---->" << sender() << "f:" << f;
-    BottomBarOtherData da;
-    da.type = PaintType::PT_text;
-    BottomBarOtherData::font.setFamily(f.family());
-    emit sigBottomBarOther(da);
+    m_da.type = PaintType::PT_text;
+    m_da.font.setFamily(f.family());
+    emit sigBottomBarOther(m_da);
 }
 
 void ToolBar::onFontSize(const QString &val)
 {
-    BottomBarOtherData::font.setPointSize(val.toInt());
-    BottomBarOtherData da;
-    da.type = PaintType::PT_text;
-    emit sigBottomBarOther(da);
+    // BottomBarOtherData da;
+    m_da.type = PaintType::PT_text;
+    m_da.font.setPointSize(val.toInt());
+    emit sigBottomBarOther(m_da);
 }
 
 void ToolBar::onPickedColor(const QColor &color)
@@ -439,6 +441,16 @@ void ToolBar::leaveEvent(QEvent *e)
     // }
     // emit sigScreenshotUpdate();
     QWidget::leaveEvent(e);
+}
+
+void ToolBar::setDa(const BottomBarOtherData &newDa)
+{
+    m_da = newDa;
+}
+
+BottomBarOtherData ToolBar::da() const
+{
+    return m_da;
 }
 
 

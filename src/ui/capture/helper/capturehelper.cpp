@@ -604,6 +604,8 @@ PaintNode::PaintNode()
     , pointWidth(1)
     , fuzzyMosaic(10)
     , fuzzyBlur(10)
+    , textStyles()
+    , font("Segoe UI", 4)
     , editType(EditType::ET_nullptr)          // pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)   Qt::NoPen
     , pen(Qt::red, pointWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)                                              // brush(Qt::red, Qt::SolidPattern)   Qt::NoBrush
     , brush(Qt::red, Qt::SolidPattern)
@@ -614,7 +616,7 @@ QString PaintNode::printfInfo()
 {
     QString debugString;
     QDebug debug(&debugString);
-    debug << item;
+    debug << item << textStyles << font;
 
     QString t1 = QString("\nitem:%1    pst:%2    visible:%3\n").arg(debugString).arg(paintShapeTypeToString(pst)).arg(visible);
     QString t2 = node.printfInfo();

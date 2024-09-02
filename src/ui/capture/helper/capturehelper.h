@@ -15,7 +15,7 @@
 #include <QGraphicsScene>
 #include <QAbstractGraphicsShapeItem>
 #include "xtextedit.h"
-
+#include "../item/graphicstextitem.h"
 class ScreenShot;
 
 // C++11 新增带作用域的枚举，用 enum class  或enum struct（两者等价）声明。
@@ -142,6 +142,8 @@ struct PaintNode
     int          pointWidth;          // 线宽 1 px- 也就点的宽度 pointWidth
     int          fuzzyMosaic;         // PST_fuzzy: mosaic、 blur    模糊值
     int          fuzzyBlur;
+    TextStyles   textStyles;
+    QFont        font;
     SerialNode   serialNode;          // PST_serial 序号相关
     EditType     editType;
     QPen         pen;

@@ -61,8 +61,8 @@ struct BottomBarOtherData
     int id = -1;
     int fuzzyBlur  = 6;
     int fuzzyMosaic = 6;      // PST_fuzzy
-    static TextStyles textStyles;
-    static QFont font;
+    TextStyles textStyles = TextStyle::TextStyleNone;
+    QFont font = QFont("Segoe UI", 4);
 
     // 带参数的构造函数
     BottomBarOtherData() {}
@@ -79,6 +79,9 @@ public:
     ~ToolBar();
     bool dectTopBtnHasChecked();                   // 检测上面按钮是否有被按下
     void transposePaintBar(const bool& bTranspose = false);  // true-PaintToolBar在上，PaintCtrlBar在下; false- 颠倒一下顺序
+    BottomBarOtherData da() const;
+
+    void setDa(const BottomBarOtherData &newDa);
 
 private:
     void initUI();
@@ -118,6 +121,7 @@ private:
     Ui::ToolBar    *ui;
     Ui::TopBar     *ui_top_bar;
     Ui::BottomBar  *ui_bottom_bar;
+    BottomBarOtherData m_da;
 };
 
 

@@ -5,6 +5,13 @@
         "autostart": false
     },
     "interface": {},
+    "shortcuts": {
+        "disable": false,
+        "capture": "F1",
+        "delay_capture": "Print",
+        "scroll_capture": "Ctrl+F1",
+        "extract_text": "Alt+F1"
+    },
     "update": {
         "version": "1.0.0",
         "last_check_time": "",

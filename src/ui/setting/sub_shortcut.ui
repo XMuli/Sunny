@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>544</width>
-    <height>241</height>
+    <width>521</width>
+    <height>238</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -29,48 +29,15 @@
    <item>
     <widget class="QWidget" name="widget" native="true">
      <layout class="QGridLayout" name="gridLayout">
-      <property name="leftMargin">
-       <number>0</number>
-      </property>
-      <property name="topMargin">
-       <number>0</number>
-      </property>
-      <property name="rightMargin">
-       <number>0</number>
-      </property>
-      <property name="bottomMargin">
-       <number>0</number>
-      </property>
-      <item row="2" column="2">
-       <widget class="QToolButton" name="tb_delay_capture">
+      <item row="0" column="0">
+       <widget class="QLabel" name="label">
         <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset resource="../../resources/resources.qrc">
-          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="2">
-       <widget class="QToolButton" name="tb_extract_text">
-        <property name="text">
-         <string notr="true"/>
-        </property>
-        <property name="icon">
-         <iconset resource="../../resources/resources.qrc">
-          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
+         <string>Cpature:</string>
         </property>
        </widget>
       </item>
       <item row="0" column="1">
-       <widget class="QLineEdit" name="hteCpature"/>
+       <widget class="ShortcutLineEdit" name="hte_cpature"/>
       </item>
       <item row="0" column="2">
        <widget class="QToolButton" name="tb_cpature">
@@ -92,30 +59,41 @@
         </property>
        </widget>
       </item>
-      <item row="3" column="1">
-       <widget class="QLineEdit" name="hte_extract_text"/>
-      </item>
-      <item row="1" column="1">
-       <widget class="QLineEdit" name="hte_scroll_capture"/>
-      </item>
-      <item row="2" column="0">
+      <item row="1" column="0">
        <widget class="QLabel" name="label_2">
         <property name="text">
          <string>Delay capture:</string>
         </property>
        </widget>
       </item>
-      <item row="2" column="1">
-       <widget class="QLineEdit" name="hte_delay_capture"/>
+      <item row="1" column="1">
+       <widget class="ShortcutLineEdit" name="hte_delay_capture"/>
       </item>
-      <item row="3" column="0">
-       <widget class="QLabel" name="label_3">
+      <item row="1" column="2" rowspan="2">
+       <widget class="QToolButton" name="tb_delay_capture">
         <property name="text">
-         <string>Extract text:</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../resources/resources.qrc">
+          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
        </widget>
       </item>
-      <item row="1" column="2">
+      <item row="2" column="1" rowspan="2">
+       <widget class="ShortcutLineEdit" name="hte_scroll_capture"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="label_4">
+        <property name="text">
+         <string>Scroll capture:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="2">
        <widget class="QToolButton" name="tb_scroll_capture">
         <property name="text">
          <string notr="true"/>
@@ -129,17 +107,27 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="0">
-       <widget class="QLabel" name="label_4">
+      <item row="4" column="0">
+       <widget class="QLabel" name="label_3">
         <property name="text">
-         <string>Scroll capture:</string>
+         <string>Extract text:</string>
         </property>
        </widget>
       </item>
-      <item row="0" column="0">
-       <widget class="QLabel" name="label">
+      <item row="4" column="1">
+       <widget class="ShortcutLineEdit" name="hte_extract_text"/>
+      </item>
+      <item row="4" column="2">
+       <widget class="QToolButton" name="tb_extract_text">
         <property name="text">
-         <string>Cpature:</string>
+         <string notr="true"/>
+        </property>
+        <property name="icon">
+         <iconset resource="../../resources/resources.qrc">
+          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
        </widget>
       </item>
@@ -206,6 +194,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ShortcutLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>shortcutlineedit.h</header>
+  </customwidget>
+ </customwidgets>
  <resources>
   <include location="../../resources/resources.qrc"/>
  </resources>

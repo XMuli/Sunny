@@ -58,6 +58,7 @@ void SettingUI::initUI()
     ui_sub_general->btnFont->resize(ui_sub_general->cbbLanguage->size());
 
     // ui_sub_shortcut
+    initSubShotrcutUI();
 
     // ui_sub_update
     const auto& enable_auto_check = CJ_GET("update.enable_auto_check").get<bool>();
@@ -124,12 +125,24 @@ void SettingUI::initUI()
 
 }
 
+void SettingUI::initSubShotrcutUI()
+{
+    CJ_GET("shortcuts.disable").get<bool>();
+    const auto& capture = CJ_GET_QSTR("shortcuts.capture");
+    const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
+    const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
+    const auto& extract_text = CJ_GET_QSTR("shortcuts.extract_text");
+    ui_sub_shortcut->hte_cpature->setText(capture);
+    ui_sub_shortcut->hte_delay_capture->setText(delay_capture);
+    ui_sub_shortcut->hte_scroll_capture->setText(scroll_capture);
+    ui_sub_shortcut->hte_extract_text->setText(extract_text);
+}
+
 void SettingUI::setCheckUpdateStatus()
 {
     bool checked = ui_sub_update->cbAutoCheckUpdate->isChecked();
     ui_sub_update->cbJoinInsiderProgram->setDisabled(!checked);
     ui_sub_update->sbDay->setDisabled(!checked);
-
 }
 
 void SettingUI::closeEvent(QCloseEvent *e)

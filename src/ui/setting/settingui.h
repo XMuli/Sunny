@@ -39,6 +39,7 @@ private slots:
 
 private:
     void initUI();
+    void initSubShotrcutUI();
     void setCheckUpdateStatus();  // 自动禁用检查相关按钮
     void setServerIPStatus();     // 自动禁用代理相关控件
 

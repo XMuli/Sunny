@@ -32,7 +32,7 @@ protected:
 private:
     void initUI();
     void updateText();
-    void handlePrintScreen();
+    void handlePrintScreen(bool ctrl = false, bool alt = false, bool shift = false, bool meta = false);
 
 #ifdef Q_OS_WIN
     static HHOOK hook;

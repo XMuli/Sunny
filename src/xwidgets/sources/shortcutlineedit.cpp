@@ -1,6 +1,7 @@
 #include "shortcutlineedit.h"
 #include <QFocusEvent>
 #include <QDebug>
+#include <qapplication.h>
 
 #ifdef Q_OS_WIN
 HHOOK ShortcutLineEdit::hook = nullptr;
@@ -66,11 +67,18 @@ void ShortcutLineEdit::updateText()
     }
 }
 
-void ShortcutLineEdit::handlePrintScreen()
+void ShortcutLineEdit::handlePrintScreen(bool ctrl, bool alt, bool shift, bool meta)
 {
-    QKeySequence keySequence(Qt::Key_Print);
-    setKeySequence(keySequence);
-    emit keySequenceChanged(keySequence);
+    // 获取当前的修饰键状态
+    Qt::KeyboardModifiers modifiers = Qt::KeyboardModifier::NoModifier;
+    if (ctrl) modifiers |= Qt::ControlModifier;
+    if (alt) modifiers |= Qt::AltModifier;
+    if (shift) modifiers |= Qt::ShiftModifier;
+    if (meta) modifiers |= Qt::MetaModifier;
+
+    QKeySequence keySequence(modifiers | Qt::Key_Print);  // 构建 QKeySequence，包含修饰键和 Qt::Key_Print
+    setKeySequence(keySequence);                          // 设置 QKeySequence 到控件
+    emit keySequenceChanged(keySequence);                 // 发射带修饰键的信号
 }
 
 void ShortcutLineEdit::keyPressEvent(QKeyEvent *event)
@@ -112,9 +120,16 @@ LRESULT CALLBACK ShortcutLineEdit::LowLevelKeyboardProc(int nCode, WPARAM wParam
 {
     if (nCode == HC_ACTION) {
         KBDLLHOOKSTRUCT *pKeyboard = (KBDLLHOOKSTRUCT *)lParam;
+
+        bool ctrlPressed = GetKeyState(VK_CONTROL) & 0x8000;
+        bool altPressed = GetKeyState(VK_MENU) & 0x8000;
+        bool shiftPressed = GetKeyState(VK_SHIFT) & 0x8000;
+        bool winPressed = (GetKeyState(VK_LWIN) & 0x8000) || (GetKeyState(VK_RWIN) & 0x8000);
+
+
         if (wParam == WM_KEYDOWN && pKeyboard->vkCode == VK_SNAPSHOT) {
             if (focusedInstance) {
-                focusedInstance->handlePrintScreen();
+                focusedInstance->handlePrintScreen(ctrlPressed, altPressed, shiftPressed, winPressed);
             }
         }
     }

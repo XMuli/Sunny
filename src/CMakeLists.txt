@@ -126,10 +126,6 @@ set(src_files
     ui/tray/tray.h
     ui/tray/tray.cpp
 
-    ui/main/mainwin.h
-    ui/main/mainwin.cpp
-    ui/main/mainwin.ui
-
     ui/setting/settingui.h
     ui/setting/settingui.cpp
     ui/setting/settingui.ui

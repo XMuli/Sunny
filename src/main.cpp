@@ -1,6 +1,5 @@
 ﻿#include <QApplication>
 #include <QSystemSemaphore>
-#include "ui/main/mainwin.h"
 #include "ui/setting/settingui.h"
 #include "ui/capture/capture.h"
 #include "ui/tray/tray.h"
@@ -18,6 +17,7 @@
 #include <QTextCursor>
 #include <QFont>
 #include <QTextCharFormat>
+#include "qhotkey.h"
 
 int main(int argc, char* argv[])
 {
@@ -42,6 +42,12 @@ int main(int argc, char* argv[])
     TRAY;
     TRAY.onSetting();
     // TRAY.onCapture();
+
+    // QHotkey* m_hkCapture = new QHotkey(QString("F1"), true, qApp);
+    // QHotkey*  m_hkDelayCapture = new QHotkey(QString("F1"), true, qApp);
+
+    // qDebug() << m_hkCapture << m_hkCapture->isRegistered() << m_hkCapture->shortcut().toString();
+    // qDebug() << m_hkDelayCapture << m_hkDelayCapture->isRegistered() << m_hkCapture->shortcut().toString();
 
 
     // OcrUI ocrUI;

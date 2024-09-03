@@ -173,11 +173,11 @@ void Communication::onExtractText()
 
 void Communication::init()
 {
-    qDebug() << "m_hkCapture Is segistered:" << m_hkCapture->isRegistered()
-    << "\nm_hkDelayCapture Is segistered:" << m_hkDelayCapture->isRegistered()
-    << "\nm_hkScrollCapture Is segistered:" << m_hkScrollCapture->isRegistered()
-    << "\nm_hkExtractTextCapture Is segistered:" << m_hkExtractTextCapture->isRegistered()
-    << "\nm_hkOpenExtractText Is segistered:" << m_hkOpenExtractText->isRegistered();
+    qDebug() << "m_hkCapture Is segistered:" << m_hkCapture->isRegistered() << m_hkCapture->shortcut().toString()
+    << "\nm_hkDelayCapture Is segistered:" << m_hkDelayCapture->isRegistered() << m_hkDelayCapture->shortcut().toString()
+    << "\nm_hkScrollCapture Is segistered:" << m_hkScrollCapture->isRegistered() << m_hkScrollCapture->shortcut().toString()
+    << "\nm_hkExtractTextCapture Is segistered:" << m_hkExtractTextCapture->isRegistered() << m_hkExtractTextCapture->shortcut().toString()
+             << "\nm_hkOpenExtractText Is segistered:" << m_hkOpenExtractText->isRegistered() << m_hkOpenExtractText->shortcut().toString();
 
     connect(m_hkCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_capture); });
     connect(m_hkDelayCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_delay_capture); });

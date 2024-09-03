@@ -1,4 +1,4 @@
-#include "pinui.h"
+﻿#include "pinui.h"
 #include "ui_pinui.h"
 
 PinUI::PinUI(QWidget *parent)

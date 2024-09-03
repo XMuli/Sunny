@@ -142,7 +142,14 @@ void SettingUI::initSubShotrcutUI()
     ui_sub_shortcut->hte_extract_text_capture->setText(extract_text_capture);
     ui_sub_shortcut->hte_open_extract_text->setText(open_extract_text);
 
+    setHotkeyIconStatus(ui_sub_shortcut->lab_cpature, HotKeyType::HKT_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_delay_capture, HotKeyType::HKT_delay_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_scroll_capture, HotKeyType::HKT_scroll_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
+
     for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
+        qDebug() << "it:" << it;
         connect(it, &ShortcutLineEdit::sigKeySequenceChanged, this, &SettingUI::onKeySeqChanged);
     }
 }
@@ -237,13 +244,6 @@ void SettingUI::onKeySeqChanged(const QKeySequence &keySequence)
 {
     ShortcutLineEdit* keyEdit = qobject_cast<ShortcutLineEdit*>(sender());
     if (!keyEdit) return;
-
-    CJ_GET("shortcuts.disable").get<bool>();
-    const auto& capture = CJ_GET_QSTR("shortcuts.capture");
-    const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
-    const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
-    const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
-    const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
 
     HotKeyType type;
     QLabel *lab = nullptr;

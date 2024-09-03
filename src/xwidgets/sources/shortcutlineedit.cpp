@@ -1,4 +1,4 @@
-#include "shortcutlineedit.h"
+﻿#include "shortcutlineedit.h"
 #include <QFocusEvent>
 #include <QDebug>
 #include <qapplication.h>
@@ -37,7 +37,7 @@ void ShortcutLineEdit::setKeySequence(const QKeySequence &keySequence)
         m_keySequence = keySequence;
         updateText();
         emit sigKeySequenceChanged(m_keySequence);
-        qDebug() << "emit sigKeySequenceChanged():" << m_keySequence;
+        qDebug() << "[emit] sigKeySequenceChanged():" << m_keySequence;
     }
 }
 
@@ -83,7 +83,7 @@ void ShortcutLineEdit::handlePrintScreen(bool ctrl, bool alt, bool shift, bool m
 
 void ShortcutLineEdit::keyPressEvent(QKeyEvent *event)
 {
-    qDebug() << "ShortcutLineEdit keyPressEvent:" << event->key() << event->modifiers();
+    qDebug() << "ShortcutLineEdit keyPressEvent:" << event->text() << event->key() << event->modifiers();
     if (event->key() == Qt::Key_Backspace || event->key() == Qt::Key_Delete) {
         setKeySequence(QKeySequence()); // Clear key sequence
     } else if (event->key() == Qt::Key_Shift || event->key() == Qt::Key_Control || event->key() == Qt::Key_Alt || event->key() == Qt::Key_Meta) {

@@ -16,23 +16,29 @@ void Tray::captureShot(const HotKeyType &type)
 {
     qDebug() << "capture type:" << hotKeyTypeToString(type);
 
-    // 进入的类型
-    if (type == HotKeyType::HKT_capture  || type == HotKeyType::HKT_delay_capture  || type == HotKeyType::HKT_scroll_capture || type == HotKeyType::HKT_extract_text_capture) {
-        if (!m_capture) m_capture = new Capture();
+    if (type == HotKeyType::HKT_capture) {
+    //     if (!m_capture) m_capture = new Capture();
 
-        #ifdef Q_OS_WIN
-            m_capture->show();
-        #else
-            m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
-        #endif
+    // #ifdef Q_OS_WIN
+    //     m_capture->show();
+    // #else
+    //     m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
+    // #endif
 
         // delayAndCustomFunction();
-    } else {
-        qDebug() << "type is empty!";
-        return;
+        qDebug() << "captureShot() HKT_capture  1";
+    } else if (type == HotKeyType::HKT_delay_capture) {
+        qDebug() << "captureShot() HKT_delay_capture  2";
+    } else if (type == HotKeyType::HKT_scroll_capture) {
+        qDebug() << "captureShot() HKT_scroll_capture  3";
+    } else if (type == HotKeyType::HKT_extract_text_capture) {
+        qDebug() << "captureShot() HKT_extract_text_capture  4";
+    } else if (type == HotKeyType::HKT_open_extract_text) {
+        qDebug() << "captureShot() HKT_open_extract_text  5";
     }
 
-    if(!m_capture->isActiveWindow()) m_capture->activateWindow();
+
+    if(m_capture && !m_capture->isActiveWindow()) m_capture->activateWindow();
     // if (m_capture->actionType() == ActionType::AT_picking_detection_windows_rect)
         // m_capture->startEnumWindowsRect();
 

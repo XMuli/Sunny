@@ -4,11 +4,10 @@
 #include <QWidget>
 #include <QBoxLayout>
 
-
-
 namespace Ui {
 class SettingUI;
 class SubGeneral;
+class SubShortcut;
 class SubUpdate;
 class SubAbout;
 }
@@ -48,11 +47,10 @@ protected:
 
 private:
     Ui::SettingUI*   ui;
-    Ui::SubGeneral*  uiSubGeneral;
-    Ui::SubUpdate*   uiSubUpdate;
-    Ui::SubAbout*    uiSubAbout;
-
-
+    Ui::SubGeneral*  ui_sub_general;
+    Ui::SubShortcut* ui_sub_shortcut;
+    Ui::SubUpdate*   ui_sub_update;
+    Ui::SubAbout*    ui_sub_about;
 };
 
 #endif // SETTINGUI_H

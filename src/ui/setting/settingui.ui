@@ -29,6 +29,16 @@
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="tabShortcut">
+      <attribute name="title">
+       <string>Shortcuts</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_5">
+       <item>
+        <widget class="QWidget" name="shortcutDlg" native="true"/>
+       </item>
+      </layout>
+     </widget>
      <widget class="QWidget" name="tabUpdate">
       <attribute name="title">
        <string>Update</string>

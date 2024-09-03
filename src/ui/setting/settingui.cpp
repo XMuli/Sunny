@@ -1,6 +1,7 @@
 ﻿#include "settingui.h"
 #include "ui_settingui.h"
 #include "ui_sub_general.h"
+#include "ui_sub_shortcut.h"
 #include "ui_sub_update.h"
 #include "ui_sub_about.h"
 #include <QDir>
@@ -18,9 +19,10 @@
 SettingUI::SettingUI(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::SettingUI)
-    , uiSubGeneral(new Ui::SubGeneral)
-    , uiSubUpdate(new Ui::SubUpdate)
-    , uiSubAbout(new Ui::SubAbout)
+    , ui_sub_general(new Ui::SubGeneral)
+    , ui_sub_shortcut(new Ui::SubShortcut)
+    , ui_sub_update(new Ui::SubUpdate)
+    , ui_sub_about(new Ui::SubAbout)
 
 {
     ui->setupUi(this);
@@ -31,34 +33,39 @@ SettingUI::SettingUI(QWidget *parent)
 SettingUI::~SettingUI()
 {
     delete ui;
-    delete uiSubGeneral;
-    delete uiSubUpdate;
-    delete uiSubAbout;
+    delete ui_sub_general;
+    delete ui_sub_shortcut;
+    delete ui_sub_update;
+    delete ui_sub_about;
 }
 
 void SettingUI::initUI()
 {
 
     // 单独的 .ui 添加到 TabWidget 子对象中
-    uiSubGeneral->setupUi(ui->generalDlg);
-    uiSubUpdate->setupUi(ui->updateDlg);
-    uiSubAbout->setupUi(ui->aboutDlg);
+    ui_sub_general->setupUi(ui->generalDlg);
+    ui_sub_shortcut->setupUi(ui->shortcutDlg);
+    ui_sub_update->setupUi(ui->updateDlg);
+    ui_sub_about->setupUi(ui->aboutDlg);
 
+    // ui_sub_general
     const auto& currLanguage = CJ_GET_QSTR("general.language");
     const auto& languages = languageMap();
-    for (const auto& it : languages) uiSubGeneral->cbbLanguage->addItem(it.first, it.second);
-    uiSubGeneral->cbbLanguage->setCurrentText(currLanguage);
-    uiSubGeneral->btnFont->setText(CJ_GET_QSTR("general.font"));
-    uiSubGeneral->cbAutostart->setChecked(CJ_GET("general.autostart").get<bool>());
-    uiSubGeneral->btnFont->resize(uiSubGeneral->cbbLanguage->size());
+    for (const auto& it : languages) ui_sub_general->cbbLanguage->addItem(it.first, it.second);
+    ui_sub_general->cbbLanguage->setCurrentText(currLanguage);
+    ui_sub_general->btnFont->setText(CJ_GET_QSTR("general.font"));
+    ui_sub_general->cbAutostart->setChecked(CJ_GET("general.autostart").get<bool>());
+    ui_sub_general->btnFont->resize(ui_sub_general->cbbLanguage->size());
 
+    // ui_sub_shortcut
 
+    // ui_sub_update
     const auto& enable_auto_check = CJ_GET("update.enable_auto_check").get<bool>();
     const auto& join_inside = CJ_GET("update.join_inside").get<bool>();
     const auto& day = CJ_GET("update.day").get<int>();
-    uiSubUpdate->cbAutoCheckUpdate->setChecked(enable_auto_check);
-    uiSubUpdate->cbJoinInsiderProgram->setChecked(join_inside);
-    uiSubUpdate->sbDay->setValue(day);
+    ui_sub_update->cbAutoCheckUpdate->setChecked(enable_auto_check);
+    ui_sub_update->cbJoinInsiderProgram->setChecked(join_inside);
+    ui_sub_update->sbDay->setValue(day);
     setCheckUpdateStatus();
 
     const auto& proxyType = CJ_GET("update.porxy.type").get<int>();
@@ -66,16 +73,16 @@ void SettingUI::initUI()
     const auto& port = CJ_GET("update.porxy.port").get<int>();
     const auto& url_down = CJ_GET_QSTR("update.porxy.url_down");
 
-    uiSubUpdate->cbbProxyType->addItem(tr("No Proxy"), QVariant::fromValue(VersionUpdater::NoProxy));
-    uiSubUpdate->cbbProxyType->addItem(tr("System Proxy"), QVariant::fromValue(VersionUpdater::SystemProxy));
-    uiSubUpdate->cbbProxyType->addItem("HTTP", QVariant::fromValue(VersionUpdater::HttpProxy));
-    uiSubUpdate->cbbProxyType->addItem("SOCKS5", QVariant::fromValue(VersionUpdater::Socks5Proxy));
-    uiSubUpdate->cbbProxyType->setCurrentIndex(proxyType);
-    uiSubUpdate->leIP->setText(server);
-    uiSubUpdate->sbPort->setValue(port);
+    ui_sub_update->cbbProxyType->addItem(tr("No Proxy"), QVariant::fromValue(VersionUpdater::NoProxy));
+    ui_sub_update->cbbProxyType->addItem(tr("System Proxy"), QVariant::fromValue(VersionUpdater::SystemProxy));
+    ui_sub_update->cbbProxyType->addItem("HTTP", QVariant::fromValue(VersionUpdater::HttpProxy));
+    ui_sub_update->cbbProxyType->addItem("SOCKS5", QVariant::fromValue(VersionUpdater::Socks5Proxy));
+    ui_sub_update->cbbProxyType->setCurrentIndex(proxyType);
+    ui_sub_update->leIP->setText(server);
+    ui_sub_update->sbPort->setValue(port);
     setServerIPStatus();
     // 设置进度条的样式表
-    uiSubUpdate->progressBar->setStyleSheet(
+    ui_sub_update->progressBar->setStyleSheet(
         "QProgressBar#progressBar {"
         "    border: none;"
         "    background: rgb(54, 54, 54);"
@@ -88,31 +95,30 @@ void SettingUI::initUI()
         "    border-radius: 4px;"
         "}"
         );
-    uiSubUpdate->downProgessDlg->hide();
-
+    ui_sub_update->downProgessDlg->hide();
 
 #if defined(Q_OS_MACOS)
-    uiSubGeneral->cbAutostart->hide();
+    ui_sub_general->cbAutostart->hide();
 #endif
 
     // sub_general.ui
     onLanguageChanged("");
-    connect(uiSubGeneral->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingUI::onLanguageChanged);
-    connect(uiSubGeneral->btnFont, &QPushButton::released, this, &SettingUI::onFontChanged);
-    connect(uiSubGeneral->cbAutostart, &QCheckBox::clicked, this, &SettingUI::onAutostart);
+    connect(ui_sub_general->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingUI::onLanguageChanged);
+    connect(ui_sub_general->btnFont, &QPushButton::released, this, &SettingUI::onFontChanged);
+    connect(ui_sub_general->cbAutostart, &QCheckBox::clicked, this, &SettingUI::onAutostart);
     // sub_update.ui
-    connect(uiSubUpdate->cbAutoCheckUpdate, &QCheckBox::clicked, this, &SettingUI::onAutoCheckUpdateClicked);
-    connect(uiSubUpdate->sbDay, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onDayValueChanged);
-    connect(uiSubUpdate->cbJoinInsiderProgram, &QCheckBox::clicked, this, &SettingUI::onJoinInsiderProgramToggled);
+    connect(ui_sub_update->cbAutoCheckUpdate, &QCheckBox::clicked, this, &SettingUI::onAutoCheckUpdateClicked);
+    connect(ui_sub_update->sbDay, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onDayValueChanged);
+    connect(ui_sub_update->cbJoinInsiderProgram, &QCheckBox::clicked, this, &SettingUI::onJoinInsiderProgramToggled);
 
-    connect(uiSubUpdate->cbbProxyType, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::setServerIPStatus);
-    connect(uiSubUpdate->cbbProxyType, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onSetProxy);
-    connect(uiSubUpdate->leIP, &QLineEdit::editingFinished, this, &SettingUI::onSetProxy);
-    connect(uiSubUpdate->sbPort, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onSetProxy);
-    connect(uiSubUpdate->btnTest, &QPushButton::released, this, &SettingUI::onTestReleased);
-    connect(uiSubUpdate->btnCheckUpdate, &QPushButton::released, this, &SettingUI::onCheckUpdateReleased);
+    connect(ui_sub_update->cbbProxyType, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::setServerIPStatus);
+    connect(ui_sub_update->cbbProxyType, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onSetProxy);
+    connect(ui_sub_update->leIP, &QLineEdit::editingFinished, this, &SettingUI::onSetProxy);
+    connect(ui_sub_update->sbPort, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onSetProxy);
+    connect(ui_sub_update->btnTest, &QPushButton::released, this, &SettingUI::onTestReleased);
+    connect(ui_sub_update->btnCheckUpdate, &QPushButton::released, this, &SettingUI::onCheckUpdateReleased);
     // sub_about.ui
-    connect(uiSubAbout->btnLicenses, &QPushButton::released, this, &SettingUI::onLicensesRelease);
+    connect(ui_sub_about->btnLicenses, &QPushButton::released, this, &SettingUI::onLicensesRelease);
 
     connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingUI::onDownloadProgress);
 
@@ -120,17 +126,17 @@ void SettingUI::initUI()
 
 void SettingUI::setCheckUpdateStatus()
 {
-    bool checked = uiSubUpdate->cbAutoCheckUpdate->isChecked();
-    uiSubUpdate->cbJoinInsiderProgram->setDisabled(!checked);
-    uiSubUpdate->sbDay->setDisabled(!checked);
+    bool checked = ui_sub_update->cbAutoCheckUpdate->isChecked();
+    ui_sub_update->cbJoinInsiderProgram->setDisabled(!checked);
+    ui_sub_update->sbDay->setDisabled(!checked);
 
 }
 
 void SettingUI::closeEvent(QCloseEvent *e)
 {
-    uiSubUpdate->labDown->setText("");
-    uiSubUpdate->progressBar->setValue(0);
-    uiSubUpdate->downProgessDlg->setVisible(false);
+    ui_sub_update->labDown->setText("");
+    ui_sub_update->progressBar->setValue(0);
+    ui_sub_update->downProgessDlg->setVisible(false);
     CJ.onSyncToFile();
     QWidget::closeEvent(e);
 }
@@ -138,15 +144,15 @@ void SettingUI::closeEvent(QCloseEvent *e)
 void SettingUI::onLanguageChanged(const QString &arg1)
 {
     COMM.loadTranslation(arg1);
-    uiSubGeneral->retranslateUi(this);
-    uiSubUpdate->retranslateUi(this);
-    uiSubAbout->retranslateUi(this);
+    ui_sub_general->retranslateUi(this);
+    ui_sub_update->retranslateUi(this);
+    ui_sub_about->retranslateUi(this);
     ui->retranslateUi(this);  // fix: 在 uiSubXxx 后面，i18n 被刷新为 Form
 
-    uiSubGeneral->btnFont->setText(CJ_GET_QSTR("general.font")); // fix: 切换语言后会被刷新掉
-    uiSubAbout->labProject->setText(QString("%1").arg(XPROJECT_NAME));
-    uiSubAbout->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
-    uiSubAbout->labVersion->setText(tr("Version %1 (%2) - %3 %4").arg(XPROJECT_VERSION).arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
+    ui_sub_general->btnFont->setText(CJ_GET_QSTR("general.font")); // fix: 切换语言后会被刷新掉
+    ui_sub_about->labProject->setText(QString("%1").arg(XPROJECT_NAME));
+    ui_sub_about->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
+    ui_sub_about->labVersion->setText(tr("Version %1 (%2) - %3 %4").arg(XPROJECT_VERSION).arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
 
     CJ_SET("general.language", arg1.toStdString());
 }
@@ -154,13 +160,13 @@ void SettingUI::onLanguageChanged(const QString &arg1)
 void SettingUI::onFontChanged()
 {
     bool ok = false;
-    const auto fontFamily = uiSubGeneral->btnFont->text();
+    const auto fontFamily = ui_sub_general->btnFont->text();
     QFont font = QFontDialog::getFont(&ok, QFont(fontFamily.split(',').at(0)), this, tr("Select Font"));
     if (!ok) return;
 
     QString text = QString("%1,%2").arg(font.family()).arg(font.pointSize());
     COMM.setAppFont(text);
-    uiSubGeneral->btnFont->setText(text);
+    ui_sub_general->btnFont->setText(text);
 
     CJ_SET("general.font", text.toStdString());
     qDebug("当前选择的字体是[%s]-是否加粗[%d]-是否倾斜[%d]-字号[%d]", font.family().toUtf8().data(), font.bold(), font.italic(), font.pointSize());
@@ -216,9 +222,9 @@ void SettingUI::onJoinInsiderProgramToggled(bool checked)
 // 0-NoProxy  1-SystemProxy,  2-HTTPS  3-SOCKET5
 void SettingUI::onSetProxy()
 {
-    VersionUpdater::ProxyType proxyType = uiSubUpdate->cbbProxyType->currentData().value<VersionUpdater::ProxyType>();
-    QString ip = uiSubUpdate->leIP->text();
-    int port = uiSubUpdate->sbPort->value();
+    VersionUpdater::ProxyType proxyType = ui_sub_update->cbbProxyType->currentData().value<VersionUpdater::ProxyType>();
+    QString ip = ui_sub_update->leIP->text();
+    int port = ui_sub_update->sbPort->value();
 
     COMM.verUpdate()->setProxy(proxyType, ip, port);
     setServerIPStatus();
@@ -229,10 +235,10 @@ void SettingUI::onSetProxy()
 
 void SettingUI::setServerIPStatus()
 {
-    VersionUpdater::ProxyType proxyType = uiSubUpdate->cbbProxyType->currentData().value<VersionUpdater::ProxyType>();
+    VersionUpdater::ProxyType proxyType = ui_sub_update->cbbProxyType->currentData().value<VersionUpdater::ProxyType>();
     bool disable = (proxyType == VersionUpdater::NoProxy || proxyType == VersionUpdater::SystemProxy) ? true : false;
-    uiSubUpdate->leIP->setDisabled(disable);
-    uiSubUpdate->sbPort->setDisabled(disable);
+    ui_sub_update->leIP->setDisabled(disable);
+    ui_sub_update->sbPort->setDisabled(disable);
 }
 
 void SettingUI::onTestReleased()
@@ -247,8 +253,8 @@ void SettingUI::onTestReleased()
 
 void SettingUI::onDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
 {
-    if (!uiSubUpdate->downProgessDlg->isVisible())
-        uiSubUpdate->downProgessDlg->setVisible(true);
+    if (!ui_sub_update->downProgessDlg->isVisible())
+        ui_sub_update->downProgessDlg->setVisible(true);
 
     int progress = 0;
     if (bytesTotal > 0) {
@@ -260,8 +266,8 @@ void SettingUI::onDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
 
     const QString name = COMM.verUpdate()->property("down_file_name").toString();
     QString text = QString("%1: %2/%3").arg(name).arg(bytesReceived).arg(bytesTotal);
-    uiSubUpdate->labDown->setText(text);
-    uiSubUpdate->progressBar->setValue(progress);
+    ui_sub_update->labDown->setText(text);
+    ui_sub_update->progressBar->setValue(progress);
 }
 
 void SettingUI::onCheckUpdateReleased()

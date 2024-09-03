@@ -61,6 +61,8 @@ set(xwidgets_files
     xwidgets/include/verlinewithspace.h
     xwidgets/include/xtextedit.h
     xwidgets/include/imageview.h
+    xwidgets/include/shortcutlineedit.h
+
 
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
@@ -73,6 +75,7 @@ set(xwidgets_files
     xwidgets/sources/verlinewithspace.cpp
     xwidgets/sources/xtextedit.cpp
     xwidgets/sources/imageview.cpp
+    xwidgets/sources/shortcutlineedit.cpp
 )
 
 set(src_files
@@ -133,6 +136,7 @@ set(src_files
     ui/setting/sub_general.ui
     ui/setting/sub_update.ui
     ui/setting/sub_about.ui
+    ui/setting/sub_shortcut.ui
 
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片

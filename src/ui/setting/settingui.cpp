@@ -123,6 +123,8 @@ void SettingUI::initUI()
 
     connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingUI::onDownloadProgress);
 
+    connect(&COMM, &Communication::sigLanguageChange, this, [this]() { ui->retranslateUi(this);});
+
 }
 
 void SettingUI::initSubShotrcutUI()
@@ -131,11 +133,26 @@ void SettingUI::initSubShotrcutUI()
     const auto& capture = CJ_GET_QSTR("shortcuts.capture");
     const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
     const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
-    const auto& extract_text = CJ_GET_QSTR("shortcuts.extract_text");
+    const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
+    const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
+
     ui_sub_shortcut->hte_cpature->setText(capture);
     ui_sub_shortcut->hte_delay_capture->setText(delay_capture);
     ui_sub_shortcut->hte_scroll_capture->setText(scroll_capture);
-    ui_sub_shortcut->hte_extract_text->setText(extract_text);
+    ui_sub_shortcut->hte_extract_text_capture->setText(extract_text_capture);
+    ui_sub_shortcut->hte_open_extract_text->setText(open_extract_text);
+
+    for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
+        connect(it, &ShortcutLineEdit::sigKeySequenceChanged, this, &SettingUI::onKeySeqChanged);
+    }
+}
+
+void SettingUI::setHotkeyIconStatus(QLabel *lab, const HotKeyType &type)
+{
+    if (!lab) return;
+    const QString& t = COMM.shortcutStatus(type) ? "correct" : "error";
+    const QString& path = QString(":/images/shortcut_widget/%1.svg").arg(t);
+    lab->setPixmap(QPixmap(path));
 }
 
 void SettingUI::setCheckUpdateStatus()
@@ -214,6 +231,52 @@ void SettingUI::onAutostart(bool checked)
 #endif
 
     CJ_SET("general.autostart", checked);
+}
+
+void SettingUI::onKeySeqChanged(const QKeySequence &keySequence)
+{
+    ShortcutLineEdit* keyEdit = qobject_cast<ShortcutLineEdit*>(sender());
+    if (!keyEdit) return;
+
+    CJ_GET("shortcuts.disable").get<bool>();
+    const auto& capture = CJ_GET_QSTR("shortcuts.capture");
+    const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
+    const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
+    const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
+    const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
+
+    HotKeyType type;
+    QLabel *lab = nullptr;
+    QString  name;
+    if (keyEdit == ui_sub_shortcut->hte_cpature) {
+        type = HotKeyType::HKT_capture;
+        name = "shortcuts.capture";
+        lab = ui_sub_shortcut->lab_cpature;
+    } else if (keyEdit == ui_sub_shortcut->hte_delay_capture) {
+        type = HotKeyType::HKT_delay_capture;
+        name = "shortcuts.delay_capture";
+        lab = ui_sub_shortcut->lab_delay_capture;
+    } else if (keyEdit == ui_sub_shortcut->hte_scroll_capture) {
+        type = HotKeyType::HKT_scroll_capture;
+        name = "shortcuts.scroll_capture";
+        lab = ui_sub_shortcut->lab_scroll_capture;
+    } else if (keyEdit == ui_sub_shortcut->hte_extract_text_capture) {
+        type = HotKeyType::HKT_extract_text_capture;
+        name = "shortcuts.extract_text_capture";
+        lab = ui_sub_shortcut->lab_extract_text_capture;
+    } else if (keyEdit == ui_sub_shortcut->hte_open_extract_text) {
+        type = HotKeyType::HKT_open_extract_text;
+        name = "hortcuts.open_extract_text";
+        lab = ui_sub_shortcut->lab_open_extract_text;
+    } else {
+        qDebug() << "keyEdit does not any know XKeySequenceEdit object!";
+    }
+
+    const bool& resetOK = COMM.resetShortcut(keySequence, type);
+
+    if (keySequence.isEmpty()) return;  // delete 按键，会将之前也热键取消掉
+    if (resetOK) CJ.setKeyValue(name, keySequence.toString().toStdString());
+    setHotkeyIconStatus(lab, type);
 }
 
 void SettingUI::onAutoCheckUpdateClicked(bool checked)

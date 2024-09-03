@@ -84,10 +84,15 @@ void Communication::setAppFont(const QString &font)
 
 Communication::Communication(QObject *parent)
     : QObject(parent)
+    , m_hkCapture(new QHotkey(CJ_GET_QSTR("shortcuts.capture"), true, qApp))              //The hotkey will be automatically registered
+    , m_hkDelayCapture(new QHotkey(CJ_GET_QSTR("shortcuts.delay_capture"), true, qApp))
+    , m_hkScrollCapture(new QHotkey(CJ_GET_QSTR("shortcuts.scroll_capture"), true, qApp))
+    , m_hkExtractTextCapture(new QHotkey(CJ_GET_QSTR("shortcuts.extract_text_capture"), true, qApp))
+    , m_hkOpenExtractText(new QHotkey(CJ_GET_QSTR("shortcuts.open_extract_text"), true, qApp))
     , m_verUpdate(new VersionUpdater(QString(XPROJECT_VERSION), this))
     , m_ocrUI(nullptr)
 {
-
+    init();
 }
 
 Communication::~Communication()
@@ -108,11 +113,77 @@ void Communication::extractTextLoadImage(const QPixmap &pix)
     m_ocrUI->setRightText("");
 }
 
+bool Communication::resetShortcut(const QKeySequence &keySequence, const HotKeyType &type)
+{
+    bool ret = false;
+    QHotkey* hk = nullptr;
+    if (type == HotKeyType::HKT_capture) {
+        hk = m_hkCapture;
+    } else if (type == HotKeyType::HKT_delay_capture) {
+        hk = m_hkDelayCapture;
+    } else if (type == HotKeyType::HKT_scroll_capture) {
+        hk = m_hkScrollCapture;
+    } else if (type == HotKeyType::HKT_extract_text_capture) {
+        hk = m_hkExtractTextCapture;
+    } else if (type == HotKeyType::HKT_open_extract_text) {
+        hk = m_hkOpenExtractText;
+    } else {
+        qDebug() << QString("type %1 resetShortcut is empty!").arg(hotKeyTypeToString(type));
+        return ret;
+    }
+
+    hk->resetShortcut();
+    if (keySequence.isEmpty()) return true;  // delete 按键，会将之前也热键取消掉
+    hk->setShortcut(keySequence, true);
+    ret = hk->isRegistered();
+
+    qDebug() << "type:" << hotKeyTypeToString(type) << "keySequence:" << keySequence.toString() << "hk->isRegistered():" << ret;
+    return ret;
+}
+
+bool Communication::shortcutStatus(const HotKeyType &type) const
+{
+    bool ret = false;
+    QHotkey* hk = nullptr;
+    if (type == HotKeyType::HKT_capture) {
+        hk = m_hkCapture;
+    } else if (type == HotKeyType::HKT_delay_capture) {
+        hk = m_hkDelayCapture;
+    } else if (type == HotKeyType::HKT_scroll_capture) {
+        hk = m_hkScrollCapture;
+    } else if (type == HotKeyType::HKT_extract_text_capture) {
+        hk = m_hkExtractTextCapture;
+    } else if (type == HotKeyType::HKT_open_extract_text) {
+        hk = m_hkOpenExtractText;
+    } else {
+        qDebug() << QString("type %1 resetShortcut is empty!").arg(hotKeyTypeToString(type));
+        return ret;
+    }
+
+    return hk->isRegistered();
+}
+
 void Communication::onExtractText()
 {
     if (!m_ocrUI) m_ocrUI = new OcrUI();
     m_ocrUI->show();
     m_ocrUI->isActiveWindow();
+}
+
+
+void Communication::init()
+{
+    qDebug() << "m_hkCapture Is segistered:" << m_hkCapture->isRegistered()
+    << "\nm_hkDelayCapture Is segistered:" << m_hkDelayCapture->isRegistered()
+    << "\nm_hkScrollCapture Is segistered:" << m_hkScrollCapture->isRegistered()
+    << "\nm_hkExtractTextCapture Is segistered:" << m_hkExtractTextCapture->isRegistered()
+    << "\nm_hkOpenExtractText Is segistered:" << m_hkOpenExtractText->isRegistered();
+
+    connect(m_hkCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_capture); });
+    connect(m_hkDelayCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_delay_capture); });
+    connect(m_hkScrollCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_scroll_capture); });
+    connect(m_hkExtractTextCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_extract_text_capture); });
+    connect(m_hkOpenExtractText, &QHotkey::activated, this, &Communication::onExtractText);
 }
 
 
@@ -132,12 +203,12 @@ QString hotKeyTypeToString(const HotKeyType &hotKeyType)
         return "HKT_capture";
     case HotKeyType::HKT_delay_capture:
         return "HKT_delay_capture";
-    case HotKeyType::HKT_custom_capture:
-        return "HKT_custom_capture";
-    case HotKeyType::HKT_ocr_capture:
-        return "HKT_ocr_capture";
-    case HotKeyType::HKT_image_transltae_capture:
-        return "HKT_image_transltae_capture";
+    case HotKeyType::HKT_scroll_capture:
+        return "HKT_scroll_capture";
+    case HotKeyType::HKT_extract_text_capture:
+        return "HKT_extract_text_capture";
+    // case HotKeyType::HKT_image_transltae_capture:
+    //     return "HKT_image_transltae_capture";
     default:
         return "Unknown";
     }

@@ -12,8 +12,32 @@
 #include "communication.h"
 #include "configjson.h"
 
-void Tray::scrnShot()
+void Tray::captureShot(const HotKeyType &type)
 {
+    qDebug() << "capture type:" << hotKeyTypeToString(type);
+
+    // 进入的类型
+    if (type == HotKeyType::HKT_capture  || type == HotKeyType::HKT_delay_capture  || type == HotKeyType::HKT_scroll_capture || type == HotKeyType::HKT_extract_text_capture) {
+        if (!m_capture) m_capture = new Capture();
+
+        #ifdef Q_OS_WIN
+            m_capture->show();
+        #else
+            m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
+        #endif
+
+        // delayAndCustomFunction();
+    } else {
+        qDebug() << "type is empty!";
+        return;
+    }
+
+    if(!m_capture->isActiveWindow()) m_capture->activateWindow();
+    // if (m_capture->actionType() == ActionType::AT_picking_detection_windows_rect)
+        // m_capture->startEnumWindowsRect();
+
+    // if (isSendUserData())
+        // m_dbAnalytics.sendData(hotKeyTypeToString(type).toStdString().data());
 }
 
 void Tray::setAppFont(const QString &tFont)

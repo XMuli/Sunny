@@ -3,6 +3,8 @@
 
 #include <QWidget>
 #include <QBoxLayout>
+#include <QLabel>
+#include "communication.h"
 
 namespace Ui {
 class SettingUI;
@@ -25,6 +27,8 @@ private slots:
     void onLanguageChanged(const QString &arg1);
     void onFontChanged();
     void onAutostart(bool checked);
+    // sub_shortcut.ui
+    void onKeySeqChanged(const QKeySequence &keySequence);
     // sub_update.ui
     void onAutoCheckUpdateClicked(bool checked);
     void onDayValueChanged(int arg1);
@@ -40,8 +44,12 @@ private slots:
 private:
     void initUI();
     void initSubShotrcutUI();
+
+    void setHotkeyIconStatus(QLabel * lab, const HotKeyType &type);
+
     void setCheckUpdateStatus();  // 自动禁用检查相关按钮
     void setServerIPStatus();     // 自动禁用代理相关控件
+
 
 protected:
     void closeEvent(QCloseEvent *e) override;

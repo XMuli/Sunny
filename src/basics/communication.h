@@ -9,6 +9,7 @@
 #include <QObject>
 #include <QString>
 #include <QPointer>
+#include "qhotkey.h"
 #include "../process/network/version_updater/versionupdater.h"
 #include "../ui/capture/ocr/ocrui.h"
 
@@ -17,10 +18,10 @@
 
 enum class HotKeyType{
     HKT_capture,                    // 正常的立刻截图，不会有任何预设
-    HKT_delay_capture,              // 延迟    截图: 计时器 + HKT_capture 截图效果   （会受 custom_size_enable & custom_dealy 影响， [会无视] topleft_enable size_enable 的状态）
-    HKT_custom_capture,             // 自定义  截图: 计时器 + 预设的窗口等大小 截图  （会受 custom_size_enable & custom_dealy & topleft_enable & size_enable 的影响）
-    HKT_ocr_capture,                // OCR    截图:
-    HKT_image_transltae_capture     // 图片翻译截图:
+    HKT_delay_capture,              // 延迟    截图: 计时器 + HKT_capture 截图效果
+    HKT_scroll_capture,             // 滚动    截图
+    HKT_extract_text_capture,       // OCR    截图:
+    HKT_open_extract_text           // 打开 OCR 窗口
 };
 
 
@@ -39,6 +40,8 @@ public:
     QPointer<VersionUpdater> verUpdate() const;
     void extractTextLoadImage(const QPixmap& pix);  // OCRUI 导入具体识别图片
 
+    bool resetShortcut(const QKeySequence &keySequence, const HotKeyType& type);
+    bool shortcutStatus(const HotKeyType& type) const ;
 
 public slots:
     void onExtractText();
@@ -48,6 +51,9 @@ signals:
     void sigShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs); // 系统消息通知
 
 private:
+    void init();
+
+private:
     explicit Communication(QObject *parent = nullptr);
     virtual ~Communication();
     Communication(const Communication&) = delete;
@@ -55,6 +61,12 @@ private:
     Communication(Communication&&) = delete;
     Communication& operator=(Communication&&) = delete;
 
+private:
+    QHotkey*                  m_hkCapture;
+    QHotkey*                  m_hkDelayCapture;
+    QHotkey*                  m_hkScrollCapture;
+    QHotkey*                  m_hkExtractTextCapture;
+    QHotkey*                  m_hkOpenExtractText;
     QPointer<VersionUpdater>  m_verUpdate;
     QPointer<OcrUI>           m_ocrUI;     // tray 和 工具栏都需要，故放此
 };

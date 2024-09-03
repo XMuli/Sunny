@@ -21,7 +21,7 @@ public:
     QKeySequence keySequence() const;
 
 signals:
-    void keySequenceChanged(const QKeySequence &keySequence);
+    void sigKeySequenceChanged(const QKeySequence &keySequence);
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;

@@ -29,35 +29,8 @@
    <item>
     <widget class="QWidget" name="widget" native="true">
      <layout class="QGridLayout" name="gridLayout">
-      <item row="0" column="0">
-       <widget class="QLabel" name="label">
-        <property name="text">
-         <string>Cpature:</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="1">
-       <widget class="ShortcutLineEdit" name="hte_cpature"/>
-      </item>
-      <item row="0" column="2">
-       <widget class="QToolButton" name="tb_cpature">
-        <property name="autoFillBackground">
-         <bool>false</bool>
-        </property>
-        <property name="text">
-         <string notr="true"/>
-        </property>
-        <property name="icon">
-         <iconset resource="../../resources/resources.qrc">
-          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
-        </property>
-        <property name="autoRepeat">
-         <bool>false</bool>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
-        </property>
-       </widget>
+      <item row="1" column="1">
+       <widget class="ShortcutLineEdit" name="hte_delay_capture"/>
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="label_2">
@@ -66,25 +39,25 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="1">
-       <widget class="ShortcutLineEdit" name="hte_delay_capture"/>
-      </item>
-      <item row="1" column="2" rowspan="2">
-       <widget class="QToolButton" name="tb_delay_capture">
+      <item row="4" column="0">
+       <widget class="QLabel" name="label_3">
         <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset resource="../../resources/resources.qrc">
-          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
+         <string>Extract text capture:</string>
         </property>
        </widget>
       </item>
       <item row="2" column="1" rowspan="2">
        <widget class="ShortcutLineEdit" name="hte_scroll_capture"/>
+      </item>
+      <item row="0" column="0">
+       <widget class="QLabel" name="label">
+        <property name="text">
+         <string>Cpature:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="ShortcutLineEdit" name="hte_extract_text_capture"/>
       </item>
       <item row="3" column="0">
        <widget class="QLabel" name="label_4">
@@ -93,40 +66,74 @@
         </property>
        </widget>
       </item>
-      <item row="3" column="2">
-       <widget class="QToolButton" name="tb_scroll_capture">
+      <item row="0" column="1">
+       <widget class="ShortcutLineEdit" name="hte_cpature"/>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="label_5">
+        <property name="text">
+         <string>Open extract text:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="ShortcutLineEdit" name="hte_open_extract_text"/>
+      </item>
+      <item row="0" column="2">
+       <widget class="QLabel" name="lab_cpature">
         <property name="text">
          <string notr="true"/>
         </property>
-        <property name="icon">
-         <iconset resource="../../resources/resources.qrc">
-          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
+        <property name="pixmap">
+         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
         </property>
-        <property name="autoRaise">
+        <property name="scaledContents">
          <bool>true</bool>
         </property>
        </widget>
       </item>
-      <item row="4" column="0">
-       <widget class="QLabel" name="label_3">
-        <property name="text">
-         <string>Extract text:</string>
-        </property>
-       </widget>
-      </item>
-      <item row="4" column="1">
-       <widget class="ShortcutLineEdit" name="hte_extract_text"/>
-      </item>
-      <item row="4" column="2">
-       <widget class="QToolButton" name="tb_extract_text">
+      <item row="1" column="2">
+       <widget class="QLabel" name="lab_delay_capture">
         <property name="text">
          <string notr="true"/>
         </property>
-        <property name="icon">
-         <iconset resource="../../resources/resources.qrc">
-          <normaloff>:/images/shortcut_widget/correct.svg</normaloff>:/images/shortcut_widget/correct.svg</iconset>
+        <property name="pixmap">
+         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
         </property>
-        <property name="autoRaise">
+        <property name="scaledContents">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="2">
+       <widget class="QLabel" name="lab_scroll_capture">
+        <property name="text">
+         <string notr="true"/>
+        </property>
+        <property name="pixmap">
+         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="2">
+       <widget class="QLabel" name="lab_extract_text_capture">
+        <property name="text">
+         <string notr="true"/>
+        </property>
+        <property name="pixmap">
+         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="2">
+       <widget class="QLabel" name="lab_open_extract_text">
+        <property name="text">
+         <string notr="true"/>
+        </property>
+        <property name="pixmap">
+         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+        </property>
+        <property name="scaledContents">
          <bool>true</bool>
         </property>
        </widget>

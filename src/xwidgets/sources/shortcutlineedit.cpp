@@ -36,8 +36,8 @@ void ShortcutLineEdit::setKeySequence(const QKeySequence &keySequence)
     if (m_keySequence != keySequence) {
         m_keySequence = keySequence;
         updateText();
-        emit keySequenceChanged(m_keySequence);
-        qDebug() << "emit keySequenceChanged():" << m_keySequence;
+        emit sigKeySequenceChanged(m_keySequence);
+        qDebug() << "emit sigKeySequenceChanged():" << m_keySequence;
     }
 }
 
@@ -78,11 +78,12 @@ void ShortcutLineEdit::handlePrintScreen(bool ctrl, bool alt, bool shift, bool m
 
     QKeySequence keySequence(modifiers | Qt::Key_Print);  // 构建 QKeySequence，包含修饰键和 Qt::Key_Print
     setKeySequence(keySequence);                          // 设置 QKeySequence 到控件
-    emit keySequenceChanged(keySequence);                 // 发射带修饰键的信号
+    emit sigKeySequenceChanged(keySequence);                 // 发射带修饰键的信号
 }
 
 void ShortcutLineEdit::keyPressEvent(QKeyEvent *event)
 {
+    qDebug() << "ShortcutLineEdit keyPressEvent:" << event->key() << event->modifiers();
     if (event->key() == Qt::Key_Backspace || event->key() == Qt::Key_Delete) {
         setKeySequence(QKeySequence()); // Clear key sequence
     } else if (event->key() == Qt::Key_Shift || event->key() == Qt::Key_Control || event->key() == Qt::Key_Alt || event->key() == Qt::Key_Meta) {

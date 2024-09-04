@@ -1132,7 +1132,7 @@ void Capture::showCustomWidget(QWidget *w)
                                    || m_actType == ActionType::AT_move_picked_rect
                                    || m_actType == ActionType::AT_stretch_picked_rect;
 
-        if (m_node.pickedRect.isEmpty() || !needChangePos) return; // 此时选中框不能为空
+        if (m_node.absoluteRect.isEmpty() || !needChangePos) return; // 此时选中框不能为空
 
         pt = customWidgetShowPositionRule(CustomWidgetType::CWT_tools_bar);
         w->move(pt);
@@ -1164,7 +1164,6 @@ QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
         bool bTranspose = false;  // 适当时需要翻转对调两个 bar 的位置
 
         const auto& rt = property("pick_rect").toRect();
-
         const  QRect& absRt = rt.isValid() ? rt : m_node.absoluteRect;
         const int barWidth = size.width(); // Horizontal 模式使用这个体验更佳
         if(absRt.bottom() + m_bar->height() + space <= currScrnRect(mapToGlobal(absRt.bottomRight())).bottom()) {  // 右底部外侧

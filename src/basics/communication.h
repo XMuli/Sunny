@@ -42,13 +42,14 @@ public:
 
     bool resetShortcut(const QKeySequence &keySequence, const HotKeyType& type);
     bool shortcutStatus(const HotKeyType& type) const ;
+    void checkAllShortcutStatus();
 
 public slots:
     void onExtractText();
 
 signals:
     void sigLanguageChange(const QString qmFile);
-    void sigShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs); // 系统消息通知
+    void sigShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs = 10*1000); // 系统消息通知
 
 private:
     void init();

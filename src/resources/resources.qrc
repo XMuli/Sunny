@@ -72,5 +72,7 @@
         <file>images/shortcut_widget/error.svg</file>
         <file>images/shortcut_widget/information.svg</file>
         <file>images/shortcut_widget/warning.svg</file>
+        <file>logo/logo_colours.svg</file>
+        <file>logo/logo_achromatic.svg</file>
     </qresource>
 </RCC>

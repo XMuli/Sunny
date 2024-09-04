@@ -17,13 +17,13 @@ void Tray::captureShot(const HotKeyType &type)
     qDebug() << "capture type:" << hotKeyTypeToString(type);
 
     if (type == HotKeyType::HKT_capture) {
-    //     if (!m_capture) m_capture = new Capture();
+        if (!m_capture) m_capture = new Capture();
 
-    // #ifdef Q_OS_WIN
-    //     m_capture->show();
-    // #else
-    //     m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
-    // #endif
+        #ifdef Q_OS_WIN
+            m_capture->show();
+        #else
+            m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
+        #endif
 
         // delayAndCustomFunction();
         qDebug() << "captureShot() HKT_capture  1";
@@ -114,6 +114,7 @@ void Tray::initUI()
     connect(qApp, &QCoreApplication::aboutToQuit, m_trayIcon, &QSystemTrayIcon::hide);
 #endif
 
+    COMM.checkAllShortcutStatus();
     if (CJ_GET("about.first_run").get<bool>()) {
         emit COMM.sigShowSystemMessagebox(tr("%1 is runing").arg(XPROJECT_NAME), tr("You can control it via the tray icon."), 10 * 1000);
         CJ_SET("about.first_run", false);
@@ -149,7 +150,7 @@ void Tray::onRestart()
 
 void Tray::onShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs)
 {
-    m_trayIcon->showMessage(title, msg, QIcon(":/logo/logo.svg"), msecs);
+    m_trayIcon->showMessage(title, msg, QIcon(":/logo/logo_colours.svg"), msecs);
 }
 
 void Tray::onTrayIcon(QSystemTrayIcon::ActivationReason reason)

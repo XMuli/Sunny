@@ -115,10 +115,13 @@
          <string/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/logo/logo.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/logo/logo_colours.svg</pixmap>
         </property>
         <property name="scaledContents">
          <bool>true</bool>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignmentFlag::AlignCenter</set>
         </property>
        </widget>
       </item>

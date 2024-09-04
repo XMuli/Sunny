@@ -2,6 +2,7 @@
 #include "ui/setting/ui_settingui.h"
 #include "ui_settingui.h"
 #include "ui_sub_general.h"
+#include "ui_sub_image_recognition.h"
 #include "ui_sub_interface.h"
 #include "ui_sub_output.h"
 #include "ui_sub_shortcut.h"
@@ -29,6 +30,7 @@ SettingUI::SettingUI(QWidget *parent)
     , ui(new Ui::SettingUI)
     , ui_sub_general(new Ui::SubGeneral)
     , ui_sub_interface(new Ui::SubInterface)
+    , ui_sub_image_recognition(new Ui::SubImageRecognition)
     , ui_sub_output(new Ui::SubOutput)
     , ui_sub_shortcut(new Ui::SubShortcut)
     , ui_sub_update(new Ui::SubUpdate)
@@ -45,6 +47,7 @@ SettingUI::~SettingUI()
     delete ui;
     delete ui_sub_general;
     delete ui_sub_interface;
+    delete ui_sub_image_recognition;
     delete ui_sub_output;
     delete ui_sub_shortcut;
     delete ui_sub_update;
@@ -57,16 +60,18 @@ void SettingUI::initUI()
     // 单独的 .ui 添加到 TabWidget 子对象中
     ui_sub_general->setupUi(ui->generalDlg);
     ui_sub_interface->setupUi(ui->interfaceDlg);
+    ui_sub_image_recognition->setupUi(ui->imageRecognitionDlg);
     ui_sub_output->setupUi(ui->outputDlg);
     ui_sub_shortcut->setupUi(ui->shortcutDlg);
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
     // setFixedWidth(760);
-    setMinimumWidth(760);
+    setMinimumWidth(800);
     // setMinimumHeight(400);
 
     initSubGeneralUI();
     initSubInterfaceUI();
+    initSubimageRecognitionDlgUI();
     initSubOutputUI();
     initSubShotrcutUI();
     initSubUpdateUI();
@@ -116,6 +121,11 @@ void SettingUI::initSubInterfaceUI()
     ui_sub_interface->cbb_magnifier_color_value->addItems(color_value);
 
     ui_sub_interface->horColorPicker->setColorPickerType(ColorPickerType::CT_horizontal);
+}
+
+void SettingUI::initSubimageRecognitionDlgUI()
+{
+
 }
 
 void SettingUI::initSubOutputUI()
@@ -246,6 +256,7 @@ void SettingUI::hideAllTabWidget()
 {
     ui->generalDlg->hide();
     ui->interfaceDlg->hide();
+    ui->imageRecognitionDlg->hide();
     ui->outputDlg->hide();
     ui->shortcutDlg->hide();
     ui->updateDlg->hide();
@@ -575,12 +586,14 @@ void SettingUI::on_tabWidget_currentChanged(int index)
     } else if (index == 1) {
         ui->interfaceDlg->show();
     } else if (index == 2) {
-        ui->outputDlg->show();
+        ui->imageRecognitionDlg->show();
     } else if (index == 3) {
-        ui->shortcutDlg->show();
+        ui->outputDlg->show();
     } else if (index == 4) {
-        ui->updateDlg->show();
+        ui->shortcutDlg->show();
     } else if (index == 5) {
+        ui->updateDlg->show();
+    } else if (index == 6) {
         ui->aboutDlg->show();
     }
 

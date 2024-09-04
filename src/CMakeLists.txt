@@ -129,11 +129,13 @@ set(src_files
     ui/setting/settingui.cpp
     ui/setting/settingui.ui
     ui/setting/sub_general.ui
+    ui/setting/sub_interface.ui
+    ui/setting/sub_image_recognition.ui
     ui/setting/sub_output.ui
     ui/setting/sub_shortcut.ui
     ui/setting/sub_update.ui
     ui/setting/sub_about.ui
-    ui/setting/sub_interface.ui
+
 
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片

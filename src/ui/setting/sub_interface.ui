@@ -137,6 +137,13 @@
          <property name="bottomMargin">
           <number>0</number>
          </property>
+         <item row="1" column="2">
+          <widget class="QLabel" name="label_8">
+           <property name="text">
+            <string>Width:</string>
+           </property>
+          </widget>
+         </item>
          <item row="0" column="0">
           <widget class="QLabel" name="label_4">
            <property name="text">
@@ -144,13 +151,13 @@
            </property>
           </widget>
          </item>
-         <item row="0" column="1">
-          <widget class="QComboBox" name="cbb_border_color">
-           <property name="minimumSize">
-            <size>
-             <width>160</width>
-             <height>0</height>
-            </size>
+         <item row="1" column="4" colspan="2">
+          <widget class="QLabel" name="label_9">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="text">
+            <string>px</string>
            </property>
           </widget>
          </item>
@@ -158,6 +165,16 @@
           <widget class="QLabel" name="label_5">
            <property name="text">
             <string>Width:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="4">
+          <widget class="QLabel" name="label_6">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="text">
+            <string>px</string>
            </property>
           </widget>
          </item>
@@ -186,16 +203,6 @@
            </property>
           </widget>
          </item>
-         <item row="0" column="4">
-          <widget class="QLabel" name="label_6">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="text">
-            <string>px</string>
-           </property>
-          </widget>
-         </item>
          <item row="0" column="5">
           <spacer name="horizontalSpacer_2">
            <property name="orientation">
@@ -209,20 +216,23 @@
            </property>
           </spacer>
          </item>
-         <item row="1" column="0">
-          <widget class="QLabel" name="label_7">
-           <property name="text">
-            <string>Crosshair Color:</string>
+         <item row="0" column="1">
+          <widget class="QComboBox" name="cbb_border_color">
+           <property name="minimumSize">
+            <size>
+             <width>160</width>
+             <height>0</height>
+            </size>
            </property>
           </widget>
          </item>
          <item row="1" column="1">
           <widget class="QComboBox" name="cbb_crosshair_color"/>
          </item>
-         <item row="1" column="2">
-          <widget class="QLabel" name="label_8">
+         <item row="1" column="0">
+          <widget class="QLabel" name="label_7">
            <property name="text">
-            <string>Width:</string>
+            <string>Crosshair Color:</string>
            </property>
           </widget>
          </item>
@@ -242,13 +252,10 @@
            </property>
           </widget>
          </item>
-         <item row="1" column="4" colspan="2">
-          <widget class="QLabel" name="label_9">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
+         <item row="2" column="0" colspan="2">
+          <widget class="QCheckBox" name="checkBox_4">
            <property name="text">
-            <string>px</string>
+            <string>Show crosshair</string>
            </property>
           </widget>
          </item>

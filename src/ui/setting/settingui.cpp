@@ -1,6 +1,7 @@
 ﻿#include "settingui.h"
 #include "ui_settingui.h"
 #include "ui_sub_general.h"
+#include "ui_sub_output.h"
 #include "ui_sub_shortcut.h"
 #include "ui_sub_update.h"
 #include "ui_sub_about.h"
@@ -12,6 +13,7 @@
 #include <QDateTime>
 #include <QMessageBox>
 #include <QMetaEnum>
+#include <qtimer.h>
 #include "licenseui.h"
 #include "communication.h"
 #include "configjson.h"
@@ -20,6 +22,7 @@ SettingUI::SettingUI(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::SettingUI)
     , ui_sub_general(new Ui::SubGeneral)
+    , ui_sub_output(new Ui::SubOutput)
     , ui_sub_shortcut(new Ui::SubShortcut)
     , ui_sub_update(new Ui::SubUpdate)
     , ui_sub_about(new Ui::SubAbout)
@@ -34,6 +37,7 @@ SettingUI::~SettingUI()
 {
     delete ui;
     delete ui_sub_general;
+    delete ui_sub_output;
     delete ui_sub_shortcut;
     delete ui_sub_update;
     delete ui_sub_about;
@@ -41,22 +45,24 @@ SettingUI::~SettingUI()
 
 void SettingUI::initUI()
 {
+    setWindowFlags(windowFlags() & ~Qt::WindowMinMaxButtonsHint);
     // 单独的 .ui 添加到 TabWidget 子对象中
     ui_sub_general->setupUi(ui->generalDlg);
+    ui_sub_output->setupUi(ui->outputDlg);
     ui_sub_shortcut->setupUi(ui->shortcutDlg);
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
-    // setFixedWidth(760);
-    setMinimumWidth(500);
+    setFixedWidth(760);
+    // setMinimumWidth(550);
     // setMinimumHeight(400);
 
     initSubGeneralUI();
+    initSubOutputUI();
     initSubShotrcutUI();
     initSubUpdateUI();
     initSubAboutUI();
 
     connect(&COMM, &Communication::sigLanguageChange, this, [this]() { ui->retranslateUi(this);});
-    adjustSize();
 }
 
 void SettingUI::initSubGeneralUI()
@@ -78,6 +84,11 @@ void SettingUI::initSubGeneralUI()
     connect(ui_sub_general->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingUI::onLanguageChanged);
     connect(ui_sub_general->btnFont, &QPushButton::released, this, &SettingUI::onFontChanged);
     connect(ui_sub_general->cbAutostart, &QCheckBox::clicked, this, &SettingUI::onAutostart);
+}
+
+void SettingUI::initSubOutputUI()
+{
+
 }
 
 void SettingUI::initSubShotrcutUI()
@@ -162,7 +173,6 @@ void SettingUI::initSubUpdateUI()
 
 void SettingUI::initSubAboutUI()
 {
-    // sub_about.ui
     connect(ui_sub_about->btnLicenses, &QPushButton::released, this, &SettingUI::onLicensesRelease);
     connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingUI::onDownloadProgress);
 }
@@ -170,6 +180,7 @@ void SettingUI::initSubAboutUI()
 void SettingUI::hideAllTabWidget()
 {
     ui->generalDlg->hide();
+    ui->outputDlg->hide();
     ui->shortcutDlg->hide();
     ui->updateDlg->hide();
     ui->aboutDlg->hide();
@@ -387,23 +398,27 @@ void SettingUI::onLicensesRelease()
 
 void SettingUI::on_tabWidget_currentChanged(int index)
 {
-#if 1
     hideAllTabWidget();
     if (index == 0) {
         ui->generalDlg->show();
-        ui->generalDlg->adjustSize();
+        // ui->generalDlg->adjustSize();
     } else if (index == 1) {
-        ui->shortcutDlg->show();
-        ui->shortcutDlg->adjustSize();
+        ui->outputDlg->show();
+        // ui->outputDlg->adjustSize();
     } else if (index == 2) {
-        ui->updateDlg->show();
-        ui->updateDlg->adjustSize();
+        ui->shortcutDlg->show();
+        // ui->shortcutDlg->adjustSize();
     } else if (index == 3) {
+        ui->updateDlg->show();
+        // ui->updateDlg->adjustSize();
+    } else if (index == 4) {
         ui->aboutDlg->show();
-        ui->aboutDlg->adjustSize();
+        // ui->aboutDlg->adjustSize();
     }
-#endif
 
-    adjustSize();
+    QTimer::singleShot(10, this, [this]() {
+        adjustSize();
+        setFixedSize(size());
+    });
 }
 

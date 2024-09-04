@@ -9,6 +9,7 @@
 namespace Ui {
 class SettingUI;
 class SubGeneral;
+class SubOutput;
 class SubShortcut;
 class SubUpdate;
 class SubAbout;
@@ -45,6 +46,7 @@ private slots:
 private:
     void initUI();
     void initSubGeneralUI();
+    void initSubOutputUI();
     void initSubShotrcutUI();
     void initSubUpdateUI();
     void initSubAboutUI();
@@ -60,6 +62,7 @@ protected:
 private:
     Ui::SettingUI*   ui;
     Ui::SubGeneral*  ui_sub_general;
+    Ui::SubOutput*   ui_sub_output;
     Ui::SubShortcut* ui_sub_shortcut;
     Ui::SubUpdate*   ui_sub_update;
     Ui::SubAbout*    ui_sub_about;

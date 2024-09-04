@@ -102,7 +102,6 @@ void SettingUI::initSubInterfaceUI()
     for (int i = 0; i < icons.count(); ++i)
         ui_sub_interface->cbb_tray_icon->addItem(QIcon(":/logo/" + icons.at(i) + ".svg"), names.at(i), icons.at(i));
 
-
     for (const ColorInfo &it : createColorList()) {  // 访问枚举值、颜色代码和翻译名称
         QIcon icon(":/images/setting/interface_widget/" + it.colorName + ".svg");
         ui_sub_interface->cbb_border_color->addItem(icon, it.colorNameTranslation, it.colorCode);
@@ -112,6 +111,9 @@ void SettingUI::initSubInterfaceUI()
     const QSize size(height, height);
     ui_sub_interface->cbb_border_color->setIconSize(size);
     ui_sub_interface->cbb_crosshair_color->setIconSize(size);
+
+    QStringList color_value = {"None", "RGB", "HEX", "RGB + HEX", "HEX + RGB"};
+    ui_sub_interface->cbb_magnifier_color_value->addItems(color_value);
 
     ui_sub_interface->horColorPicker->setColorPickerType(ColorPickerType::CT_horizontal);
 }

@@ -50,6 +50,9 @@
       </item>
       <item>
        <widget class="QSpinBox" name="sb_image_quality">
+        <property name="alignment">
+         <set>Qt::AlignmentFlag::AlignCenter</set>
+        </property>
         <property name="minimum">
          <number>-1</number>
         </property>

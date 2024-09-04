@@ -4,6 +4,7 @@
 // SPDX-Author: XMuli <xmulitech@gmail.com>
 
 #include "paintbarhelper.h"
+#include <vector>
 #include <QFile>
 #include <QIODevice>
 #include <QByteArray>
@@ -217,7 +218,7 @@ QColor highlightColor(const double& alphaf)
 
 QString crosshairColor(const bool enable)
 {
-    const QColor& color = enable ? QColor(CJ_GET_QSTR("interface.crosshair")) : QColor("#0081ff");
+    const QColor& color = enable ? QColor(CJ_GET_QSTR("interface.crosshair")) : QColor("#0081FF");
     return color.name();
 }
 
@@ -281,4 +282,19 @@ void paintBtnsExclusive(const QWidget *parent, const QString dir, const QToolBut
 void addSpacerLine(QHBoxLayout *layout, const int idx, const int &length)
 {
     layout->insertWidget(idx, new VerLineWithSpace());
+}
+
+std::vector<ColorInfo> createColorList()
+{
+    return {
+        { "#DF4187", "rose_pink", QObject::tr("Rose Pink") },
+        { "#FF5D00", "bright_orange", QObject::tr("Bright Orange") },
+        { "#F8CB00", "golden_yellow", QObject::tr("Golden Yellow") },
+        { "#23C400", "lime_green", QObject::tr("Lime Green") },
+        { "#00A48A", "teal", QObject::tr("Teal") },
+        { "#0081FF", "sky_blue", QObject::tr("Sky Blue") },
+        { "#3C02FF", "royal_blue", QObject::tr("Royal Blue") },
+        { "#8C00D4", "purple", QObject::tr("Purple") },
+        { "#4D4D4D", "dark_gray", QObject::tr("Dark Gray") }
+    };
 }

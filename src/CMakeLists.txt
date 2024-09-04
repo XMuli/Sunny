@@ -63,7 +63,6 @@ set(xwidgets_files
     xwidgets/include/imageview.h
     xwidgets/include/shortcutlineedit.h
 
-
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
     xwidgets/sources/colorpicker.cpp
@@ -134,6 +133,7 @@ set(src_files
     ui/setting/sub_shortcut.ui
     ui/setting/sub_update.ui
     ui/setting/sub_about.ui
+    ui/setting/sub_interface.ui
 
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片

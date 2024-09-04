@@ -1,6 +1,8 @@
 ﻿#include "settingui.h"
+#include "ui/setting/ui_settingui.h"
 #include "ui_settingui.h"
 #include "ui_sub_general.h"
+#include "ui_sub_interface.h"
 #include "ui_sub_output.h"
 #include "ui_sub_shortcut.h"
 #include "ui_sub_update.h"
@@ -20,11 +22,13 @@
 #include "licenseui.h"
 #include "communication.h"
 #include "configjson.h"
+#include "../capture/helper/paintbarhelper.h"
 
 SettingUI::SettingUI(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::SettingUI)
     , ui_sub_general(new Ui::SubGeneral)
+    , ui_sub_interface(new Ui::SubInterface)
     , ui_sub_output(new Ui::SubOutput)
     , ui_sub_shortcut(new Ui::SubShortcut)
     , ui_sub_update(new Ui::SubUpdate)
@@ -40,6 +44,7 @@ SettingUI::~SettingUI()
 {
     delete ui;
     delete ui_sub_general;
+    delete ui_sub_interface;
     delete ui_sub_output;
     delete ui_sub_shortcut;
     delete ui_sub_update;
@@ -51,15 +56,17 @@ void SettingUI::initUI()
     setWindowFlags(windowFlags() & ~Qt::WindowMinMaxButtonsHint);
     // 单独的 .ui 添加到 TabWidget 子对象中
     ui_sub_general->setupUi(ui->generalDlg);
+    ui_sub_interface->setupUi(ui->interfaceDlg);
     ui_sub_output->setupUi(ui->outputDlg);
     ui_sub_shortcut->setupUi(ui->shortcutDlg);
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
-    setFixedWidth(760);
-    // setMinimumWidth(550);
+    // setFixedWidth(760);
+    setMinimumWidth(760);
     // setMinimumHeight(400);
 
     initSubGeneralUI();
+    initSubInterfaceUI();
     initSubOutputUI();
     initSubShotrcutUI();
     initSubUpdateUI();
@@ -86,6 +93,27 @@ void SettingUI::initSubGeneralUI()
     connect(ui_sub_general->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingUI::onLanguageChanged);
     connect(ui_sub_general->btnFont, &QPushButton::released, this, &SettingUI::onFontChanged);
     connect(ui_sub_general->cbAutostart, &QCheckBox::clicked, this, &SettingUI::onAutostart);
+}
+
+void SettingUI::initSubInterfaceUI()
+{
+    QStringList icons = {"logo", "logo_balck", "logo_white"};
+    QStringList names = {tr("colours"), tr("balck"), tr("white")};
+    for (int i = 0; i < icons.count(); ++i)
+        ui_sub_interface->cbb_tray_icon->addItem(QIcon(":/logo/" + icons.at(i) + ".svg"), names.at(i), icons.at(i));
+
+
+    for (const ColorInfo &it : createColorList()) {  // 访问枚举值、颜色代码和翻译名称
+        QIcon icon(":/images/setting/interface_widget/" + it.colorName + ".svg");
+        ui_sub_interface->cbb_border_color->addItem(icon, it.colorNameTranslation, it.colorCode);
+        ui_sub_interface->cbb_crosshair_color->addItem(icon, it.colorNameTranslation, it.colorCode);
+    }
+    const double height = ui_sub_interface->cbb_border_color->height() * 3.0 / 4 - 2;
+    const QSize size(height, height);
+    ui_sub_interface->cbb_border_color->setIconSize(size);
+    ui_sub_interface->cbb_crosshair_color->setIconSize(size);
+
+    ui_sub_interface->horColorPicker->setColorPickerType(ColorPickerType::CT_horizontal);
 }
 
 void SettingUI::initSubOutputUI()
@@ -215,6 +243,7 @@ void SettingUI::initSubAboutUI()
 void SettingUI::hideAllTabWidget()
 {
     ui->generalDlg->hide();
+    ui->interfaceDlg->hide();
     ui->outputDlg->hide();
     ui->shortcutDlg->hide();
     ui->updateDlg->hide();
@@ -541,19 +570,16 @@ void SettingUI::on_tabWidget_currentChanged(int index)
     hideAllTabWidget();
     if (index == 0) {
         ui->generalDlg->show();
-        // ui->generalDlg->adjustSize();
     } else if (index == 1) {
-        ui->outputDlg->show();
-        // ui->outputDlg->adjustSize();
+        ui->interfaceDlg->show();
     } else if (index == 2) {
-        ui->shortcutDlg->show();
-        // ui->shortcutDlg->adjustSize();
+        ui->outputDlg->show();
     } else if (index == 3) {
-        ui->updateDlg->show();
-        // ui->updateDlg->adjustSize();
+        ui->shortcutDlg->show();
     } else if (index == 4) {
+        ui->updateDlg->show();
+    } else if (index == 5) {
         ui->aboutDlg->show();
-        // ui->aboutDlg->adjustSize();
     }
 
     QTimer::singleShot(10, this, [this]() {

@@ -13,6 +13,9 @@
 #include <QGridLayout>
 #include <QPointer>
 #include <QScreen>
+#include <QList>
+#include <QString>
+#include <QDebug>
 #include <QGuiApplication>
 #include "absbtnsctrl.h"
 
@@ -159,6 +162,33 @@ struct PaintBtn
     bool         bCheckable;
     bool         bAddSpacer;
 };
+
+
+
+enum class ColorName {
+    RosePink,
+    BrightOrange,
+    GoldenYellow,
+    LimeGreen,
+    Teal,
+    SkyBlue,
+    RoyalBlue,
+    Purple,
+    DarkGray
+};
+
+// 定义一个结构体来存储枚举值、颜色代码和翻译名称
+struct ColorInfo {
+    QString colorCode;           // 颜色代码
+    QString colorName;           // 英文名称
+    QString colorNameTranslation; // 翻译名称
+
+    ColorInfo(const QString &code, const QString &name, const QString &translation)
+        : colorCode(code), colorName(name), colorNameTranslation(translation) {}
+};
+
+// 创建一个 std::vector 来存储 ColorInfo 结构体
+std::vector<ColorInfo> createColorList();
 
 void setAttrRecur(QDomElement &elem, QString strtagname, QString strattr, QString strattrval);
 QIcon changedSVGColor(QString path, QColor color, QSize size);

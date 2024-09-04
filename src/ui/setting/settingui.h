@@ -8,6 +8,7 @@
 
 namespace Ui {
 class SettingUI;
+class SubInterface;
 class SubGeneral;
 class SubOutput;
 class SubShortcut;
@@ -62,6 +63,7 @@ private slots:
 private:
     void initUI();
     void initSubGeneralUI();
+    void initSubInterfaceUI();
     void initSubOutputUI();
     void initSubShotrcutUI();
     void initSubUpdateUI();
@@ -78,12 +80,13 @@ protected:
     void closeEvent(QCloseEvent *e) override;
 
 private:
-    Ui::SettingUI*   ui;
-    Ui::SubGeneral*  ui_sub_general;
-    Ui::SubOutput*   ui_sub_output;
-    Ui::SubShortcut* ui_sub_shortcut;
-    Ui::SubUpdate*   ui_sub_update;
-    Ui::SubAbout*    ui_sub_about;
+    Ui::SettingUI*     ui;
+    Ui::SubGeneral*    ui_sub_general;
+    Ui::SubInterface*  ui_sub_interface;
+    Ui::SubOutput*     ui_sub_output;
+    Ui::SubShortcut*   ui_sub_shortcut;
+    Ui::SubUpdate*     ui_sub_update;
+    Ui::SubAbout*      ui_sub_about;
 };
 
 #endif // SETTINGUI_H

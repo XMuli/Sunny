@@ -14,6 +14,9 @@
 #include <QMessageBox>
 #include <QMetaEnum>
 #include <qtimer.h>
+#include <QProcess>
+#include <QFileDialog>
+#include <QDesktopServices>
 #include "licenseui.h"
 #include "communication.h"
 #include "configjson.h"
@@ -67,7 +70,6 @@ void SettingUI::initUI()
 
 void SettingUI::initSubGeneralUI()
 {
-    // ui_sub_general
     const auto& currLanguage = CJ_GET_QSTR("general.language");
     const auto& languages = languageMap();
     for (const auto& it : languages) ui_sub_general->cbbLanguage->addItem(it.first, it.second);
@@ -88,7 +90,40 @@ void SettingUI::initSubGeneralUI()
 
 void SettingUI::initSubOutputUI()
 {
+    const auto& image_quality = CJ_GET("interface.image_quality").get<int>();
+    const auto& manual_save_file_name = CJ_GET_QSTR("interface.manual_save.file_name");
+    const auto& manual_save_remeber_last_image_extension = CJ_GET("interface.manual_save.remeber_last_image_extension").get<bool>();
 
+    const auto& quick_save_path = CJ_GET_QSTR("interface.quick_save.path");
+    const auto& quick_save_show_notification = CJ_GET("interface.quick_save.show_notification").get<bool>();
+    const auto& auto_save_disable = CJ_GET("interface.auto_save.disable").get<bool>();
+    const auto& auto_save_path = CJ_GET_QSTR("interface.auto_save.path");
+
+    auto& w = ui_sub_output;
+    w->sb_image_quality->setValue(image_quality);
+    w->le_manual_save_file_name->setText(manual_save_file_name);
+    w->lab_manual_save_file_name_preview->setText(manual_save_file_name);
+    w->cb_remeber_last_image_extension->setChecked(manual_save_remeber_last_image_extension);
+
+    w->le_quick_save_path->setText(quick_save_path);
+    w->lab_quick_save_path_preview->setText(quick_save_path);
+    w->cb_quick_save_show_notification->setChecked(quick_save_show_notification);
+    w->gb_auto_save->setChecked(auto_save_disable);
+    w->le_auto_save_path->setText(auto_save_path);
+
+    connect(w->sb_image_quality, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onImageQualityValueChanged);
+    connect(w->le_manual_save_file_name, &QLineEdit::textChanged, this, &SettingUI::onLineEditManualSaveFileName);
+    connect(w->cb_remeber_last_image_extension, &QCheckBox::toggled, this, &SettingUI::onRemeberLastImageExtension);
+
+    connect(w->le_quick_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditQuickSavePath);
+    connect(w->cb_quick_save_show_notification, &QCheckBox::toggled, this, &SettingUI::onQuickSaveShowNotification);
+    connect(w->btn_quick_save_open_folder, &QPushButton::released, this, &SettingUI::onQuickSaveOpenFolder);
+    connect(w->btn_quick_save_change_folder, &QPushButton::released, this, &SettingUI::onQuickSaveChangeFolder);
+
+    connect(w->le_auto_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditAutoSavePath);
+    connect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingUI::onAutoSaveSetDiasble);
+    connect(w->btn_auto_save_open_folder, &QPushButton::released, this, &SettingUI::onAutoSaveOpenFolder);
+    connect(w->btn_auto_save_change_folder, &QPushButton::released, this, &SettingUI::onAutoSaveChangeFolder);
 }
 
 void SettingUI::initSubShotrcutUI()
@@ -186,6 +221,27 @@ void SettingUI::hideAllTabWidget()
     ui->aboutDlg->hide();
 }
 
+void SettingUI::updateSubOutputUI()
+{
+    // 控件之间互相实时预览，需要先断开连接，刷新界面即可
+    auto& w = ui_sub_output;
+    disconnect(w->sb_image_quality, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onImageQualityValueChanged);
+    disconnect(w->le_manual_save_file_name, &QLineEdit::textChanged, this, &SettingUI::onLineEditManualSaveFileName);
+    disconnect(w->cb_remeber_last_image_extension, &QCheckBox::toggled, this, &SettingUI::onRemeberLastImageExtension);
+
+    disconnect(w->le_quick_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditQuickSavePath);
+    disconnect(w->cb_quick_save_show_notification, &QCheckBox::toggled, this, &SettingUI::onQuickSaveShowNotification);
+    disconnect(w->btn_quick_save_open_folder, &QPushButton::released, this, &SettingUI::onQuickSaveOpenFolder);
+    disconnect(w->btn_quick_save_change_folder, &QPushButton::released, this, &SettingUI::onQuickSaveChangeFolder);
+
+    disconnect(w->le_auto_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditAutoSavePath);
+    disconnect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingUI::onAutoSaveSetDiasble);
+    disconnect(w->btn_auto_save_open_folder, &QPushButton::released, this, &SettingUI::onAutoSaveOpenFolder);
+    disconnect(w->btn_auto_save_change_folder, &QPushButton::released, this, &SettingUI::onAutoSaveChangeFolder);
+
+    initSubOutputUI();
+}
+
 void SettingUI::setHotkeyIconStatus(QLabel *lab, const HotKeyType &type)
 {
     if (!lab) return;
@@ -272,6 +328,90 @@ void SettingUI::onAutostart(bool checked)
 #endif
 
     CJ_SET("general.autostart", checked);
+}
+
+void SettingUI::onImageQualityValueChanged(int arg1)
+{
+    CJ_SET("interface.image_quality", arg1);
+}
+
+void SettingUI::onLineEditManualSaveFileName(const QString &arg1)
+{
+    CJ_SET("interface.manual_save.file_name", arg1.toStdString());
+    updateSubOutputUI();
+}
+
+void SettingUI::onRemeberLastImageExtension(bool checked)
+{
+    CJ_SET("interface.manual_save.remeber_last_image_extension", checked);
+}
+
+void SettingUI::onLineEditQuickSavePath(const QString &arg1)
+{
+    CJ_SET("interface.quick_save.path", arg1.toStdString());
+    updateSubOutputUI();
+}
+
+void SettingUI::onQuickSaveShowNotification(bool checked)
+{
+    CJ_SET("interface.quick_save.show_notification", checked);
+}
+
+void SettingUI::onQuickSaveOpenFolder()
+{
+    const auto& path = CJ_GET_QSTR("interface.quick_save.path");
+    QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
+    QString directoryPath = fileInfo.absolutePath();
+
+    QUrl url = QUrl::fromLocalFile(directoryPath);
+    QDesktopServices::openUrl(url);
+}
+
+void SettingUI::onQuickSaveChangeFolder()
+{
+    const auto& path = CJ_GET_QSTR("interface.quick_save.path");
+    QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
+    QString directoryPath = fileInfo.absolutePath();
+
+    QString selectedDirectory = QFileDialog::getExistingDirectory(this, tr("Select Quick Save Directory"), directoryPath);
+
+    if (selectedDirectory.isEmpty()) return;
+    else CJ_SET("interface.quick_save.path", QString(selectedDirectory + "/" + fileInfo.fileName()).toStdString());
+    updateSubOutputUI();
+}
+
+void SettingUI::onLineEditAutoSavePath(const QString &arg1)
+{
+    CJ_SET("interface.auto_save.path", arg1.toStdString());
+    updateSubOutputUI();
+}
+
+void SettingUI::onAutoSaveSetDiasble(bool arg1)
+{
+    CJ_SET("interface.auto_save.disable", arg1);
+}
+
+void SettingUI::onAutoSaveOpenFolder()
+{
+    const auto& path = CJ_GET_QSTR("interface.auto_save.path");
+    QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
+    QString directoryPath = fileInfo.absolutePath();
+
+    QUrl url = QUrl::fromLocalFile(directoryPath);
+    QDesktopServices::openUrl(url);
+}
+
+void SettingUI::onAutoSaveChangeFolder()
+{
+    const auto& path = CJ_GET_QSTR("interface.auto_save.path");
+    QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
+    QString directoryPath = fileInfo.absolutePath();
+
+    QString selectedDirectory = QFileDialog::getExistingDirectory(this, tr("Select Auto Save Directory"), directoryPath);
+
+    if (selectedDirectory.isEmpty()) return;
+    else CJ_SET("interface.auto_save.path", QString(selectedDirectory + "/" + fileInfo.fileName()).toStdString());
+    updateSubOutputUI();
 }
 
 void SettingUI::onKeySeqChanged(const QKeySequence &keySequence)
@@ -421,4 +561,5 @@ void SettingUI::on_tabWidget_currentChanged(int index)
         setFixedSize(size());
     });
 }
+
 

@@ -28,6 +28,21 @@ private slots:
     void onLanguageChanged(const QString &arg1);
     void onFontChanged();
     void onAutostart(bool checked);
+    //sub_output.ui
+    void onImageQualityValueChanged(int arg1);
+    void onLineEditManualSaveFileName(const QString &arg1);
+    void onRemeberLastImageExtension(bool checked);
+
+    void onLineEditQuickSavePath(const QString &arg1);
+    void onQuickSaveShowNotification(bool checked);
+    void onQuickSaveOpenFolder();
+    void onQuickSaveChangeFolder();
+
+    void onLineEditAutoSavePath(const QString &arg1);
+    void onAutoSaveSetDiasble(bool arg1);
+    void onAutoSaveOpenFolder();
+    void onAutoSaveChangeFolder();
+
     // sub_shortcut.ui
     void onKeySeqChanged(const QKeySequence &keySequence);
     // sub_update.ui
@@ -41,6 +56,7 @@ private slots:
     void onCheckUpdateReleased();
     // sub_about.ui
     void onLicensesRelease();
+    // tabWidget
     void on_tabWidget_currentChanged(int index);
 
 private:
@@ -51,6 +67,8 @@ private:
     void initSubUpdateUI();
     void initSubAboutUI();
     void hideAllTabWidget();
+
+    void updateSubOutputUI();      // 刷新互动关联的的 UI 控件
 
     void setHotkeyIconStatus(QLabel * lab, const HotKeyType &type);
     void setCheckUpdateStatus();  // 自动禁用检查相关按钮

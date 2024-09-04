@@ -49,7 +49,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QSpinBox" name="spinBox">
+       <widget class="QSpinBox" name="sb_image_quality">
         <property name="minimum">
          <number>-1</number>
         </property>
@@ -68,6 +68,11 @@
           <width>32</width>
           <height>32</height>
          </size>
+        </property>
+        <property name="toolTip">
+         <string>Range: [0,100] or -1.
+Specify 0 to obtain small compressed files, 100 for large uncompressed files,
+and specify -1 to let Sunny decide for you.</string>
         </property>
         <property name="text">
          <string notr="true"/>
@@ -125,26 +130,35 @@
           </widget>
          </item>
          <item row="0" column="1">
-          <widget class="QLineEdit" name="lineEdit"/>
+          <widget class="QLineEdit" name="le_manual_save_file_name"/>
          </item>
          <item row="1" column="0">
           <widget class="QLabel" name="label_4">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>Preview:</string>
            </property>
           </widget>
          </item>
          <item row="1" column="1">
-          <widget class="QLabel" name="label_5">
+          <widget class="QLabel" name="lab_manual_save_file_name_preview">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>2024xxx.png</string>
            </property>
           </widget>
          </item>
          <item row="2" column="0" colspan="2">
-          <widget class="QCheckBox" name="checkBox">
+          <widget class="QCheckBox" name="cb_remeber_last_image_extension">
            <property name="text">
             <string>Remeber last used image extension</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
            </property>
           </widget>
          </item>
@@ -183,17 +197,23 @@
           </widget>
          </item>
          <item row="0" column="1">
-          <widget class="QLineEdit" name="lineEdit_2"/>
+          <widget class="QLineEdit" name="le_quick_save_path"/>
          </item>
          <item row="1" column="0">
           <widget class="QLabel" name="label_7">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>Preview:</string>
            </property>
           </widget>
          </item>
          <item row="1" column="1">
-          <widget class="QLabel" name="label_8">
+          <widget class="QLabel" name="lab_quick_save_path_preview">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>2024xxx.png</string>
            </property>
@@ -215,9 +235,12 @@
              <number>0</number>
             </property>
             <item>
-             <widget class="QCheckBox" name="checkBox_2">
+             <widget class="QCheckBox" name="cb_quick_save_show_notification">
               <property name="text">
                <string>Show notification</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
               </property>
              </widget>
             </item>
@@ -228,6 +251,9 @@
                 <width>32</width>
                 <height>32</height>
                </size>
+              </property>
+              <property name="toolTip">
+               <string>Ctrl + Shift + S</string>
               </property>
               <property name="text">
                <string notr="true"/>
@@ -254,14 +280,14 @@
              </spacer>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton">
+             <widget class="QPushButton" name="btn_quick_save_open_folder">
               <property name="text">
                <string>Open Folder</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_2">
+             <widget class="QPushButton" name="btn_quick_save_change_folder">
               <property name="text">
                <string>Change Folder</string>
               </property>
@@ -277,7 +303,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupBox_3">
+    <widget class="QGroupBox" name="gb_auto_save">
      <property name="title">
       <string>Auto Save</string>
      </property>
@@ -308,13 +334,16 @@
          </property>
          <item row="1" column="0">
           <widget class="QLabel" name="label_11">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>Preview:</string>
            </property>
           </widget>
          </item>
          <item row="0" column="1">
-          <widget class="QLineEdit" name="lineEdit_3"/>
+          <widget class="QLineEdit" name="le_auto_save_path"/>
          </item>
          <item row="2" column="0" colspan="2">
           <widget class="QWidget" name="widget_6" native="true">
@@ -338,6 +367,9 @@
                 <width>32</width>
                 <height>32</height>
                </size>
+              </property>
+              <property name="toolTip">
+               <string>Automatically save every screenshot will be saved to this folder.</string>
               </property>
               <property name="text">
                <string notr="true"/>
@@ -364,14 +396,14 @@
              </spacer>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_3">
+             <widget class="QPushButton" name="btn_auto_save_open_folder">
               <property name="text">
                <string>Open Folder</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="pushButton_4">
+             <widget class="QPushButton" name="btn_auto_save_change_folder">
               <property name="text">
                <string>Change Folder</string>
               </property>
@@ -381,7 +413,10 @@
           </widget>
          </item>
          <item row="1" column="1">
-          <widget class="QLabel" name="label_12">
+          <widget class="QLabel" name="lab_auto_save_path_preview">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>2024xxx.png</string>
            </property>

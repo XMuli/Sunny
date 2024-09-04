@@ -667,8 +667,14 @@ void Capture::initUI()
 
     logDlg->resize(1400, 600);
     logDlg->move(100, 1400);
-    logDlg->show();
     logDlg->raise();
+
+#if Q_DEBUG
+    logDlg->show();
+#else
+    logDlg->hide();
+#endif
+
 }
 
 void Capture::initConnect()

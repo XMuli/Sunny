@@ -4,7 +4,21 @@
         "font": "Microsoft YaHei,9",
         "autostart": false
     },
-    "interface": {},
+    "interface": {
+        "image_quality": -1,
+        "manual_save": {
+            "file_name": "Sunny_$yyyy-MM-dd_HH-mm-ss$.png",
+            "remeber_last_image_extension": true
+        },
+        "quick_save": {
+            "path": "Sunny_quick_save_$yyyy-MM-dd_HH-mm-ss$.png",
+            "show_notification": true
+        },
+        "auto_save": {
+            "disable": false,
+            "path": "Sunny_auto_save_$yyyy-MM-dd_HH-mm-ss$.png"
+        }
+    },
     "shortcuts": {
         "disable": false,
         "capture": "F1",

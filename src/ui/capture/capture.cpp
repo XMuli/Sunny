@@ -118,7 +118,8 @@ void Capture::onKeyReleaseEvent(QKeyEvent *e)
         // 销毁再不会有问题,由单例改写为 new 形式了。排查：1. tray 有关，改用 qpushbutton 和 close即可； 2.单例有关，该市建议修改为 new 指针的比较合适
     }
 
-    QWidget::keyReleaseEvent(e);
+    adjustPickedRect(e);
+    // QWidget::keyReleaseEvent(e);
 }
 
 void Capture::onWheelEvent(QWheelEvent *e)
@@ -478,6 +479,106 @@ void Capture::updateView(QMouseEvent *e)
     //     drawShape(it, m_scene);
     // }
     m_view->update();
+}
+
+// Move or Stretch;
+// Ctrl + towards: 外扩
+// Shift + towards: 内缩
+// towards: 水平移动
+void Capture::adjustPickedRect(QKeyEvent *e)
+{
+    const int pos = 1;
+    int totalPos = pos;
+    const int rate = 10;
+    const bool& ctrl = e->modifiers() == Qt::ControlModifier;
+    const bool& shift = e->modifiers() == Qt::ShiftModifier;
+    const bool left(e->key() == Qt::Key_A || e->key() == Qt::Key_Left);
+    const bool top(e->key() == Qt::Key_W || e->key() == Qt::Key_Up);
+    const bool right(e->key() == Qt::Key_D || e->key() == Qt::Key_Right);
+    const bool down(e->key() == Qt::Key_S || e->key() == Qt::Key_Down);
+
+    if (shift | ctrl) totalPos = pos * rate;
+
+    QRect rt = property("pick_rect").toRect();
+    // if (!rt.isValid()) return;
+
+    if (m_actType == ActionType::AT_wait) {
+        if (ctrl | shift) m_actType = ActionType::AT_stretch_picked_rect;
+        else m_actType = ActionType::AT_move_picked_rect;
+    } else {
+        // return;
+    }
+
+    bool bUpdate = false;
+    if (m_actType == ActionType::AT_stretch_picked_rect) {
+        if (ctrl) {
+            if (left) rt.setLeft(rt.left() - totalPos);
+            if (top) rt.setTop(rt.top() - totalPos);
+            if (right) rt.setRight(rt.right() + totalPos);
+            if (down) rt.setBottom(rt.bottom() + totalPos);
+        } else if (shift) {
+            if (left) rt.setLeft(rt.left() + totalPos);
+            if (top) rt.setTop(rt.top() + totalPos);
+            if (right) rt.setRight(rt.right() - totalPos);
+            if (down) rt.setBottom(rt.bottom() - totalPos);
+        } else {
+            qDebug() << "m_actType == ActionType::AT_stretch_picked_rect, but none Modifier!";
+        }
+
+        bUpdate = true;
+    } else if (m_actType == ActionType::AT_move_picked_rect) {
+        if (left) rt.moveLeft(rt.left() - totalPos);
+        if (top) rt.moveTop(rt.top() - totalPos);
+        if (right) rt.moveRight(rt.right() + totalPos);
+        if (down) rt.moveBottom(rt.bottom() + totalPos);
+
+        bUpdate = true;
+    }
+
+    // // 截图区域选中为当前屏幕
+    // if (ctrl && e->key() == Qt::Key_E) {
+    //     static bool turn = true;
+
+    //     if (turn) {
+    //         const auto curRt = cursorScrn(QCursor::pos())->geometry();
+    //         rt = QRect(mapFromGlobal(curRt.topLeft()), curRt.size());
+    //     } else {
+    //         rt = QRect(QPoint(0, 0), m_vdRect.size());
+    //     }
+
+    //     turn = !turn;
+    // }
+
+    // const bool& showMagnifyingGlass = m_actType == ActionType::AT_picking_detection_windows_rect || m_actType == ActionType::AT_picking_custom_rect;
+    // if (showMagnifyingGlass) {
+    //     QPoint currentPos = QCursor::pos();
+    //     const int moveAmount = 1; // 设置移动像素数
+    //     if (left) QCursor::setPos(currentPos.x() - moveAmount, currentPos.y());
+    //     if (top) QCursor::setPos(currentPos.x(), currentPos.y() - moveAmount);
+    //     if (right) QCursor::setPos(currentPos.x() + moveAmount, currentPos.y());
+    //     if (down) QCursor::setPos(currentPos.x(), currentPos.y() + moveAmount);
+
+    //     if (e->key() == Qt::Key_C) {
+    //         qGuiApp->clipboard()->setText(m_magnifyingGlass->colorString());
+    //         close();
+    //     } else if (e->key() == Qt::Key_Shift) {
+    //         m_magnifyingGlass->setBHex(!m_magnifyingGlass->bHex());
+    //     }
+    //     bUpdate = true;
+    // }
+
+    if (bUpdate) {
+        // m_node.pickedRect = m_node.absoluteRect;
+        setGrayCoverPixmap(rt);
+        // showCustomWidget(m_bar);
+        // showPickedRectTips();
+        // update();
+
+        // if (showMagnifyingGlass) return;
+    }
+
+    if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) return;
+    m_actType = ActionType::AT_wait;
 }
 
 void Capture::resizeEvent(QResizeEvent *e)

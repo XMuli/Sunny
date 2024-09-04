@@ -65,6 +65,7 @@ private:
     void dealMouseRelease(QMouseEvent *e);
     void dealMouseMove(QMouseEvent *e);
     void updateView(QMouseEvent *e);          // 更新其所在的显示区域。类似于 paintEvent 实时刷新
+    void adjustPickedRect(QKeyEvent* e);      // Move or Stretch
 
 protected:
     void resizeEvent(QResizeEvent *e) override;

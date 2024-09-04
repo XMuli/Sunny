@@ -19,22 +19,33 @@ enum class ColorPickerType
     CT_grid_vertical
 };
 
+
+
+
 class XColorButton : public QToolButton
 {
     Q_OBJECT
 public:
+    enum class Type
+    {
+        T_color_pick,  // 默认合集的取色器
+        T_color_lens   // 放大镜里面单个取色器
+    };
+
     XColorButton(QWidget *parent = nullptr);
     XColorButton(const QColor& color, const ColorPickerType& type, QWidget *parent = nullptr);
     virtual ~XColorButton() = default;
 
     QColor color() const;
     void setColor(const QColor &newColor);
+    void setType(Type newType);
 
 protected:
     void paintEvent(QPaintEvent *e) override;
 
 private:
-    QColor m_color;
+    Type   m_type;
+    QColor m_color;         // 主体颜色
     ColorPickerType m_pickType;
 };
 

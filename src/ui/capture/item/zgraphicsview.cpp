@@ -28,13 +28,14 @@ void ZGraphicsView::mouseMoveEvent(QMouseEvent *e)
 void ZGraphicsView::keyReleaseEvent(QKeyEvent *e)
 {
     emit sigKeyRelease(e);
-    QGraphicsView::keyReleaseEvent(e);
+    // e->accept();
+    // QGraphicsView::keyReleaseEvent(e);  // fix: 注释掉可防止 方向按键的移动，背景图会轻微上下偏移 1px，不被固定
 }
 
 void ZGraphicsView::wheelEvent(QWheelEvent *e)
 {
     emit sigWheel(e);
-    // QGraphicsView::wheelEvent(e);  fix: 注释掉可防止 滑轮滚动，背景图会轻微上下偏移 1px，不被固定
+    // QGraphicsView::wheelEvent(e);  //fix: 注释掉可防止 滑轮滚动，背景图会轻微上下偏移 1px，不被固定
 }
 
 void ZGraphicsView::closeEvent(QCloseEvent *e)

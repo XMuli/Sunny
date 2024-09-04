@@ -102,7 +102,9 @@ void ColorLens::setPixmap(const QPoint &pt, const QPixmap &origPix)
 
     const QPoint& p1 = QCursor::pos();
     ui->labPtAbsolute->setText(QString(tr("(%1, %2)")).arg(p1.x()).arg(p1.y()));
+    ui->tbColor->setAutoFillBackground(true);
     ui->tbColor->setColor(m_color);
+    ui->tbColor->setType(XColorButton::Type::T_color_lens);
 
     QString rgbString = QString("(%1, %2, %3)").arg(m_color.red()).arg(m_color.green()).arg(m_color.blue());
     ui->labColorName->setText(m_bHex ? m_color.name() : rgbString);

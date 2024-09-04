@@ -182,6 +182,7 @@ void SettingUI::onLanguageChanged(const QString &arg1)
 {
     COMM.loadTranslation(arg1);
     ui_sub_general->retranslateUi(this);
+    ui_sub_shortcut->retranslateUi(this);
     ui_sub_update->retranslateUi(this);
     ui_sub_about->retranslateUi(this);
     ui->retranslateUi(this);  // fix: 在 uiSubXxx 后面，i18n 被刷新为 Form
@@ -190,6 +191,7 @@ void SettingUI::onLanguageChanged(const QString &arg1)
     ui_sub_about->labProject->setText(QString("%1").arg(XPROJECT_NAME));
     ui_sub_about->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
     ui_sub_about->labVersion->setText(tr("Version %1 (%2) - %3 %4").arg(XPROJECT_VERSION).arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
+    setWindowTitle(tr("%1 Setting").arg(XPROJECT_NAME));
 
     CJ_SET("general.language", arg1.toStdString());
 }

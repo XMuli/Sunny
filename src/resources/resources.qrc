@@ -67,11 +67,6 @@
         <file>images/ocr/extract_text_loading.svg</file>
         <file>images/ocr/folder.svg</file>
         <file>images/ocr/select_image.svg</file>
-        <file>images/shortcut_widget/cancel.svg</file>
-        <file>images/shortcut_widget/correct.svg</file>
-        <file>images/shortcut_widget/error.svg</file>
-        <file>images/shortcut_widget/information.svg</file>
-        <file>images/shortcut_widget/warning.svg</file>
         <file>logo/logo.ico</file>
         <file>logo/logo_balck.svg</file>
         <file>logo/logo_black.png</file>
@@ -87,5 +82,10 @@
         <file>images/setting/interface_widget/royal_blue.svg</file>
         <file>images/setting/interface_widget/sky_blue.svg</file>
         <file>images/setting/interface_widget/teal.svg</file>
+        <file>images/setting/shortcut_widget/cancel.svg</file>
+        <file>images/setting/shortcut_widget/correct.svg</file>
+        <file>images/setting/shortcut_widget/error.svg</file>
+        <file>images/setting/shortcut_widget/information.svg</file>
+        <file>images/setting/shortcut_widget/warning.svg</file>
     </qresource>
 </RCC>

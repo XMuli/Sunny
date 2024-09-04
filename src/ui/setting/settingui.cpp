@@ -275,7 +275,7 @@ void SettingUI::setHotkeyIconStatus(QLabel *lab, const HotKeyType &type)
 {
     if (!lab) return;
     const QString& t = COMM.shortcutStatus(type) ? "correct" : "error";
-    const QString& path = QString(":/images/shortcut_widget/%1.svg").arg(t);
+    const QString& path = QString(":/images/setting/shortcut_widget/%1.svg").arg(t);
     lab->setPixmap(QPixmap(path));
 }
 

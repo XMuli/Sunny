@@ -85,7 +85,7 @@
          <string notr="true"/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
         </property>
         <property name="scaledContents">
          <bool>true</bool>
@@ -98,7 +98,7 @@
          <string notr="true"/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
         </property>
         <property name="scaledContents">
          <bool>true</bool>
@@ -111,7 +111,7 @@
          <string notr="true"/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
         </property>
        </widget>
       </item>
@@ -121,7 +121,7 @@
          <string notr="true"/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
         </property>
        </widget>
       </item>
@@ -131,7 +131,7 @@
          <string notr="true"/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/correct.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
         </property>
         <property name="scaledContents">
          <bool>true</bool>

@@ -78,7 +78,7 @@ and specify -1 to let Sunny decide for you.</string>
          <string notr="true"/>
         </property>
         <property name="pixmap">
-         <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/information.svg</pixmap>
+         <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/information.svg</pixmap>
         </property>
         <property name="scaledContents">
          <bool>true</bool>
@@ -259,7 +259,7 @@ and specify -1 to let Sunny decide for you.</string>
                <string notr="true"/>
               </property>
               <property name="pixmap">
-               <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/information.svg</pixmap>
+               <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/information.svg</pixmap>
               </property>
               <property name="scaledContents">
                <bool>true</bool>
@@ -375,7 +375,7 @@ and specify -1 to let Sunny decide for you.</string>
                <string notr="true"/>
               </property>
               <property name="pixmap">
-               <pixmap resource="../../resources/resources.qrc">:/images/shortcut_widget/information.svg</pixmap>
+               <pixmap resource="../../resources/resources.qrc">:/images/setting/shortcut_widget/information.svg</pixmap>
               </property>
               <property name="scaledContents">
                <bool>true</bool>

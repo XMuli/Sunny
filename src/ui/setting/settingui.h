@@ -40,16 +40,19 @@ private slots:
     void onCheckUpdateReleased();
     // sub_about.ui
     void onLicensesRelease();
+    void on_tabWidget_currentChanged(int index);
 
 private:
     void initUI();
+    void initSubGeneralUI();
     void initSubShotrcutUI();
+    void initSubUpdateUI();
+    void initSubAboutUI();
+    void hideAllTabWidget();
 
     void setHotkeyIconStatus(QLabel * lab, const HotKeyType &type);
-
     void setCheckUpdateStatus();  // 自动禁用检查相关按钮
     void setServerIPStatus();     // 自动禁用代理相关控件
-
 
 protected:
     void closeEvent(QCloseEvent *e) override;

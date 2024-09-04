@@ -568,9 +568,8 @@ void Capture::adjustPickedRect(QKeyEvent *e)
     // }
 
     if (bUpdate) {
-        // m_node.pickedRect = m_node.absoluteRect;
         setGrayCoverPixmap(rt);
-        // showCustomWidget(m_bar);
+        showCustomWidget(m_bar);
         // showPickedRectTips();
         // update();
 
@@ -1120,7 +1119,6 @@ void Capture::showCustomWidget(QWidget *w)
 {
     if (!w) return;
     w->raise(); // fix: 本窗口无 Qt::WindowStaysOnTopHint 属性， paintBtnsBar 出现后，在此点击便会消失不见的 bug；
-    const QRect& pickedRect(m_node.absoluteRect);
     QPoint pt;
 
     const bool& isShow = m_actType != ActionType::AT_picking_custom_rect && m_actType != ActionType::AT_picking_detection_windows_rect;

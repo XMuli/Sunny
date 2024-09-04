@@ -41,13 +41,26 @@ SettingUI::~SettingUI()
 
 void SettingUI::initUI()
 {
-
     // 单独的 .ui 添加到 TabWidget 子对象中
     ui_sub_general->setupUi(ui->generalDlg);
     ui_sub_shortcut->setupUi(ui->shortcutDlg);
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
+    // setFixedWidth(760);
+    setMinimumWidth(500);
+    // setMinimumHeight(400);
 
+    initSubGeneralUI();
+    initSubShotrcutUI();
+    initSubUpdateUI();
+    initSubAboutUI();
+
+    connect(&COMM, &Communication::sigLanguageChange, this, [this]() { ui->retranslateUi(this);});
+    adjustSize();
+}
+
+void SettingUI::initSubGeneralUI()
+{
     // ui_sub_general
     const auto& currLanguage = CJ_GET_QSTR("general.language");
     const auto& languages = languageMap();
@@ -57,9 +70,45 @@ void SettingUI::initUI()
     ui_sub_general->cbAutostart->setChecked(CJ_GET("general.autostart").get<bool>());
     ui_sub_general->btnFont->resize(ui_sub_general->cbbLanguage->size());
 
-    // ui_sub_shortcut
-    initSubShotrcutUI();
+#if defined(Q_OS_MACOS)
+    ui_sub_general->cbAutostart->hide();
+#endif
+    // sub_general.ui
+    onLanguageChanged("");
+    connect(ui_sub_general->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingUI::onLanguageChanged);
+    connect(ui_sub_general->btnFont, &QPushButton::released, this, &SettingUI::onFontChanged);
+    connect(ui_sub_general->cbAutostart, &QCheckBox::clicked, this, &SettingUI::onAutostart);
+}
 
+void SettingUI::initSubShotrcutUI()
+{
+    CJ_GET("shortcuts.disable").get<bool>();
+    const auto& capture = CJ_GET_QSTR("shortcuts.capture");
+    const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
+    const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
+    const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
+    const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
+
+    ui_sub_shortcut->hte_cpature->setText(capture);
+    ui_sub_shortcut->hte_delay_capture->setText(delay_capture);
+    ui_sub_shortcut->hte_scroll_capture->setText(scroll_capture);
+    ui_sub_shortcut->hte_extract_text_capture->setText(extract_text_capture);
+    ui_sub_shortcut->hte_open_extract_text->setText(open_extract_text);
+
+    setHotkeyIconStatus(ui_sub_shortcut->lab_cpature, HotKeyType::HKT_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_delay_capture, HotKeyType::HKT_delay_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_scroll_capture, HotKeyType::HKT_scroll_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
+    setHotkeyIconStatus(ui_sub_shortcut->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
+
+    for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
+        qDebug() << "it:" << it;
+        connect(it, &ShortcutLineEdit::sigKeySequenceChanged, this, &SettingUI::onKeySeqChanged);
+    }
+}
+
+void SettingUI::initSubUpdateUI()
+{
     // ui_sub_update
     const auto& enable_auto_check = CJ_GET("update.enable_auto_check").get<bool>();
     const auto& join_inside = CJ_GET("update.join_inside").get<bool>();
@@ -98,15 +147,6 @@ void SettingUI::initUI()
         );
     ui_sub_update->downProgessDlg->hide();
 
-#if defined(Q_OS_MACOS)
-    ui_sub_general->cbAutostart->hide();
-#endif
-
-    // sub_general.ui
-    onLanguageChanged("");
-    connect(ui_sub_general->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingUI::onLanguageChanged);
-    connect(ui_sub_general->btnFont, &QPushButton::released, this, &SettingUI::onFontChanged);
-    connect(ui_sub_general->cbAutostart, &QCheckBox::clicked, this, &SettingUI::onAutostart);
     // sub_update.ui
     connect(ui_sub_update->cbAutoCheckUpdate, &QCheckBox::clicked, this, &SettingUI::onAutoCheckUpdateClicked);
     connect(ui_sub_update->sbDay, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onDayValueChanged);
@@ -118,40 +158,21 @@ void SettingUI::initUI()
     connect(ui_sub_update->sbPort, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onSetProxy);
     connect(ui_sub_update->btnTest, &QPushButton::released, this, &SettingUI::onTestReleased);
     connect(ui_sub_update->btnCheckUpdate, &QPushButton::released, this, &SettingUI::onCheckUpdateReleased);
-    // sub_about.ui
-    connect(ui_sub_about->btnLicenses, &QPushButton::released, this, &SettingUI::onLicensesRelease);
-
-    connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingUI::onDownloadProgress);
-
-    connect(&COMM, &Communication::sigLanguageChange, this, [this]() { ui->retranslateUi(this);});
-
 }
 
-void SettingUI::initSubShotrcutUI()
+void SettingUI::initSubAboutUI()
 {
-    CJ_GET("shortcuts.disable").get<bool>();
-    const auto& capture = CJ_GET_QSTR("shortcuts.capture");
-    const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
-    const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
-    const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
-    const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
+    // sub_about.ui
+    connect(ui_sub_about->btnLicenses, &QPushButton::released, this, &SettingUI::onLicensesRelease);
+    connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingUI::onDownloadProgress);
+}
 
-    ui_sub_shortcut->hte_cpature->setText(capture);
-    ui_sub_shortcut->hte_delay_capture->setText(delay_capture);
-    ui_sub_shortcut->hte_scroll_capture->setText(scroll_capture);
-    ui_sub_shortcut->hte_extract_text_capture->setText(extract_text_capture);
-    ui_sub_shortcut->hte_open_extract_text->setText(open_extract_text);
-
-    setHotkeyIconStatus(ui_sub_shortcut->lab_cpature, HotKeyType::HKT_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_delay_capture, HotKeyType::HKT_delay_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_scroll_capture, HotKeyType::HKT_scroll_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
-
-    for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
-        qDebug() << "it:" << it;
-        connect(it, &ShortcutLineEdit::sigKeySequenceChanged, this, &SettingUI::onKeySeqChanged);
-    }
+void SettingUI::hideAllTabWidget()
+{
+    ui->generalDlg->hide();
+    ui->shortcutDlg->hide();
+    ui->updateDlg->hide();
+    ui->aboutDlg->hide();
 }
 
 void SettingUI::setHotkeyIconStatus(QLabel *lab, const HotKeyType &type)
@@ -364,5 +385,25 @@ void SettingUI::onLicensesRelease()
     }
 }
 
+void SettingUI::on_tabWidget_currentChanged(int index)
+{
+#if 1
+    hideAllTabWidget();
+    if (index == 0) {
+        ui->generalDlg->show();
+        ui->generalDlg->adjustSize();
+    } else if (index == 1) {
+        ui->shortcutDlg->show();
+        ui->shortcutDlg->adjustSize();
+    } else if (index == 2) {
+        ui->updateDlg->show();
+        ui->updateDlg->adjustSize();
+    } else if (index == 3) {
+        ui->aboutDlg->show();
+        ui->aboutDlg->adjustSize();
+    }
+#endif
 
+    adjustSize();
+}
 

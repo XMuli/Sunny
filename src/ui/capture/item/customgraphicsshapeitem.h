@@ -17,6 +17,7 @@ enum class ShapeType {
     manualCurve,
     mosaic,
     blur,
+    serial,
     picture  // 添加 Picture 类型
 };
 
@@ -42,6 +43,7 @@ private:
     void drawManualCurve(QPainter* pa);
     void drawMosaic(QPainter* pa);
     void drawBlur(QPainter* pa);
+    void drawSerial(QPainter* pa);
     void drawPicture(QPainter* pa);  // 添加图片或表情包
 
 private:

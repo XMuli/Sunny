@@ -150,13 +150,13 @@ void Tray::onRestart()
 
 void Tray::onShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs)
 {
-    m_trayIcon->showMessage(title, msg, QIcon(":/logo/logo_colours.svg"), msecs);
+    m_trayIcon->showMessage(title, msg, QIcon(":/logo/logo.svg"), msecs);
 }
 
 void Tray::onTrayIcon(QSystemTrayIcon::ActivationReason reason)
 {
     if (QSystemTrayIcon::Trigger == reason) {  //  鼠标单击
-        qDebug() << "this mouse Trigger on tray.";
+        onCapture();
     }
 }
 

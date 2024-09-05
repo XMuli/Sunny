@@ -70,6 +70,9 @@ void CustomGraphicsShapeItem::paint(QPainter* pa, const QStyleOptionGraphicsItem
     case ShapeType::blur:
         drawBlur(pa);
         break;
+    case ShapeType::serial:
+        drawSerial(pa);
+        break;
     case ShapeType::picture:
         break;
     }
@@ -198,6 +201,59 @@ void CustomGraphicsShapeItem::drawBlur(QPainter *pa)
     smoothMosaic(pix, m_paNode.fuzzyBlur);          // 绘画多了，就稍微有点卡顿，后期可以优化一下
     pa->drawPixmap(m_paNode.node.absoluteRect, pix);
 }
+
+void CustomGraphicsShapeItem::drawSerial(QPainter *pa)
+{
+    pa->setPen(QPen(Qt::white, 2));
+    pa->setBrush(m_paNode.brush);
+
+    QString text;
+    if (m_paNode.id == 0) {  // 序号数字
+        text = QString::number(m_paNode.serialNode.number);
+    } else if (m_paNode.id == 1) {  // 序号字母
+        text = m_paNode.serialNode.letter;
+    }
+
+    const int r = 4;
+    const int width = qMax<int>(32, m_paNode.serialNode.pointSize);
+    auto rt = QRect(m_paNode.node.p1, QSize(width, width));
+    // qDebug() << m_paNode.node.p1 << m_paNode.node.p2 << m_paNode.node.p3 << "absoluteRect:" << m_paNode.node.absoluteRect;
+
+    if (m_paNode.node.p1 != m_paNode.node.p2) {
+        pa->setPen(QPen(QColor(128, 128, 128, 0.8 * 255), 2));  // 80% 透明的中性灰色
+        pa->drawLine(rt.center(), m_paNode.node.p2);
+    }
+
+
+    pa->setPen(QPen(Qt::white, 2));
+    pa->setBrush(m_paNode.brush);
+    pa->drawRoundedRect(rt, r, r);
+    pa->setPen(QPen(QColor(0, 0, 0, 0.2 * 255), 1));
+    pa->setBrush(Qt::NoBrush);
+    int margin = 1;
+    pa->drawRoundedRect(rt.adjusted(margin, margin, -margin, margin), r, r);
+
+
+    // 设置字体
+    QFont font = pa->font();
+    QFontMetrics metrics(font);
+
+    // 调整字体大小以适应矩形区域
+    while (metrics.boundingRect(rt, Qt::AlignCenter, text).width() > rt.width() ||
+           metrics.boundingRect(rt, Qt::AlignCenter, text).height() > rt.height()) {
+        font.setPointSize(font.pointSize() - 1);  // 减小字体大小
+        metrics = QFontMetrics(font);
+    }
+
+    pa->setFont(font);
+
+    // 设置居中绘制
+    pa->setPen(QPen(Qt::white));
+    pa->setBrush(Qt::NoBrush);
+    pa->drawText(rt, Qt::AlignCenter, text);
+}
+
+
 
 void CustomGraphicsShapeItem::drawPicture(QPainter *pa)
 {

@@ -328,7 +328,8 @@ void Capture::dealMousePress(QMouseEvent *e)
     m_node.p1 = e->pos();
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-    // qDebug() << "MousePressEvent, m_node.p1:" << m_node.p1;
+    // qDebug() << "dealMousePress, m_node:" << m_node.printfInfo();
+    // qDebug() << "dealMousePress, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
     if (m_actType == ActionType::AT_wait) {
 
@@ -361,8 +362,6 @@ void Capture::dealMousePress(QMouseEvent *e)
         m_paintNode.visible = true;
         addGraphicsShapeItem();
 
-    // } else if (m_actType == ActionType::AT_drawing_only_text) {
-
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
@@ -376,7 +375,8 @@ void Capture::dealMouseRelease(QMouseEvent *e)
 {
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-    // qDebug() << "MouseReleaseEvent, m_node.p2:" << m_node.p2 << "m_node.pickedRect:" << m_node.pickedRect;
+    // qDebug() << "MouseReleaseEvent, m_node:" << m_node.printfInfo();
+    // qDebug() << "MouseReleaseEvent, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
     if (m_actType == ActionType::AT_wait) {
 
@@ -386,10 +386,7 @@ void Capture::dealMouseRelease(QMouseEvent *e)
         m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
-
         setGraphicsShapeItem(true);
-
-    // } else if (m_actType == ActionType::AT_drawing_only_text) {
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
         setMovePickedRect();
@@ -416,6 +413,8 @@ void Capture::dealMouseRelease(QMouseEvent *e)
 
     m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
     m_node.p1 = m_node.p2 = QPoint(); // 完成一次操作后，就重置
+    // m_node.pickedRect = QRect();
+    // m_node.absoluteRect = QRect();
 
     if (m_actType == ActionType::AT_wait)
         m_view->setMouseTracking(true);
@@ -426,7 +425,8 @@ void Capture::dealMouseMove(QMouseEvent *e)
 {
     m_node.p2 = e->pos();
     m_node.p3 = e->pos();
-    // qDebug() << "MouseMoveEvent, m_node.p3:" << m_node.p3 << "m_node.pickedRect:" << m_node.pickedRect;
+    // qDebug() << "dealMouseMove, m_node:" << m_node.printfInfo();
+    // qDebug() << "dealMouseMove, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
     const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
     setCursorShape(orieType, m_node.p3);
@@ -450,7 +450,6 @@ void Capture::dealMouseMove(QMouseEvent *e)
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
         setGraphicsShapeItem(false);
-    // } else if (m_actType == ActionType::AT_drawing_only_text) {
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
         setMovePickedRect();
@@ -755,8 +754,6 @@ void Capture::initUI()
 
 #if Q_DEBUG
     logDlg->show();
-#else
-    logDlg->hide();
 #endif
 
 }
@@ -884,6 +881,11 @@ void Capture::onUndo()
 {
     if (m_redo.empty()) return;
 
+    if (m_redo.back().pst == PaintShapeType::PST_serial) {
+        if (m_paintNode.id == 0) m_paintNode.serialNode.number -= 1;
+        else if (m_paintNode.id == 1) m_paintNode.serialNode.letter = m_paintNode.serialNode.letter.unicode() - 1;
+    }
+
     m_scene->removeItem(m_redo.back().item);
     m_undo.emplace_back(std::move(m_redo.back())); // 在 m_undo 中构造新元素并移动
     m_redo.pop_back(); // 从 m_redo 中移除最后一个元素
@@ -952,7 +954,7 @@ void Capture::setItemProperty(QGraphicsItem *item)
     //                | QGraphicsItem::ItemIsFocusable);   //可以获得焦点
 
     // item->setData(ItemId,++seqNum);             //图形项编号
-    // item->setData(ItemDesciption,desciption);   //图形项描述
+    // item->setData(ItemDesciption,desciptionm_paNode.node.p1);   //图形项描述
     // m_scene->clearSelection();
     // item->setSelected(true);
 }
@@ -972,6 +974,14 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {
         m_item = new CustomGraphicsShapeItem(ShapeType::blur, nullptr, this);
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
+
+        m_item = new CustomGraphicsShapeItem(ShapeType::serial, nullptr);
+        if (m_paintNode.id == 0) m_paintNode.serialNode.number += 1;
+        else if (m_paintNode.id == 1) m_paintNode.serialNode.letter = m_paintNode.serialNode.letter.unicode() + 1;
+
+        CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item); // 除了 PST_text 是GraphicsTextItem ，其余都是 CustomGraphicsShapeItem
+        item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形,重新更改其大小
+
     } else if (m_paintNode.pst == PaintShapeType::PST_point) {
     } else if (m_paintNode.pst == PaintShapeType::PST_text) {
 
@@ -998,6 +1008,7 @@ void Capture::addGraphicsShapeItem()
     static int z = 0;
     m_item->setZValue(z++);      //叠放顺序号
     m_scene->addItem(m_item);
+    m_item->update();
     qDebug() << "--------1------>" << m_scene->items().size() << m_scene->items().size() -1 << m_paintNode.pen;
 
 }
@@ -1010,14 +1021,19 @@ void Capture::setGraphicsShapeItem(const bool stacked)
     m_item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
 
     // 下面开始就是 mouse move/release 相关的事件私有处理函数了
-    if (m_paintNode.pst == PaintShapeType::PST_manual_curve)  // 只有这个才需要记录中间的轨迹点
+    if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
         m_node.trackPos.emplace_back(m_node.p3);
+    }
 
-    m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);
-    const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
-    setCursorShape(orieType, m_node.p3);
-    m_paintNode.node = m_node;
-    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
+    if (m_paintNode.pst == PaintShapeType::PST_serial) { // PST_serial release 不能执行下面的 m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2); 否者某些会被吞掉
+        m_paintNode.node = m_node;
+    } else {
+        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);  // PaintShapeType::PST_serial 执行这一行就会被吞部分序号
+        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
+        const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
+        setCursorShape(orieType, m_node.p3);
+        m_paintNode.node = m_node;
+    }
 
     QAbstractGraphicsShapeItem* absItem = static_cast<QAbstractGraphicsShapeItem*>(m_item);
     if (absItem) {
@@ -1051,7 +1067,8 @@ void Capture::setGraphicsShapeItem(const bool stacked)
                 if (m_paintNode.id == 0) type = ShapeType::blur;
                 else if (m_paintNode.id == 1) type = ShapeType::mosaic;
                 item->setShapeType(type);
-
+            } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
+                // item->setShapeType(ShapeType::serial); // 下面刷新就行
             } else {  // PST_manual_curve,  PST_marker_pen 横线的宽度，透明度的调节？;
                 item->setPen(m_paintNode.pen);
                 item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
@@ -1060,9 +1077,8 @@ void Capture::setGraphicsShapeItem(const bool stacked)
             item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形,重新更改其大小
 
             if (stacked) { // mouse release 比 move 多次一步骤
-
                 const bool& valid = m_paintNode.node.p1 != m_paintNode.node.p2;
-                if (valid) {  // 按下-松开点构成的矩形是有效，则入栈
+                if (valid || m_paintNode.pst == PaintShapeType::PST_serial) {  // 按下-松开点构成的矩形是有效，则入栈
                     m_paintNode.item = m_item;
                     m_redo.push_back(m_paintNode);
                     setAutoDisableUndoAndRedo();
@@ -1074,7 +1090,6 @@ void Capture::setGraphicsShapeItem(const bool stacked)
                 }
 
             }
-
             // qDebug() << "--------2------>" << m_scene->items().size() << m_scene->items() << m_paintNode.pen;
             m_view->update();
         }

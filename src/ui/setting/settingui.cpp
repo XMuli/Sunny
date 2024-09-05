@@ -130,26 +130,33 @@ void SettingUI::initSubimageRecognitionDlgUI()
 
 void SettingUI::initSubOutputUI()
 {
-    const auto& image_quality = CJ_GET("interface.image_quality").get<int>();
-    const auto& manual_save_file_name = CJ_GET_QSTR("interface.manual_save.file_name");
-    const auto& manual_save_remeber_last_image_extension = CJ_GET("interface.manual_save.remeber_last_image_extension").get<bool>();
+    const auto& image_quality = CJ_GET("output.image_quality").get<int>();
+    const auto& manual_save_file_name = CJ_GET_QSTR("output.manual_save.file_name");
+    const auto& manual_save_remeber_last_image_extension = CJ_GET("output.manual_save.remeber_last_image_extension").get<bool>();
 
-    const auto& quick_save_path = CJ_GET_QSTR("interface.quick_save.path");
-    const auto& quick_save_show_notification = CJ_GET("interface.quick_save.show_notification").get<bool>();
-    const auto& auto_save_disable = CJ_GET("interface.auto_save.disable").get<bool>();
-    const auto& auto_save_path = CJ_GET_QSTR("interface.auto_save.path");
+    const auto& quick_save_path = CJ_GET_QSTR("output.quick_save.path");
+    const auto& quick_save_show_notification = CJ_GET("output.quick_save.show_notification").get<bool>();
+    const auto& auto_save_disable = CJ_GET("output.auto_save.disable").get<bool>();
+    const auto& auto_save_path = CJ_GET_QSTR("output.auto_save.path");
 
     auto& w = ui_sub_output;
     w->sb_image_quality->setValue(image_quality);
     w->le_manual_save_file_name->setText(manual_save_file_name);
-    w->lab_manual_save_file_name_preview->setText(manual_save_file_name);
+    const auto& manual_save_file_name_real= formatToFileName(manual_save_file_name);
+    w->lab_manual_save_file_name_preview->setText(manual_save_file_name_real);
+    w->lab_manual_save_file_name_preview->setToolTip(manual_save_file_name_real);
     w->cb_remeber_last_image_extension->setChecked(manual_save_remeber_last_image_extension);
 
     w->le_quick_save_path->setText(quick_save_path);
-    w->lab_quick_save_path_preview->setText(quick_save_path);
+    const auto& quick_save_path_real= formatToFileName(quick_save_path);
+    w->lab_quick_save_path_preview->setText(formatToFileName(quick_save_path_real));
+    w->lab_quick_save_path_preview->setToolTip(formatToFileName(quick_save_path_real));
     w->cb_quick_save_show_notification->setChecked(quick_save_show_notification);
     w->gb_auto_save->setChecked(auto_save_disable);
     w->le_auto_save_path->setText(auto_save_path);
+    const auto& auto_save_path_real= formatToFileName(auto_save_path);
+    w->lab_auto_save_path_preview->setText(auto_save_path_real);
+    w->lab_auto_save_path_preview->setToolTip(auto_save_path_real);
 
     connect(w->sb_image_quality, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onImageQualityValueChanged);
     connect(w->le_manual_save_file_name, &QLineEdit::textChanged, this, &SettingUI::onLineEditManualSaveFileName);
@@ -374,34 +381,38 @@ void SettingUI::onAutostart(bool checked)
 
 void SettingUI::onImageQualityValueChanged(int arg1)
 {
-    CJ_SET("interface.image_quality", arg1);
+    CJ_SET("output.image_quality", arg1);
 }
 
 void SettingUI::onLineEditManualSaveFileName(const QString &arg1)
 {
-    CJ_SET("interface.manual_save.file_name", arg1.toStdString());
-    updateSubOutputUI();
+    CJ_SET("output.manual_save.file_name", arg1.toStdString());
+    const auto& text= formatToFileName(arg1);
+    ui_sub_output->lab_manual_save_file_name_preview->setText(text);
+    ui_sub_output->lab_manual_save_file_name_preview->setToolTip(text);
 }
 
 void SettingUI::onRemeberLastImageExtension(bool checked)
 {
-    CJ_SET("interface.manual_save.remeber_last_image_extension", checked);
+    CJ_SET("output.manual_save.remeber_last_image_extension", checked);
 }
 
 void SettingUI::onLineEditQuickSavePath(const QString &arg1)
 {
-    CJ_SET("interface.quick_save.path", arg1.toStdString());
-    updateSubOutputUI();
+    CJ_SET("output.quick_save.path", arg1.toStdString());
+    const auto& text= formatToFileName(arg1);
+    ui_sub_output->lab_quick_save_path_preview->setText(text);
+    ui_sub_output->lab_quick_save_path_preview->setToolTip(text);
 }
 
 void SettingUI::onQuickSaveShowNotification(bool checked)
 {
-    CJ_SET("interface.quick_save.show_notification", checked);
+    CJ_SET("output.quick_save.show_notification", checked);
 }
 
 void SettingUI::onQuickSaveOpenFolder()
 {
-    const auto& path = CJ_GET_QSTR("interface.quick_save.path");
+    const auto& path = CJ_GET_QSTR("output.quick_save.path");
     QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
     QString directoryPath = fileInfo.absolutePath();
 
@@ -411,31 +422,34 @@ void SettingUI::onQuickSaveOpenFolder()
 
 void SettingUI::onQuickSaveChangeFolder()
 {
-    const auto& path = CJ_GET_QSTR("interface.quick_save.path");
+    const auto& path = CJ_GET_QSTR("output.quick_save.path");
     QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
     QString directoryPath = fileInfo.absolutePath();
 
     QString selectedDirectory = QFileDialog::getExistingDirectory(this, tr("Select Quick Save Directory"), directoryPath);
 
     if (selectedDirectory.isEmpty()) return;
-    else CJ_SET("interface.quick_save.path", QString(selectedDirectory + "/" + fileInfo.fileName()).toStdString());
+    else CJ_SET("output.quick_save.path", QString(selectedDirectory + "/" + fileInfo.fileName()).toStdString());
     updateSubOutputUI();
 }
 
 void SettingUI::onLineEditAutoSavePath(const QString &arg1)
 {
-    CJ_SET("interface.auto_save.path", arg1.toStdString());
-    updateSubOutputUI();
+    CJ_SET("output.auto_save.path", arg1.toStdString());
+
+    const auto& text= formatToFileName(arg1);
+    ui_sub_output->lab_auto_save_path_preview->setText(text);
+    ui_sub_output->lab_auto_save_path_preview->setToolTip(text);
 }
 
 void SettingUI::onAutoSaveSetDiasble(bool arg1)
 {
-    CJ_SET("interface.auto_save.disable", arg1);
+    CJ_SET("output.auto_save.disable", arg1);
 }
 
 void SettingUI::onAutoSaveOpenFolder()
 {
-    const auto& path = CJ_GET_QSTR("interface.auto_save.path");
+    const auto& path = CJ_GET_QSTR("output.auto_save.path");
     QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
     QString directoryPath = fileInfo.absolutePath();
 
@@ -445,14 +459,14 @@ void SettingUI::onAutoSaveOpenFolder()
 
 void SettingUI::onAutoSaveChangeFolder()
 {
-    const auto& path = CJ_GET_QSTR("interface.auto_save.path");
+    const auto& path = CJ_GET_QSTR("output.auto_save.path");
     QFileInfo fileInfo(path); // 使用 QFileInfo 提取路径部分
     QString directoryPath = fileInfo.absolutePath();
 
     QString selectedDirectory = QFileDialog::getExistingDirectory(this, tr("Select Auto Save Directory"), directoryPath);
 
     if (selectedDirectory.isEmpty()) return;
-    else CJ_SET("interface.auto_save.path", QString(selectedDirectory + "/" + fileInfo.fileName()).toStdString());
+    else CJ_SET("output.auto_save.path", QString(selectedDirectory + fileInfo.fileName()).toStdString());
     updateSubOutputUI();
 }
 

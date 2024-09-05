@@ -67,6 +67,11 @@ private:
     void updateView(QMouseEvent *e);          // 更新其所在的显示区域。类似于 paintEvent 实时刷新
     void adjustPickedRect(QKeyEvent* e);      // Move or Stretch
 
+    QString imageSavePath(const ImageSaveType& types);
+    bool imageSave(const QString& path, const bool& bClose = true);
+
+    void imageQuickSave();
+
 protected:
     void resizeEvent(QResizeEvent *e) override;
 

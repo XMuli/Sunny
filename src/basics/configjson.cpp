@@ -99,10 +99,14 @@ void ConfigJson::writeToFile()
 void ConfigJson::initOutputDefaulValue()
 {
     // fix: 初次读配置文件, Output path 为空; 此时单例还没有构造完成，不能用宏
-    // setKeyValue("output.flie_name", QString("%1_$yyyyMMdd_hhmmss$.png").arg(XPROJECT_NAME).toStdString());
-    setKeyValue("advanced.info.exe_path", qApp->applicationDirPath().toStdString());
-    setKeyValue("advanced.info.output_path", QStandardPaths::standardLocations(QStandardPaths::DesktopLocation).first().toStdString());
+    const auto& fileName = getKeyValue("output.manual_save.file_name").get<std::string>();
+    const auto& desktopDir = QStandardPaths::standardLocations(QStandardPaths::DesktopLocation).first().toStdString();
+    const auto& quick_save_path = desktopDir + "/" + fileName;
 
+    const auto& auto_save_path = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation).first().toStdString() + "/" + fileName;
+    if (getKeyValue("output.last_dir").get<std::string>().empty()) setKeyValue("output.last_dir", desktopDir);
+    if (getKeyValue("output.quick_save.path").get<std::string>().empty()) setKeyValue("output.quick_save.path", quick_save_path);
+    if (getKeyValue("output.auto_save.path").get<std::string>().empty()) setKeyValue("output.auto_save.path", auto_save_path);
     // qDebug().noquote() << "Parsed JSON content:" << QString::fromStdString(m_j.dump(4)); // Pretty print with indentation
 }
 

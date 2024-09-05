@@ -26,6 +26,7 @@
 #include <QCursor>
 #include <QThread>
 #include <QGraphicsProxyWidget>
+#include "configjson.h"
 #include "item/axesitem.h"
 #include "item/customgraphicsshapeitem.h"
 #include "item/graphicstextitem.h"
@@ -580,6 +581,89 @@ void Capture::adjustPickedRect(QKeyEvent *e)
     m_actType = ActionType::AT_wait;
 }
 
+QString Capture::imageSavePath(const ImageSaveType &types)
+{
+    QString path = "";
+
+    if (types == ImageSaveType::IST_manual_save) {
+
+        const QString& name = CJ_GET_QSTR("output.manual_save.file_name");
+        QFileInfo info (name);
+        const bool& lastSuffix = CJ_GET("output.manual_save.remeber_last_image_extension").get<bool>();
+        QString suffix = lastSuffix ? CJ_GET_QSTR("output.last_image_extension") : info.suffix();
+
+        const auto& formatName = formatToFileName(info.completeBaseName());
+        const QString& imageName = QDateTime::currentDateTime().toString(formatName) + "." + suffix;
+
+        QString lastDir = CJ_GET_QSTR("output.last_dir");
+
+        const QString& fileter(tr("Image Files(*.png);;Image Files(*.jpg);;Image Files(*.jpeg);;Image Files(*.bmp);;Image Files(*.gif);;All Files(*.*)"));
+        path = QFileDialog::getSaveFileName(this, tr("Save Files"), lastDir + "/" + imageName, fileter);
+
+    } else if (types == ImageSaveType::IST_quick_save) {
+
+        const QString& name = CJ_GET_QSTR("output.quick_save.path");
+        path = formatToFileName(name);
+
+    } if (types == ImageSaveType::IST_auto_save) {
+
+        const QString& name = CJ_GET_QSTR("output.auto_save.path");
+        path = formatToFileName(name);
+
+    } else {
+        qDebug() <<"error: types & ImageSaveType:: other !";
+    }
+
+    return path;
+}
+
+bool Capture::imageSave(const QString &path, const bool &bClose)
+{
+    const auto& rt = property("pick_rect").toRect();
+    if (!rt.isValid()) return false;
+    QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
+    if (pix.isNull()) return false;
+
+    QTime startTime = QTime::currentTime();
+    const bool ret = pix.save(path, nullptr, CJ_GET("output.image_quality").get<int>());
+    QTime stopTime = QTime::currentTime();
+    int elapsed = startTime.msecsTo(stopTime);
+    qInfo() << "btnSave() pixmap save time: " << elapsed << "ms" << pix.size() << "image path:" << path;
+
+    // if (CJ_GET("interface.auto_copy_to_clipbaoard").get<bool>()) {
+    //     QClipboard* clipboard = QApplication::clipboard();
+    //     clipboard->setPixmap(pix);  // 由于 Qt 库会在应用程序终止时释放剪贴板对象; 故此处内存增加是必然的，不用额外 delete 处理； 氪！排查这么久结论居然是这个
+    // }
+
+    if (!CJ_GET("output.auto_save.disable").get<bool>()) {
+        const auto& auto_save_path = imageSavePath(ImageSaveType::IST_auto_save);
+        if (!auto_save_path.isEmpty())
+            pix.save(auto_save_path, nullptr, CJ_GET("output.image_quality").get<int>());
+    }
+
+    // 记住上次的保存的后缀和最后一次的路径
+    if (!path.isEmpty()) {
+        const QFileInfo fileInfo(path);
+        CJ_SET("output.last_dir", fileInfo.absolutePath().toStdString());
+        CJ_SET("output.last_image_extension", fileInfo.suffix().toStdString());
+        qDebug() << "======>" << fileInfo.absolutePath() << fileInfo.suffix();
+    }
+
+    if (bClose)
+        close();
+
+    return ret;
+}
+
+void Capture::imageQuickSave()
+{
+    const auto& path = imageSavePath(ImageSaveType::IST_quick_save);
+    const bool ok = imageSave(path);
+    if (CJ_GET("output.quick_save.show_notification").get<bool>())
+        COMM.sigShowSystemMessagebox(ok ? tr("Success") : tr("Failed"), tr("Image save to %1").arg(path));
+}
+
+
 void Capture::resizeEvent(QResizeEvent *e)
 {
     QSize newSize = e->size();  // 获取当前窗口的大小
@@ -679,6 +763,11 @@ void Capture::initUI()
 
 void Capture::initConnect()
 {
+    new QShortcut(QKeySequence(Qt::CTRL + Qt::SHIFT + Qt::Key_S),  this, [this](){
+        qDebug() << "Press CTRL + SHIFT + S";
+        imageQuickSave();
+    });
+
     connect(m_view, &ZGraphicsView::sigMousePress, this, &Capture::onMousePressEvent);
     connect(m_view, &ZGraphicsView::sigMouseRelease, this, &Capture::onMouseReleaseEvent);
     connect(m_view, &ZGraphicsView::sigMouseMove, this, &Capture::onMouseMoveEvent);
@@ -822,19 +911,8 @@ void Capture::onCancel()
 
 void Capture::onSave()
 {
-    const auto& rt = property("pick_rect").toRect();
-    if (rt.isValid()) {
-        QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
-
-        if (!pix.isNull()) {
-            const QString& imageName = "Scapture_" + QDateTime::currentDateTime().toString("$yyyyMMdd_hhmmss$") + ".png";
-            pix.save(qApp->applicationDirPath() + "/" + imageName);
-        }
-    } else {
-        return;
-    }
-
-    close();
+    const auto& path = imageSavePath(ImageSaveType::IST_manual_save);
+    imageSave(path, true);
 }
 
 void Capture::onCopy()
@@ -1215,6 +1293,7 @@ void Capture::preDestruction()
     m_mainScrn = nullptr;
     if (!m_origPix.isNull()) m_origPix = QPixmap();
 
+    CJ.onSyncToFile();
     // if (!m_mosaicPix.isNull()) m_mosaicPix = QPixmap();
     // if (m_rectNodes.size()) m_rectNodes.clear();
     // if (m_magnifyingGlass) m_magnifyingGlass->deleteLater();

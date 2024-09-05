@@ -446,7 +446,7 @@ and specify -1 to let Sunny decide for you.</string>
      <property name="sizeHint" stdset="0">
       <size>
        <width>5</width>
-       <height>27</height>
+       <height>1</height>
       </size>
      </property>
     </spacer>

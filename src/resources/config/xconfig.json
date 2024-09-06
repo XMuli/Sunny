@@ -4,6 +4,29 @@
         "font": "Microsoft YaHei,9",
         "autostart": false
     },
+    "interface": {
+        "display": {
+            "tray_icon": "colours",
+            "theme_color": "0081FF"
+        },
+        "border_and_crosshair": {
+            "border": {
+                "color": "0081FF",
+                "width": 1
+            },
+            "crosshair": {
+                "color": "0081FF",
+                "width": 1,
+                "show": false
+            }
+        },
+        "magnifier": {
+            "color_value": "HEX",
+            "no_#": false,
+            "uppercase_hex": false,
+            "show usage_tips": false
+        }
+    },
     "output": {
         "image_quality": -1,
         "last_image_extension": "png",

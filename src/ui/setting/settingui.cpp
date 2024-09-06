@@ -264,17 +264,17 @@ void SettingUI::initSubAboutUI()
         <tr>
             <td>Home Page</td>
             <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://sunny.xmuli.tech/'>https://sunny.xmuli.tech</a></td>
+            <td><a href='https://sunny.xmuli.tech/' style='color: #57a73f;'>https://sunny.xmuli.tech</a></td>
         </tr>
         <tr>
             <td>Feedback</td>
             <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://github.com/XMuli/SunnyPages/issues'>github-issues</a></td>
+            <td><a href='https://github.com/XMuli/SunnyPages/issues' style='color: #57a73f;'>github-issues</a></td>
         </tr>
         <tr>
             <td>QQ Group:</td>
             <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://qm.qq.com/cgi-bin/qm/qr?authKey=5pYNrJL7%2F8biKzT5LMj8dbjkpPvUvdLVbAOcNTydiqTDNc49yg0wtVcub8Cu3Pqa&k=OluWZhjVMhwP-6RO9Y7FFkJcXGiS4CVk&noverify=0'>418103279</a></td>
+            <td><a href='https://qm.qq.com/cgi-bin/qm/qr?authKey=5pYNrJL7%2F8biKzT5LMj8dbjkpPvUvdLVbAOcNTydiqTDNc49yg0wtVcub8Cu3Pqa&k=OluWZhjVMhwP-6RO9Y7FFkJcXGiS4CVk&noverify=0' style='color: #57a73f;'>418103279</a></td>
         </tr>
     </table>
     <br><hr>
@@ -283,12 +283,12 @@ void SettingUI::initSubAboutUI()
         <tr>
             <td>Portuguese-Brazilian</td>
             <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://github.com/thiagodalsoto'>Thiago Dalsoto</a></td>
+            <td><a href='https://github.com/thiagodalsoto' style='color: #57a73f;'>Thiago Dalsoto</a></td>
         </tr>
         <tr>
             <td>German</td>
             <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://github.com/tomsphotoart'>Toms Photoart</a></td>
+            <td><a href='https://github.com/tomsphotoart' style='color: #57a73f;'>Toms Photoart</a></td>
         </tr>
         <!-- Add more translators as needed -->
     </table>
@@ -296,6 +296,7 @@ void SettingUI::initSubAboutUI()
     <b>UI</b>
     <p>0xHugoC</p>
 )";
+
 
     QTextEdit *textBrowser = ui_sub_about->textBrowser;
     textBrowser->insertHtml(htmlContent);

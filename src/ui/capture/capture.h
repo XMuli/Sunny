@@ -43,6 +43,8 @@ public:
 
     PaintNode paintNode() const;
 
+    void autoSerialIncrease();
+
 signals:
     void sigAutoDisableUndoAndRedo(const bool& undoDisable, const bool& redoDisable);
     void sigBottomBarUIChanged(const BottomBarOtherData& date);

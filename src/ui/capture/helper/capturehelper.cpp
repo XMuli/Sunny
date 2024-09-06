@@ -858,7 +858,7 @@ QString SerialNode::printfInfo()
 {
     QString str;
     QDebug debug(&str);
-    debug << "number:" << number << "letter:" << letter << "pointSize:" << pointSize << "background:" << background;
+    debug << "number:" << number << "letter:" << letter << "r:" << r << "background:" << background;
     return str;
 }
 

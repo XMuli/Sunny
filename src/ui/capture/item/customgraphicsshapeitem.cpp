@@ -214,38 +214,41 @@ void CustomGraphicsShapeItem::drawSerial(QPainter *pa)
         text = m_paNode.serialNode.letter;
     }
 
-    const int r = 4;
-    const int width = qMax<int>(32, m_paNode.serialNode.pointSize);
+    auto& width = m_paNode.serialNode.r;
+    width = qMax<int>(10, width);
     auto rt = QRect(m_paNode.node.p1, QSize(width, width));
-    // qDebug() << m_paNode.node.p1 << m_paNode.node.p2 << m_paNode.node.p3 << "absoluteRect:" << m_paNode.node.absoluteRect;
 
     if (m_paNode.node.p1 != m_paNode.node.p2) {
-        pa->setPen(QPen(QColor(128, 128, 128, 0.8 * 255), 2));  // 80% 透明的中性灰色
+        pa->setPen(QPen(QColor(128, 128, 128, 0.8 * 255), qMax<double>(2, width / 6.5)));  // 80% 透明的中性灰色
         pa->drawLine(rt.center(), m_paNode.node.p2);
     }
 
-
-    pa->setPen(QPen(Qt::white, 2));
+    const int r = 4;
+    const double white = width / 10.0;
+    pa->setPen(QPen(Qt::white, qMax<int>(2, white)));
     pa->setBrush(m_paNode.brush);
     pa->drawRoundedRect(rt, r, r);
-    pa->setPen(QPen(QColor(0, 0, 0, 0.2 * 255), 1));
+    pa->setPen(QPen(QColor(0, 0, 0, 0.2 * 255), 2));
     pa->setBrush(Qt::NoBrush);
-    int margin = 1;
-    pa->drawRoundedRect(rt.adjusted(margin, margin, -margin, margin), r, r);
-
+    int margin = white / 2;
+    pa->drawRoundedRect(rt.adjusted(margin, margin, -margin, -margin), r, r);
 
     // 设置字体
     QFont font = pa->font();
     QFontMetrics metrics(font);
 
-    // 调整字体大小以适应矩形区域
+    // 设置初始字体大小为宽度的比例
+    font.setPointSize(width / 2);  // 根据矩形大小设置初始字体大小
+    pa->setFont(font);
+    metrics = QFontMetrics(font);
+
+    // 根据矩形区域动态调整字体大小
     while (metrics.boundingRect(rt, Qt::AlignCenter, text).width() > rt.width() ||
            metrics.boundingRect(rt, Qt::AlignCenter, text).height() > rt.height()) {
         font.setPointSize(font.pointSize() - 1);  // 减小字体大小
+        pa->setFont(font);
         metrics = QFontMetrics(font);
     }
-
-    pa->setFont(font);
 
     // 设置居中绘制
     pa->setPen(QPen(Qt::white));

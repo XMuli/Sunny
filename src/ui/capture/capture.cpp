@@ -148,6 +148,10 @@ void Capture::onWheelEvent(QWheelEvent *e)
             m_paintNode.id == 0 ? m_paintNode.fuzzyBlur = fuzzy : m_paintNode.fuzzyMosaic = fuzzy;
             qDebug() << "----11-->" << m_paintNode.id << m_paintNode.fuzzyBlur << m_paintNode.fuzzyMosaic;
             emit sigBottomBarUIChanged(BottomBarOtherData(PaintType::PT_fluzzy, m_paintNode.id, m_paintNode.fuzzyBlur, m_paintNode.fuzzyMosaic));
+        } else if (m_paintNode.pst == PaintShapeType::PST_serial) {    // 序号的
+
+            auto& width = m_paintNode.serialNode.r;
+            width = qMax<int>(10, width + stepY);
 
         } else {
             int width = -1;
@@ -959,6 +963,15 @@ void Capture::setItemProperty(QGraphicsItem *item)
     // item->setSelected(true);
 }
 
+void Capture::autoSerialIncrease()
+{
+    if (m_paintNode.id == 0) m_paintNode.serialNode.number += 1;
+    else if (m_paintNode.id == 1) {
+        m_paintNode.serialNode.letter = m_paintNode.serialNode.letter.unicode() + 1;
+        if (m_paintNode.serialNode.letter == QChar('Z' + 1)) m_paintNode.serialNode.letter = QChar('a');
+    }
+}
+
 void Capture::addGraphicsShapeItem()
 {
     autoRemovelLastIsText();
@@ -976,8 +989,7 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
 
         m_item = new CustomGraphicsShapeItem(ShapeType::serial, nullptr);
-        if (m_paintNode.id == 0) m_paintNode.serialNode.number += 1;
-        else if (m_paintNode.id == 1) m_paintNode.serialNode.letter = m_paintNode.serialNode.letter.unicode() + 1;
+        autoSerialIncrease();
 
         CustomGraphicsShapeItem* item = static_cast<CustomGraphicsShapeItem*>(m_item); // 除了 PST_text 是GraphicsTextItem ，其余都是 CustomGraphicsShapeItem
         item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形,重新更改其大小

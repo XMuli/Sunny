@@ -116,8 +116,8 @@ struct Node
 struct SerialNode
 {
     int number = 0;
-    QChar letter = 'a' - 1;
-    int pointSize = -1;
+    QChar letter = 'A' - 1;
+    int r = 32;
     QColor  background;
 
     QString printfInfo();

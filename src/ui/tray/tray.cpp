@@ -90,18 +90,16 @@ void Tray::initUI()
     m_trayMenu->setStyleSheet("QMenu { background-color: #f0f0f0; color: black; border: 1px solid #a0a0a0; }"
                             "QMenu::item { padding: 5px 50px; }"
                             "QMenu::item:selected { background-color: #90c8f6; }");
-    QString suffix = ".svg";
-#ifdef Q_OS_LINUX
-    suffix = ".png";
-#endif
 
-    m_trayIcon->setIcon(QIcon(":/logo/logo" + suffix));
+    m_trayIcon->setIcon(QIcon(trayIconPath()));
     m_trayIcon->setContextMenu(m_trayMenu);
 
     onLanguageChange("");
     m_trayIcon->show();
 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
+
+
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
     connect(extractText, &QAction::triggered, &COMM, &Communication::onExtractText);
     connect(setting, &QAction::triggered, this, &Tray::onSetting);
@@ -109,6 +107,7 @@ void Tray::initUI()
     connect(quit, &QAction::triggered, [](){ qApp->quit(); });
     connect(&COMM, &Communication::sigLanguageChange, this, [this]() { onLanguageChange("");});
     connect(&COMM, &Communication::sigShowSystemMessagebox, this, &Tray::onShowSystemMessagebox);
+    connect(&COMM, &Communication::sigTrayIconColorChange, this, &Tray::onTrayIconColorChange);
 
 #ifdef Q_OS_WIN  // Ensure proper removal of tray icon when program quits on Windows.
     connect(qApp, &QCoreApplication::aboutToQuit, m_trayIcon, &QSystemTrayIcon::hide);
@@ -126,6 +125,29 @@ void Tray::initUI()
     //         COMM.verUpdate()->checkForUpdate();
     //     }
     // });
+}
+
+QString Tray::trayIconPath()
+{
+    QString suffix = ".svg";
+#ifdef Q_OS_LINUX
+    suffix = ".png";
+#endif
+
+    const auto& iconColor = CJ_GET_QSTR("interface.display.tray_icon");
+
+    QString name = "logo";
+    if (iconColor == "auto") {
+        QString themeColor = getSystemTheme();
+        if (themeColor == "light") name = "logo_balck";
+        else if (themeColor == "dark") name = "logo_white";
+    } else if (iconColor == "logo_balck") {
+        name = "logo_balck";
+    } else if (iconColor == "logo_white") {
+        name = "logo_white";
+    }
+
+    return ":/logo/" + name + suffix;
 }
 
 void Tray::onCapture()
@@ -158,6 +180,12 @@ void Tray::onTrayIcon(QSystemTrayIcon::ActivationReason reason)
     if (QSystemTrayIcon::Trigger == reason) {  //  鼠标单击
         onCapture();
     }
+}
+
+void Tray::onTrayIconColorChange(QString text)
+{
+    if (m_trayIcon)
+        m_trayIcon->setIcon(QIcon(trayIconPath()));
 }
 
 void Tray::onLanguageChange(const QString qmName)

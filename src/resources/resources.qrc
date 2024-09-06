@@ -87,5 +87,8 @@
         <file>images/setting/shortcut_widget/error.svg</file>
         <file>images/setting/shortcut_widget/information.svg</file>
         <file>images/setting/shortcut_widget/warning.svg</file>
+        <file>logo/auto.svg</file>
+        <file>images/setting/output_widget/change_folder_dir.svg</file>
+        <file>images/setting/output_widget/open_folder.svg</file>
     </qresource>
 </RCC>

@@ -48,6 +48,7 @@ public slots:
     void onExtractText();
 
 signals:
+    void sigTrayIconColorChange(const QString str);
     void sigLanguageChange(const QString qmFile);
     void sigShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs = 10*1000); // 系统消息通知
 

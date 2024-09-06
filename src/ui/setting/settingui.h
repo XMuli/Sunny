@@ -30,6 +30,15 @@ private slots:
     void onLanguageChanged(const QString &arg1);
     void onFontChanged();
     void onAutostart(bool checked);
+    //sub_interface.ui
+    void onTrayIconCurrentIndexChanged(int index);
+    void onThemeColorChanged(const QColor& color);
+
+    void onMagnifierColorCalueChanged(const QString &arg1);
+    void onNoSharp(bool checked);
+    void onUppercaseHex(bool checked);
+    void onShowUsageTips(bool checked);
+
     //sub_output.ui
     void onImageQualityValueChanged(int arg1);
     void onLineEditManualSaveFileName(const QString &arg1);

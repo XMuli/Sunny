@@ -304,14 +304,14 @@
           </widget>
          </item>
          <item row="0" column="2">
-          <widget class="QCheckBox" name="checkBox">
+          <widget class="QCheckBox" name="cb_no_sharp">
            <property name="text">
             <string>No '#'</string>
            </property>
           </widget>
          </item>
          <item row="0" column="3">
-          <widget class="QCheckBox" name="checkBox_2">
+          <widget class="QCheckBox" name="cb_uppercase_hex">
            <property name="text">
             <string>Uppercase Hex</string>
            </property>
@@ -331,9 +331,12 @@
           </spacer>
          </item>
          <item row="1" column="0" colspan="2">
-          <widget class="QCheckBox" name="checkBox_3">
+          <widget class="QCheckBox" name="cb_show_usage_tips">
            <property name="text">
             <string>Show Usage tips</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
            </property>
           </widget>
          </item>

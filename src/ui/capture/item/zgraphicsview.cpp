@@ -27,6 +27,7 @@ void ZGraphicsView::mouseMoveEvent(QMouseEvent *e)
 
 void ZGraphicsView::keyPressEvent(QKeyEvent *e)
 {
+    QGraphicsView::keyPressEvent(e);
     // do nothing; fix: 同时实现 keyPressEvent 和 keyReleaseEvent，且不传递到基类; 修键盘事件背景标移动抖动
 }
 

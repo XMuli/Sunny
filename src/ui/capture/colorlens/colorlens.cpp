@@ -1,4 +1,5 @@
 ﻿#include "colorlens.h"
+#include "configjson.h"
 #include "ui_colorlens.h"
 #include <QFile>
 #include <QIODevice>
@@ -14,6 +15,7 @@
 #include <QString>
 #include <QSpacerItem>
 #include <QDateTime>
+#include <qtimer.h>
 #include "horspacerline.h"
 #include "verspacerline.h"
 #include "xtoolbutton.h"
@@ -53,8 +55,8 @@ void ColorLens::setPixmap(const QPoint &pt, const QPixmap &origPix)
 {
     const double& dpr = qGuiApp->primaryScreen()->devicePixelRatio();
     //    QRect rt = QRect(rect.topLeft() * dpr, rect.size() * dpr);
-    const int rX = 12;  // 宽、高的一半
-    const int rY = 9;   // 太大则会将其放大镜部分左上角也截图上来
+    const int rX = 15;  // 宽、高的一半
+    const int rY = 10;   // 太大则会将其放大镜部分左上角也截图上来
 
 #if 1
     // fix: 使用十字线被遮盖
@@ -106,11 +108,32 @@ void ColorLens::setPixmap(const QPoint &pt, const QPixmap &origPix)
     ui->tbColor->setColor(m_color);
     ui->tbColor->setType(XColorButton::Type::T_color_lens);
 
-    QString rgbString = QString("(%1, %2, %3)").arg(m_color.red()).arg(m_color.green()).arg(m_color.blue());
-    ui->labColorName->setText(m_bHex ? m_color.name() : rgbString);
+    QString rgbString = QString("(%1,%2,%3)").arg(m_color.red()).arg(m_color.green()).arg(m_color.blue());
+
+    QString hexString = m_color.name();
+    if (CJ_GET("interface.magnifier.no_sharp").get<bool>() && hexString.startsWith("#")) hexString.remove(0, 1);  // 移除第一个字符，即 #
+    if (CJ_GET("interface.magnifier.uppercase_hex").get<bool>()) hexString = hexString.toUpper();
+
+    QString color_value_str = m_bHex ? hexString : rgbString;
+    ui->color_name_dlg->setVisible(true);
+    const auto& color_value = CJ_GET_QSTR("interface.magnifier.color_value");
+
+    if (color_value == "None") {
+        ui->color_name_dlg->setVisible(false);
+    } else if (color_value == "RGB") {
+        color_value_str = rgbString;
+    } else if (color_value == "HEX") {
+        color_value_str = hexString;
+    } else if (color_value == "RGB + HEX") {
+        color_value_str =  rgbString + "\n" + hexString ;
+    } else if (color_value == "HEX + RGB") {
+        color_value_str =  hexString + "\n" + rgbString;
+    }
+
+    ui->labColorName->setText(color_value_str);
     ui->widget->setFixedWidth(ui->labPixmap->width());
-    adjustSize();
     update();
+    adjustSize();
 }
 
 bool ColorLens::bHex() const
@@ -146,4 +169,14 @@ void ColorLens::paintEvent(QPaintEvent *e)
     pa.setPen(QPen(Qt::black, 1));
     pa.drawRect(rect());
     pa.drawRect(rt.adjusted(-margin, -margin, margin-1, margin-1));
+
+    if (CJ_GET_QSTR("interface.magnifier.color_value") == "None") {
+        ui->labTip1->setVisible(false);
+        ui->labTip2->setVisible(false);
+        return;
+    }
+
+    const bool show_usage_tips = CJ_GET("interface.magnifier.show_usage_tips").get<bool>();
+    ui->labTip1->setVisible(show_usage_tips);
+    ui->labTip2->setVisible(show_usage_tips);
 }

@@ -17,6 +17,7 @@
 #include <QString>
 #include <QDebug>
 #include <QGuiApplication>
+#include <QString>
 #include "absbtnsctrl.h"
 
 #define PROPERTY_PAINT_TYPR "PaintType"
@@ -211,5 +212,7 @@ QString formatToFileName(const QString& name);
 
 void paintBtnsExclusive(const QWidget* parent = nullptr, const QString dir = "", const QToolButton* btn = nullptr, const bool& bSpik = true);
 
+//下面为新写的函数----------------------------------
+QString getSystemTheme();  // 检测系统主题
 
 #endif // PAINTBARHELPER_H

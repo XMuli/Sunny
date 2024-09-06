@@ -20,6 +20,7 @@ public:
 
 private:
     void initUI();
+    QString trayIconPath();
 
 public slots:
     void onCapture();
@@ -27,6 +28,7 @@ public slots:
     void onRestart();
     void onShowSystemMessagebox(const QString &title, const QString &msg, const int &msecs = 6000); // 系统消息通知
     void onTrayIcon(QSystemTrayIcon::ActivationReason reason);
+    void onTrayIconColorChange(QString text);
     void onLanguageChange(const QString qmName);
 
 public:

@@ -6,7 +6,7 @@
     },
     "interface": {
         "display": {
-            "tray_icon": "colours",
+            "tray_icon": "auto",
             "theme_color": "0081FF"
         },
         "border_and_crosshair": {
@@ -22,9 +22,9 @@
         },
         "magnifier": {
             "color_value": "HEX",
-            "no_#": false,
+            "no_sharp": false,
             "uppercase_hex": false,
-            "show usage_tips": false
+            "show_usage_tips": true
         }
     },
     "output": {

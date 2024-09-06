@@ -103,25 +103,42 @@ void SettingUI::initSubGeneralUI()
 
 void SettingUI::initSubInterfaceUI()
 {
-    QStringList icons = {"logo", "logo_balck", "logo_white"};
-    QStringList names = {tr("colours"), tr("balck"), tr("white")};
-    for (int i = 0; i < icons.count(); ++i)
-        ui_sub_interface->cbb_tray_icon->addItem(QIcon(":/logo/" + icons.at(i) + ".svg"), names.at(i), icons.at(i));
+    auto& w = ui_sub_interface;
+    // Display
+    QStringList icons = {"auto", "logo", "logo_balck", "logo_white"};
+    QStringList names = {tr("auto"), tr("colours"), tr("balck"), tr("white")};
+    for (int i = 0; i < icons.count(); ++i) w->cbb_tray_icon->addItem(QIcon(":/logo/" + icons.at(i) + ".svg"), names.at(i), icons.at(i));
 
+    QString theme_color = CJ_GET_QSTR("interface.display.theme_color");
+    w->horColorPicker->setColorPickerType(ColorPickerType::CT_horizontal);
+    w->horColorPicker->setCurrPickedColor(theme_color);
+
+    // 边框和十字线
     for (const ColorInfo &it : createColorList()) {  // 访问枚举值、颜色代码和翻译名称
         QIcon icon(":/images/setting/interface_widget/" + it.colorName + ".svg");
-        ui_sub_interface->cbb_border_color->addItem(icon, it.colorNameTranslation, it.colorCode);
-        ui_sub_interface->cbb_crosshair_color->addItem(icon, it.colorNameTranslation, it.colorCode);
+        w->cbb_border_color->addItem(icon, it.colorNameTranslation, it.colorCode);
+        w->cbb_crosshair_color->addItem(icon, it.colorNameTranslation, it.colorCode);
     }
-    const double height = ui_sub_interface->cbb_border_color->height() * 3.0 / 4 - 2;
+    const double height = w->cbb_border_color->height() * 3.0 / 4 - 2;
     const QSize size(height, height);
-    ui_sub_interface->cbb_border_color->setIconSize(size);
-    ui_sub_interface->cbb_crosshair_color->setIconSize(size);
+    w->cbb_border_color->setIconSize(size);
+    w->cbb_crosshair_color->setIconSize(size);
 
-    QStringList color_value = {"None", "RGB", "HEX", "RGB + HEX", "HEX + RGB"};
-    ui_sub_interface->cbb_magnifier_color_value->addItems(color_value);
+    // Magnifier
+    QStringList color_value = {"None",  "RGB", "HEX", "RGB + HEX", "HEX + RGB"};
+    w->cbb_magnifier_color_value->addItems(color_value);
+    w->cbb_magnifier_color_value->setCurrentText(CJ_GET_QSTR("interface.magnifier.color_value"));
+    w->cb_no_sharp->setChecked(CJ_GET("interface.magnifier.no_sharp").get<bool>());
+    w->cb_uppercase_hex->setChecked(CJ_GET("interface.magnifier.uppercase_hex").get<bool>());
+    w->cb_show_usage_tips->setChecked(CJ_GET("interface.magnifier.show_usage_tips").get<bool>());
 
-    ui_sub_interface->horColorPicker->setColorPickerType(ColorPickerType::CT_horizontal);
+    connect(w->cbb_tray_icon, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onTrayIconCurrentIndexChanged);
+    connect(w->horColorPicker, &ColorPicker::sigPickedColor, this, &SettingUI::onThemeColorChanged);
+
+    connect(w->cbb_magnifier_color_value, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onMagnifierColorCalueChanged);
+    connect(w->cb_no_sharp, &QCheckBox::toggled, this, &SettingUI::onNoSharp);
+    connect(w->cb_uppercase_hex, &QCheckBox::toggled, this, &SettingUI::onUppercaseHex);
+    connect(w->cb_show_usage_tips, &QCheckBox::toggled, this, &SettingUI::onShowUsageTips);
 }
 
 void SettingUI::initSubimageRecognitionDlgUI()
@@ -425,6 +442,39 @@ void SettingUI::onAutostart(bool checked)
     CJ_SET("general.autostart", checked);
 }
 
+void SettingUI::onTrayIconCurrentIndexChanged(int index)
+{
+    const QString& text = ui_sub_interface->cbb_tray_icon->currentData().toString();
+    CJ_SET("interface.display.tray_icon", text.toStdString());
+    emit COMM.sigTrayIconColorChange(text);
+}
+
+void SettingUI::onThemeColorChanged(const QColor &color)
+{
+    CJ_SET("interface.display.theme_color", color.name().toStdString());
+}
+
+void SettingUI::onMagnifierColorCalueChanged(const QString &arg1)
+{
+    CJ_SET("interface.magnifier.color_value", arg1.toStdString());
+}
+
+void SettingUI::onNoSharp(bool checked)
+{
+    CJ_SET("interface.magnifier.no_sharp", checked);
+}
+
+void SettingUI::onUppercaseHex(bool checked)
+{
+    CJ_SET("interface.magnifier.uppercase_hex", checked);
+}
+
+void SettingUI::onShowUsageTips(bool checked)
+{
+    CJ_SET("interface.magnifier.show_usage_tips", checked);
+}
+
+
 void SettingUI::onImageQualityValueChanged(int arg1)
 {
     CJ_SET("output.image_quality", arg1);
@@ -662,5 +712,4 @@ void SettingUI::on_tabWidget_currentChanged(int index)
         setFixedSize(size());
     });
 }
-
 

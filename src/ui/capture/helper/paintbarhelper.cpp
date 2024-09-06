@@ -18,6 +18,7 @@
 #include <QString>
 #include <QSpacerItem>
 #include <QDateTime>
+#include <QSettings>
 #include "horspacerline.h"
 #include "verlinewithspace.h"
 #include "verspacerline.h"
@@ -211,7 +212,7 @@ double dpiScale(const QScreen *scrn)
 
 QColor highlightColor(const double& alphaf)
 {
-    QColor color = QColor("#0081ff"); //QColor(CJ_GET_QSTR("interface.highlight")); //Qt::green;
+    QColor color = QColor(CJ_GET_QSTR("interface.display.theme_color"));
     color.setAlphaF(alphaf);
     return color;
 }
@@ -297,4 +298,35 @@ std::vector<ColorInfo> createColorList()
         { "#8C00D4", "purple", QObject::tr("Purple") },
         { "#4D4D4D", "dark_gray", QObject::tr("Dark Gray") }
     };
+}
+
+QString getSystemTheme()
+{
+#ifdef _WIN32
+    // Windows 平台使用 QSettings 读取注册表
+    QSettings settings("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", QSettings::NativeFormat);
+    int lightTheme = settings.value("AppsUseLightTheme", 1).toInt();  // 默认是亮色主题
+    return lightTheme == 0 ? "dark" : "light";
+
+#elif defined(__APPLE__)
+    // macOS 使用 AppleScript 获取主题
+    QProcess process;
+    process.start("defaults read -g AppleInterfaceStyle");
+    process.waitForFinished();
+    QString output = process.readAll().trimmed();
+    return output.isEmpty() ? "light" : "dark";
+
+#elif defined(__linux__)
+    // Linux 使用 gsettings 查询 GNOME 的主题
+    QSettings settings("org.gnome.desktop.interface", QSettings::NativeFormat);
+    QString theme = settings.value("gtk-theme").toString();
+    if (theme.contains("dark", Qt::CaseInsensitive)) {
+        return "dark";
+    } else {
+        return "light";
+    }
+
+#else
+    return "unknown";
+#endif
 }

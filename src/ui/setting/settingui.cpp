@@ -9,6 +9,7 @@
 #include "ui_sub_update.h"
 #include "ui_sub_about.h"
 #include <QDir>
+#include <QUrl>
 #include <QFontDialog>
 #include <QSettings>
 #include <QVBoxLayout>
@@ -253,8 +254,52 @@ void SettingUI::initSubUpdateUI()
     connect(ui_sub_update->btnCheckUpdate, &QPushButton::released, this, &SettingUI::onCheckUpdateReleased);
 }
 
+
 void SettingUI::initSubAboutUI()
 {
+    QString htmlContent = R"(
+    <b>Support</b>
+    <hr>
+    <table>
+        <tr>
+            <td>Home Page</td>
+            <td>&nbsp;-&nbsp;</td>
+            <td><a href='https://sunny.xmuli.tech/'>https://sunny.xmuli.tech</a></td>
+        </tr>
+        <tr>
+            <td>Feedback</td>
+            <td>&nbsp;-&nbsp;</td>
+            <td><a href='https://github.com/XMuli/SunnyPages/issues'>github-issues</a></td>
+        </tr>
+        <tr>
+            <td>QQ Group:</td>
+            <td>&nbsp;-&nbsp;</td>
+            <td><a href='https://qm.qq.com/cgi-bin/qm/qr?authKey=5pYNrJL7%2F8biKzT5LMj8dbjkpPvUvdLVbAOcNTydiqTDNc49yg0wtVcub8Cu3Pqa&k=OluWZhjVMhwP-6RO9Y7FFkJcXGiS4CVk&noverify=0'>418103279</a></td>
+        </tr>
+    </table>
+    <br><hr>
+    <b>Translators +</b>
+    <table>
+        <tr>
+            <td>Portuguese-Brazilian</td>
+            <td>&nbsp;-&nbsp;</td>
+            <td><a href='https://github.com/thiagodalsoto'>Thiago Dalsoto</a></td>
+        </tr>
+        <tr>
+            <td>German</td>
+            <td>&nbsp;-&nbsp;</td>
+            <td><a href='https://github.com/tomsphotoart'>Toms Photoart</a></td>
+        </tr>
+        <!-- Add more translators as needed -->
+    </table>
+    <br><hr>
+    <b>UI</b>
+    <p>0xHugoC</p>
+)";
+
+    QTextEdit *textBrowser = ui_sub_about->textBrowser;
+    textBrowser->insertHtml(htmlContent);
+
     connect(ui_sub_about->btnLicenses, &QPushButton::released, this, &SettingUI::onLicensesRelease);
     connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingUI::onDownloadProgress);
 }

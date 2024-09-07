@@ -21,6 +21,8 @@
 #include <QProcess>
 #include <QFileDialog>
 #include <QDesktopServices>
+#include <QPropertyAnimation>
+#include <QParallelAnimationGroup>
 #include "licenseui.h"
 #include "communication.h"
 #include "configjson.h"
@@ -58,6 +60,11 @@ SettingUI::~SettingUI()
 void SettingUI::initUI()
 {
     setWindowFlags(windowFlags() & ~Qt::WindowMinMaxButtonsHint);
+
+    this->setAttribute(Qt::WA_PaintOnScreen, false);  // 因为它会直接绘制到屏幕上，而不是使用双缓冲机制，可能导致绘制不平滑。
+    // this->setAttribute(Qt::WA_OpaquePaintEvent, false);
+    // this->setAttribute(Qt::WA_NoSystemBackground, false);
+
     // 单独的 .ui 添加到 TabWidget 子对象中
     ui_sub_general->setupUi(ui->generalDlg);
     ui_sub_interface->setupUi(ui->interfaceDlg);
@@ -328,6 +335,10 @@ void SettingUI::initSubAboutUI()
 
 void SettingUI::hideAllTabWidget()
 {
+    // for (int i = 0; i < ui->tabWidget->count(); ++i) {
+    //     ui->tabWidget->setTabVisible(i, false);
+    // }
+
     ui->generalDlg->hide();
     ui->interfaceDlg->hide();
     ui->imageRecognitionDlg->hide();
@@ -691,29 +702,53 @@ void SettingUI::onLicensesRelease()
         if (!licenseUI->isVisible()) licenseUI->show();
     }
 }
-
 void SettingUI::on_tabWidget_currentChanged(int index)
 {
+    QWidget *currentWidget = nullptr;
+    // 隐藏所有子页面
     hideAllTabWidget();
-    if (index == 0) {
-        ui->generalDlg->show();
-    } else if (index == 1) {
-        ui->interfaceDlg->show();
-    } else if (index == 2) {
-        ui->imageRecognitionDlg->show();
-    } else if (index == 3) {
-        ui->outputDlg->show();
-    } else if (index == 4) {
-        ui->shortcutDlg->show();
-    } else if (index == 5) {
-        ui->updateDlg->show();
-    } else if (index == 6) {
-        ui->aboutDlg->show();
+
+    // 根据当前索引显示相应的页面
+    switch(index) {
+    case 0: currentWidget = ui->generalDlg; break;
+    case 1: currentWidget = ui->interfaceDlg; break;
+    case 2: currentWidget = ui->imageRecognitionDlg; break;
+    case 3: currentWidget = ui->outputDlg; break;
+    case 4: currentWidget = ui->shortcutDlg; break;
+    case 5: currentWidget = ui->updateDlg; break;
+    case 6: currentWidget = ui->aboutDlg; break;
     }
 
-    QTimer::singleShot(10, this, [this]() {
+    if (!currentWidget)
+        return;
+
+    // 创建尺寸变化动画
+    QPropertyAnimation *resizeAnimation = new QPropertyAnimation(this, "size");
+    resizeAnimation->setDuration(300);  // 动画持续时间
+    resizeAnimation->setStartValue(size());  // 当前大小
+    resizeAnimation->setEndValue(currentWidget->sizeHint());  // 新的大小
+
+    // 创建透明度变化动画
+    QPropertyAnimation *fadeInAnimation = new QPropertyAnimation(currentWidget, "windowOpacity");
+    fadeInAnimation->setDuration(300);  // 动画持续时间
+    fadeInAnimation->setStartValue(0.0);  // 从透明开始
+    fadeInAnimation->setEndValue(1.0);    // 到完全可见
+
+    // 显示目标页面
+    currentWidget->show();
+    currentWidget->setWindowOpacity(0.0);  // 先设为透明
+
+    // 同时执行尺寸变化和透明度动画
+    QParallelAnimationGroup *group = new QParallelAnimationGroup(this);
+    group->addAnimation(resizeAnimation);
+    group->addAnimation(fadeInAnimation);
+    group->start(QAbstractAnimation::DeleteWhenStopped);
+
+    // 调整窗口大小
+    QTimer::singleShot(300, this, [this]() {
+        // this->update();   // 尝试 Fix， 切换标签页会闪烁, 触发重绘
+        // this->repaint();  // 强制立即绘制
         adjustSize();
         setFixedSize(size());
     });
 }
-

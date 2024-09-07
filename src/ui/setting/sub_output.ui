@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>351</width>
-    <height>389</height>
+    <width>673</width>
+    <height>399</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -125,15 +125,25 @@ and specify -1 to let Sunny decide for you.</string>
          <property name="bottomMargin">
           <number>0</number>
          </property>
+         <item row="0" column="1">
+          <widget class="QLineEdit" name="le_manual_save_file_name"/>
+         </item>
+         <item row="2" column="0" colspan="2">
+          <widget class="QCheckBox" name="cb_remeber_last_image_extension">
+           <property name="text">
+            <string>Remeber last used image extension</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
          <item row="0" column="0">
           <widget class="QLabel" name="label_3">
            <property name="text">
             <string>File name:</string>
            </property>
           </widget>
-         </item>
-         <item row="0" column="1">
-          <widget class="QLineEdit" name="le_manual_save_file_name"/>
          </item>
          <item row="1" column="0">
           <widget class="QLabel" name="label_4">
@@ -152,16 +162,6 @@ and specify -1 to let Sunny decide for you.</string>
            </property>
            <property name="text">
             <string>2024xxx.png</string>
-           </property>
-          </widget>
-         </item>
-         <item row="2" column="0" colspan="2">
-          <widget class="QCheckBox" name="cb_remeber_last_image_extension">
-           <property name="text">
-            <string>Remeber last used image extension</string>
-           </property>
-           <property name="checked">
-            <bool>true</bool>
            </property>
           </widget>
          </item>
@@ -192,16 +192,6 @@ and specify -1 to let Sunny decide for you.</string>
          <property name="bottomMargin">
           <number>0</number>
          </property>
-         <item row="1" column="1" colspan="3">
-          <widget class="QLabel" name="lab_quick_save_path_preview">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="text">
-            <string>2024xxx.png</string>
-           </property>
-          </widget>
-         </item>
          <item row="3" column="0" colspan="4">
           <widget class="QWidget" name="widget_4" native="true">
            <layout class="QHBoxLayout" name="horizontalLayout_3">
@@ -255,10 +245,13 @@ and specify -1 to let Sunny decide for you.</string>
            </layout>
           </widget>
          </item>
-         <item row="0" column="0">
-          <widget class="QLabel" name="label_6">
+         <item row="1" column="1" colspan="3">
+          <widget class="QLabel" name="lab_quick_save_path_preview">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
-            <string>Path:</string>
+            <string>2024xxx.png</string>
            </property>
           </widget>
          </item>
@@ -272,25 +265,25 @@ and specify -1 to let Sunny decide for you.</string>
            </property>
           </widget>
          </item>
-         <item row="0" column="1">
-          <widget class="QLineEdit" name="le_quick_save_path"/>
-         </item>
-         <item row="0" column="2">
-          <widget class="QToolButton" name="tb_quick_save_open_folder">
-           <property name="toolTip">
-            <string>Open Folder</string>
-           </property>
+         <item row="0" column="0">
+          <widget class="QLabel" name="label_6">
            <property name="text">
-            <string/>
+            <string>Path:</string>
            </property>
-           <property name="icon">
-            <iconset resource="../../resources/resources.qrc">
-             <normaloff>:/images/setting/output_widget/open_folder.svg</normaloff>:/images/setting/output_widget/open_folder.svg</iconset>
+          </widget>
+         </item>
+         <item row="2" column="0" colspan="2">
+          <widget class="QCheckBox" name="cb_quick_save_show_notification">
+           <property name="text">
+            <string>Show notification</string>
            </property>
-           <property name="autoRaise">
+           <property name="checked">
             <bool>true</bool>
            </property>
           </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QLineEdit" name="le_quick_save_path"/>
          </item>
          <item row="0" column="3">
           <widget class="QToolButton" name="tb_quick_save_change_folder">
@@ -309,12 +302,19 @@ and specify -1 to let Sunny decide for you.</string>
            </property>
           </widget>
          </item>
-         <item row="2" column="0" colspan="2">
-          <widget class="QCheckBox" name="cb_quick_save_show_notification">
-           <property name="text">
-            <string>Show notification</string>
+         <item row="0" column="2">
+          <widget class="QToolButton" name="tb_quick_save_open_folder">
+           <property name="toolTip">
+            <string>Open Folder</string>
            </property>
-           <property name="checked">
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset resource="../../resources/resources.qrc">
+             <normaloff>:/images/setting/output_widget/open_folder.svg</normaloff>:/images/setting/output_widget/open_folder.svg</iconset>
+           </property>
+           <property name="autoRaise">
             <bool>true</bool>
            </property>
           </widget>
@@ -372,40 +372,6 @@ and specify -1 to let Sunny decide for you.</string>
            </property>
            <property name="text">
             <string>Preview:</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="2">
-          <widget class="QToolButton" name="tb_auto_save_open_folder">
-           <property name="toolTip">
-            <string>Open Folder</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-           <property name="icon">
-            <iconset resource="../../resources/resources.qrc">
-             <normaloff>:/images/setting/output_widget/open_folder.svg</normaloff>:/images/setting/output_widget/open_folder.svg</iconset>
-           </property>
-           <property name="autoRaise">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="3">
-          <widget class="QToolButton" name="tb_auto_save_change_folder">
-           <property name="toolTip">
-            <string>Change Folder</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-           <property name="icon">
-            <iconset resource="../../resources/resources.qrc">
-             <normaloff>:/images/setting/output_widget/change_folder_dir.svg</normaloff>:/images/setting/output_widget/change_folder_dir.svg</iconset>
-           </property>
-           <property name="autoRaise">
-            <bool>true</bool>
            </property>
           </widget>
          </item>
@@ -469,6 +435,40 @@ and specify -1 to let Sunny decide for you.</string>
            </property>
            <property name="text">
             <string>2024xxx.png</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="3">
+          <widget class="QToolButton" name="tb_auto_save_change_folder">
+           <property name="toolTip">
+            <string>Change Folder</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset resource="../../resources/resources.qrc">
+             <normaloff>:/images/setting/output_widget/change_folder_dir.svg</normaloff>:/images/setting/output_widget/change_folder_dir.svg</iconset>
+           </property>
+           <property name="autoRaise">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="2">
+          <widget class="QToolButton" name="tb_auto_save_open_folder">
+           <property name="toolTip">
+            <string>Open Folder</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset resource="../../resources/resources.qrc">
+             <normaloff>:/images/setting/output_widget/open_folder.svg</normaloff>:/images/setting/output_widget/open_folder.svg</iconset>
+           </property>
+           <property name="autoRaise">
+            <bool>true</bool>
            </property>
           </widget>
          </item>

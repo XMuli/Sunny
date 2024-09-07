@@ -197,7 +197,7 @@ void Tray::onLanguageChange(const QString qmName)
     QAction * actRestart = findChild<QAction*>("actRestart");
     QAction * actQuit = findChild<QAction*>("actQuit");
 
-    m_trayIcon->setToolTip(tr("this is my app."));
+    m_trayIcon->setToolTip(tr("Sunny Capture %1").arg(XPROJECT_VERSION));
     if (actCapture) actCapture->setText(tr("Capture"));
     if (actExtractText) actExtractText->setText(tr("Extract Text"));
     if (actSetting) actSetting->setText(tr("Setting"));

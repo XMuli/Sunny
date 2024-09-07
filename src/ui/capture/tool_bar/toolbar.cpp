@@ -62,6 +62,17 @@ void ToolBar::initUI()
         }
 
         if (tb->parent() == ui->topDlg) {
+
+            {
+                if (type == int(PaintType::PT_marker_pen)
+                    || type == int(PaintType::PT_scroll_capture)
+                    || type == int(PaintType::PT_img_translate)
+                    || type == int(PaintType::PT_pin)) {
+                    tb->hide();
+                    // tb->setDisabled(true);
+                }
+            }
+
             qDebug() << "topDlg tb:" << tb << "type:" << type;
             tb->setProperty("type", type++);
             connect(tb, &QToolButton::clicked, this, &ToolBar::onTopBtn);

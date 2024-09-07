@@ -117,7 +117,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QGroupBox" name="groupBox_2">
+    <widget class="QGroupBox" name="gb_border_crosshair">
      <property name="title">
       <string>Border And Crosshair</string>
      </property>

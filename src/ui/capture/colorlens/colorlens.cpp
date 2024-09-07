@@ -55,7 +55,7 @@ void ColorLens::setPixmap(const QPoint &pt, const QPixmap &origPix)
 {
     const double& dpr = qGuiApp->primaryScreen()->devicePixelRatio();
     //    QRect rt = QRect(rect.topLeft() * dpr, rect.size() * dpr);
-    const int rX = 15;  // 宽、高的一半
+    const int rX = 14;  // 宽、高的一半
     const int rY = 10;   // 太大则会将其放大镜部分左上角也截图上来
 
 #if 1

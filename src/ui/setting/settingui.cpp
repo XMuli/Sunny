@@ -67,7 +67,7 @@ void SettingUI::initUI()
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
     // setFixedWidth(760);
-    setMinimumWidth(800);
+    setMinimumWidth(720);
     // setMinimumHeight(400);
 
     initSubGeneralUI();
@@ -78,6 +78,11 @@ void SettingUI::initUI()
     initSubUpdateUI();
     initSubAboutUI();
 
+    ui_sub_interface->gb_border_crosshair->hide();
+    ui->tabWidget->tabBar()->setTabVisible(2, false);  // 仅隐藏标签页
+    ui_sub_shortcut->resetDlg->hide();
+
+    on_tabWidget_currentChanged(0);
     connect(&COMM, &Communication::sigLanguageChange, this, [this]() { ui->retranslateUi(this);});
 }
 
@@ -313,7 +318,6 @@ void SettingUI::initSubAboutUI()
     <b>UI</b>
     <p>0xHugoC</p>
 )";
-
 
     QTextEdit *textBrowser = ui_sub_about->textBrowser;
     textBrowser->insertHtml(htmlContent);

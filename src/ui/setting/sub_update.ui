@@ -147,6 +147,9 @@
       </item>
       <item row="1" column="5">
        <widget class="QPushButton" name="btnTest">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
         <property name="text">
          <string>Test</string>
         </property>
@@ -271,6 +274,9 @@
       </item>
       <item>
        <widget class="QPushButton" name="btnCheckUpdate">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
           <horstretch>0</horstretch>

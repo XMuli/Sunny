@@ -724,8 +724,8 @@ void Capture::initUI()
     // m_scene->addItem(rectItem);
 
     // Add AxesItem to the scene
-    AxesItem* axesItem = new AxesItem();
-    m_scene->addItem(axesItem);
+    // AxesItem* axesItem = new AxesItem();
+    // m_scene->addItem(axesItem);
 
     // ------------------------------------------------------
     if (m_bar->parent()) m_bar->setAutoFillBackground(true);  // 确保使用背景色填充
@@ -756,10 +756,10 @@ void Capture::initUI()
     logDlg->move(100, 1400);
     logDlg->raise();
 
+    logDlg->hide();
 #if Q_DEBUG
     logDlg->show();
 #endif
-
 }
 
 void Capture::initConnect()

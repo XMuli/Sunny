@@ -52,13 +52,13 @@ QString Communication::toLocaleName(const QString &language)
 void Communication::trialVersion()
 {
     // 设定检查的日期
-    QDate checkDate(2025, 12, 30);
+    QDate checkDate(2025, 9, 30);
     QDate currentDate = QDate::currentDate();
 
     if (currentDate >= checkDate) {
         QString message = QObject::tr(
             "Your current version is outdated. Please download the latest version from "
-            "<a href='http://ecgview.xmuli.tech'>ecgview.xmuli.tech</a> or contact developer at "
+            "<a href='https://sunny.xmuli.tech/'>https://sunny.xmuli.tech/</a> or contact developer at "
             "<a href='mailto:xmulitech@gmail.com'>xmulitech@gmail.com</a> for the download link."
             );
 

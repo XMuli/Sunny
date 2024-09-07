@@ -39,6 +39,7 @@ int main(int argc, char* argv[])
     CJ.initOutputDefaulValue(); // 完整的 m_j = 读取 .josn + 填充为空 path 的一些路len径
 
     COMM.loadTranslation("");
+    COMM.trialVersion();
     TRAY;
     // TRAY.onSetting();
     // TRAY.onCapture();

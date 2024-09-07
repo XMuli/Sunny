@@ -7,15 +7,15 @@
     "interface": {
         "display": {
             "tray_icon": "logo",
-            "theme_color": "0081FF"
+            "theme_color": "#0081FF"
         },
         "border_and_crosshair": {
             "border": {
-                "color": "0081FF",
+                "color": "#0081FF",
                 "width": 1
             },
             "crosshair": {
-                "color": "0081FF",
+                "color": "#0081FF",
                 "width": 1,
                 "show": false
             }

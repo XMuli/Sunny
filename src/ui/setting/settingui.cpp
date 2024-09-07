@@ -182,13 +182,13 @@ void SettingUI::initSubOutputUI()
 
     connect(w->le_quick_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditQuickSavePath);
     connect(w->cb_quick_save_show_notification, &QCheckBox::toggled, this, &SettingUI::onQuickSaveShowNotification);
-    connect(w->btn_quick_save_open_folder, &QPushButton::released, this, &SettingUI::onQuickSaveOpenFolder);
-    connect(w->btn_quick_save_change_folder, &QPushButton::released, this, &SettingUI::onQuickSaveChangeFolder);
+    connect(w->tb_quick_save_open_folder, &QToolButton::released, this, &SettingUI::onQuickSaveOpenFolder);
+    connect(w->tb_quick_save_change_folder, &QToolButton::released, this, &SettingUI::onQuickSaveChangeFolder);
 
     connect(w->le_auto_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditAutoSavePath);
     connect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingUI::onAutoSaveSetDiasble);
-    connect(w->btn_auto_save_open_folder, &QPushButton::released, this, &SettingUI::onAutoSaveOpenFolder);
-    connect(w->btn_auto_save_change_folder, &QPushButton::released, this, &SettingUI::onAutoSaveChangeFolder);
+    connect(w->tb_auto_save_open_folder, &QToolButton::released, this, &SettingUI::onAutoSaveOpenFolder);
+    connect(w->tb_auto_save_change_folder, &QToolButton::released, this, &SettingUI::onAutoSaveChangeFolder);
 }
 
 void SettingUI::initSubShotrcutUI()
@@ -343,13 +343,13 @@ void SettingUI::updateSubOutputUI()
 
     disconnect(w->le_quick_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditQuickSavePath);
     disconnect(w->cb_quick_save_show_notification, &QCheckBox::toggled, this, &SettingUI::onQuickSaveShowNotification);
-    disconnect(w->btn_quick_save_open_folder, &QPushButton::released, this, &SettingUI::onQuickSaveOpenFolder);
-    disconnect(w->btn_quick_save_change_folder, &QPushButton::released, this, &SettingUI::onQuickSaveChangeFolder);
+    disconnect(w->tb_quick_save_open_folder, &QToolButton::released, this, &SettingUI::onQuickSaveOpenFolder);
+    disconnect(w->tb_quick_save_change_folder, &QToolButton::released, this, &SettingUI::onQuickSaveChangeFolder);
 
     disconnect(w->le_auto_save_path, &QLineEdit::textChanged, this, &SettingUI::onLineEditAutoSavePath);
     disconnect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingUI::onAutoSaveSetDiasble);
-    disconnect(w->btn_auto_save_open_folder, &QPushButton::released, this, &SettingUI::onAutoSaveOpenFolder);
-    disconnect(w->btn_auto_save_change_folder, &QPushButton::released, this, &SettingUI::onAutoSaveChangeFolder);
+    disconnect(w->tb_auto_save_open_folder, &QToolButton::released, this, &SettingUI::onAutoSaveOpenFolder);
+    disconnect(w->tb_auto_save_change_folder, &QToolButton::released, this, &SettingUI::onAutoSaveChangeFolder);
 
     initSubOutputUI();
 }

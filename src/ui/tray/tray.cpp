@@ -120,13 +120,20 @@ void Tray::initUI()
     }
 
     // 1 分钟后开始自动检测新版本
-    // QTimer::singleShot(1 * 1 * 1000, this, []() {
-    //     if (COMM.verUpdate()->userAllowCheckUpdate()) {
-    //         COMM.verUpdate()->checkForUpdate();
-    //     }
-    // });
+    QTimer::singleShot(1 * 2 * 1000, this, []() {
 
+        const bool b = COMM.verUpdate()->userAllowCheckUpdate();
+        qDebug() << "[userAllowCheckUpdate]: " <<  (b ? "true" : "false");
+        if (b) {
+            COMM.verUpdate()->checkForUpdate();
+        }
+    });
+
+#ifdef QT_DEBUG
+#else
     m_dbAnalytics.sendData("start");
+#endif
+
 }
 
 // 是否满足发送时间： 时间至少属于第二天就行

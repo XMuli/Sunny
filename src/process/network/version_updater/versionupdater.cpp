@@ -5,6 +5,9 @@
 #include <QFileInfo>
 #include <QMetaEnum>
 #include <QDir>
+#include <QProcess>
+#include <QThread>
+#include <QDesktopServices>
 #include "../basics/configjson.h"
 #include "communication.h"
 
@@ -19,7 +22,9 @@ VersionUpdater::VersionUpdater(const QString &localVersion, QObject *parent)
 
 void VersionUpdater::checkForUpdate()
 {
-    QUrl url("https://api.github.com/repos/XMuli/SunnyPages/releases/latest");
+    // QUrl url("https://api.github.com/repos/XMuli/SunnyPages/releases/latest");
+    QUrl url("https://api.github.com/repos/XMuli/SunnyPages/releases");  // 带有 prerelease
+
     QNetworkRequest request(url);
     request.setAttribute(QNetworkRequest::User, int(RESP_TYPE::RT_check_update));
     m_manager->get(request);
@@ -27,7 +32,7 @@ void VersionUpdater::checkForUpdate()
     QDateTime currentTime = QDateTime::currentDateTime();
     QString currentTimeStr = currentTime.toString(Qt::ISODate); // 格式化为 ISO 日期字符串
     CJ_SET("update.last_check_time", currentTimeStr.toStdString()); // 保存当前时间为上次检查时间
-    CJ_SET("update.version", QString(XPROJECT_VERSION).toStdString()); // 保存当前软件版本
+    CJ_SET("about.info.version", QString(XPROJECT_VERSION).toStdString()); // 保存当前软件版本
 }
 
 void VersionUpdater::testUrlConnectivity(const QStringList &urls)
@@ -52,6 +57,7 @@ void VersionUpdater::downLatestVersion(QString url)
     QNetworkRequest request(qurl);
     request.setAttribute(QNetworkRequest::User, int(RESP_TYPE::RT_download_latest));
     setProperty("down_file_name", QFileInfo(qurl.path()).fileName());
+    qDebug() << "down_file_name:" << url;
 
     if (m_redirect) { // 是 GitHub 会重定向的链接
 
@@ -109,16 +115,86 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
         qDebug() << "JSON Parsing failure: " << e.what();
         return;
     }
-    if (j.empty()) return;
+    if (j.empty()) {
+        return;
+    } else if (!j.at(0).contains("prerelease")) {
+        QMessageBox::information(nullptr, tr("Request Limit"), QString::fromStdString(j.dump(4)));
+        return;
+    }
 
-    QString latestVersion = QString::fromStdString(j["tag_name"].get<std::string>());
-    if (latestVersion.startsWith('v')) latestVersion.remove(0, 1);
-    QString url = QString::fromStdString(j["assets"][0]["browser_download_url"].get<std::string>());
+    // qDebug().noquote() << "------------->" << QString::fromStdString(j.dump(4));
+
+    QString latestVersion;
+    json retJ;
+    for (const auto &it : j) {
+        if (it["prerelease"].get<bool>() == CJ_GET("update.join_inside").get<bool>()) {
+
+            QString currentTagName = QString::fromStdString(it["tag_name"].get<std::string>());  // 获取当前版本的 tag_name
+            if (currentTagName.startsWith("v", Qt::CaseInsensitive)) currentTagName = currentTagName.mid(1);  // 去掉开头的 'v' 字符并去除两边的空格
+            currentTagName = currentTagName.trimmed();
+
+            // 如果 latestTagName 为空，或者当前的 tag_name 大于 latestTagName，则更新 latestTagName
+            if (latestVersion.isEmpty() || currentTagName > latestVersion) {
+                latestVersion = currentTagName;
+                retJ = it["assets"];
+            }
+        }
+    }
+
+    QString url;
+    bool bigFile = true;
+    QString name;
+    int size;
+    for (const auto &it : retJ) {
+        name = QString::fromStdString(it["name"].get<std::string>());
+        size = it["size"].get<int>() / (1024 * 1024);  // MB
+
+
+    #if defined(Q_OS_WIN)
+
+        if (CJ_GET_QSTR("about.info.arch_bit") == "64") {  // 下载 64 bit
+            if (name.contains("x64") && name.contains("setup") && name.contains("exe")) {
+                url = QString::fromStdString(it["browser_download_url"].get<std::string>());
+                if (size <= 50) bigFile = false;
+                break;
+            }
+        } else {  //下载 32 bit
+            if (name.contains("x86") && name.contains("setup") && name.contains("exe")) {
+                url = QString::fromStdString(it["browser_download_url"].get<std::string>());
+                if (size <= 50) bigFile = false;
+                break;
+            }
+        }
+
+    #elif defined(Q_OS_MAC)
+        if (name.contains("dmg")) {
+            url = QString::fromStdString(it["browser_download_url"].get<std::string>());
+            break;
+        }
+    #elif defined(Q_OS_LINUX)
+        if (name.contains("deb")) {
+            url = QString::fromStdString(it["browser_download_url"].get<std::string>());
+            break;
+        }
+    #else
+
+    #endif
+
+    }
+
+    qDebug().noquote() << "------------->" << latestVersion << name << size << "url:" << url;
 
     if (QVersionNumber::fromString(m_localVersion) < QVersionNumber::fromString(latestVersion)) {
         const auto& ret = QMessageBox::information(nullptr, tr("Update Available"), tr("A new version %1 is available. Do you want to download it?\ndownload link: %2").arg(latestVersion, url), QMessageBox::Ok | QMessageBox::Cancel);
-        if (ret == QMessageBox::Ok)
-            downLatestVersion(url);
+        if (ret == QMessageBox::Ok) {
+
+            if (bigFile) {
+                QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
+                return;
+            } else {
+                downLatestVersion(url);
+            }
+        }
     } else {
         emit COMM.sigShowSystemMessagebox(tr("No Update"), tr("You are already on the latest version."), 10 * 1000);
     }
@@ -150,6 +226,18 @@ void VersionUpdater::dealDownLatestVersion(QNetworkReply *reply)
     if (QFile::copy(tempFilePath, finalFilePath)) {
         qDebug() << "File copied successfully to:" << finalFilePath;
         m_tempFile.remove();  // 删除原来的临时文件
+
+        // 弹出确认对话框
+        QMessageBox::StandardButton reply = QMessageBox::question(nullptr, tr("Install new version"), tr("A new version [%1] is available. Do you want to install it now?").arg(name),
+                                                                  QMessageBox::Yes | QMessageBox::No,
+                                                                  QMessageBox::Yes);
+
+        if (reply == QMessageBox::Yes) {
+            if (QProcess::startDetached(finalFilePath))
+                QCoreApplication::exit(0);
+        }
+
+
     } else {
         qDebug() << "Failed to copy file to:" << finalFilePath;
     }
@@ -215,7 +303,7 @@ void VersionUpdater::onFinished(QNetworkReply *reply)
     }
 
     static int i = 1;
-    qDebug() << "deleteLater reply:" << reply << i++;
+    qDebug() << "deleteLater reply:" << reply << static_cast<RESP_TYPE>(type) << i++;
     if (reply) reply->deleteLater();
 }
 

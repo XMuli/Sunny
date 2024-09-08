@@ -6,9 +6,9 @@
 cmake_minimum_required(VERSION 3.5)
 
 set(project_name Sunny)
-set(project_version_major 2)
-set(project_version_minor 0)
-set(project_version_path 0)
+set(project_version_major 1)
+set(project_version_minor 4)
+set(project_version_path 9)
 set(project_version ${project_version_major}.${project_version_minor}.${project_version_path})
 project(${project_name} VERSION ${project_version} LANGUAGES CXX)
 
@@ -333,7 +333,7 @@ set_target_properties(${project_name} PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
+    WIN32_EXECUTABLE FALSE
 )
 
 # 获取 CPU 核心数量，开启 IDE 多核编译

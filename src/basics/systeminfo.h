@@ -35,6 +35,8 @@ public:
     QString getOperatingSystem();
     QString getUsername();
 
+
+
 private:
     SystemInfo(QObject *parent = nullptr);
     virtual ~SystemInfo() = default;

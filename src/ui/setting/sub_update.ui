@@ -84,6 +84,9 @@
         <property name="text">
          <string>Join the Insider Program</string>
         </property>
+        <property name="checked">
+         <bool>false</bool>
+        </property>
        </widget>
       </item>
       <item row="0" column="2">
@@ -275,7 +278,7 @@
       <item>
        <widget class="QPushButton" name="btnCheckUpdate">
         <property name="enabled">
-         <bool>false</bool>
+         <bool>true</bool>
         </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Minimum" vsizetype="Preferred">

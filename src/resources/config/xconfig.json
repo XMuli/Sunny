@@ -53,16 +53,15 @@
         "open_extract_text": "Ctrl+Shift+T"
     },
     "update": {
-        "version": "1.0.0",
         "last_check_time": "",
         "enable_auto_check": true,
         "day": 1,
-        "join_inside": false,
+        "join_inside": true,
         "porxy": {
             "type": 0,
             "server": "",
             "port": 0,
-            "url_down": "https://github.com/XMuli/myapp-template/releases",
+            "url_down": "https://github.com/XMuli/SunnyPages/releases",
             "url_test1": "https://www.github.com",
             "url_test2": "https://www.baidu.com",
             "url_test3": "https://www.google.com"

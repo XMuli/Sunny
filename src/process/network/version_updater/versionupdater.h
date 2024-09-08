@@ -24,7 +24,7 @@ public:
         RT_empty,                      // 忘记头文件加此，则解析默认为这个
         RT_test_url,                   // 检查网络
         RT_check_update,               // 检查版本更新
-        RT_download_latest,   // 仅下载支持 release
+        RT_download_latest,            // 仅下载支持 release
         RT_download_insider            // 下载包括内测版本
     };
     Q_ENUM(RESP_TYPE)

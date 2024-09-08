@@ -1,4 +1,5 @@
 ﻿#include "configjson.h"
+#include "systeminfo.h"
 #include <Qt>
 #include <QFile>
 #include <QPen>
@@ -107,6 +108,30 @@ void ConfigJson::initOutputDefaulValue()
     if (getKeyValue("output.last_dir").get<std::string>().empty()) setKeyValue("output.last_dir", desktopDir);
     if (getKeyValue("output.quick_save.path").get<std::string>().empty()) setKeyValue("output.quick_save.path", quick_save_path);
     if (getKeyValue("output.auto_save.path").get<std::string>().empty()) setKeyValue("output.auto_save.path", auto_save_path);
+
+    setKeyValue("about.info.name", QString(XPROJECT_NAME).toStdString());
+    setKeyValue("about.info.version", QString(XPROJECT_VERSION).toStdString());
+    setKeyValue("about.info.arch_bit", QString(XARCH_BIT).toStdString());
+    setKeyValue("about.info.compiler", QString(XCOMPILER).toStdString());               // i386/i686/x86_64/unknown  Win: AMD64
+    setKeyValue("about.info.compiler_id", QString(XCOMPILER_ID).toStdString());         // Clang/GCC/MSVC or GNU
+
+    ordered_json j;
+    j["type"] = SYSINFO.getOperatingSystem().toStdString().data();
+#if defined(Q_OS_WIN)
+    QString edition = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "ProductName");                    // Edition: "Windows 10 Pro"
+    QString edition_id = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "EditionID");                   // Edition: "Professional"
+    QString version = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "DisplayVersion");                 // Version: "22H2"
+    QString currentBuild = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuild");              // Build: e.g., "19045"
+    QString majorVersion = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentMajorVersionNumber"); // Major version: e.g., "10" or "11"
+    if (majorVersion == "11" || currentBuild.toInt() >= 22000) edition = QString("Windows 11 %1").arg(edition_id);  // 判断是否为 Windows 11
+    j["editon"] = edition.toStdString();
+    j["version"] = QString(version + " " + currentBuild).toStdString();
+#else
+    j["os_editon"] = QSysInfo::prettyProductName().toStdString().data();
+    j["os_version"] = QSysInfo::kernelVersion().toStdString().data();
+#endif
+
+    setKeyValue("about.info.system", j);
     // qDebug().noquote() << "Parsed JSON content:" << QString::fromStdString(m_j.dump(4)); // Pretty print with indentation
 }
 

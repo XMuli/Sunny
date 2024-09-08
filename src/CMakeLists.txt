@@ -39,11 +39,16 @@ set(basics_files
     basics/configjson.cpp
     basics/xapphelper.h
     basics/xapphelper.cpp
+    basics/systeminfo.h
+    basics/systeminfo.cpp
 
     process/network/version_updater/versionupdater.h
     process/network/version_updater/versionupdater.cpp
     process/ocr/offline_ocr/paddleocr.h
     process/ocr/offline_ocr/paddleocr.cpp
+
+    data_analytics/dbanalytics.h
+    data_analytics/dbanalytics.cpp
 
     "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur/imagefilter.h"
     "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur/imagefilter.cpp"

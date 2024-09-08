@@ -42,8 +42,8 @@ void Tray::captureShot(const HotKeyType &type)
     // if (m_capture->actionType() == ActionType::AT_picking_detection_windows_rect)
         // m_capture->startEnumWindowsRect();
 
-    // if (isSendUserData())
-        // m_dbAnalytics.sendData(hotKeyTypeToString(type).toStdString().data());
+    if (isSendUserData())
+        m_dbAnalytics.sendData(hotKeyTypeToString(type).toStdString().data());
 }
 
 void Tray::setAppFont(const QString &tFont)
@@ -125,6 +125,37 @@ void Tray::initUI()
     //         COMM.verUpdate()->checkForUpdate();
     //     }
     // });
+
+    m_dbAnalytics.sendData("start");
+}
+
+// 是否满足发送时间： 时间至少属于第二天就行
+const bool Tray::isSendUserData()
+{
+    QString format = "yyyy-MM-dd HH:mm:ss";
+    QString lastTimeStr = CJ_GET_QSTR("about.info.time");
+    if (lastTimeStr.isEmpty())  // 如果 lastTimeStr 为空，直接返回 true
+        return true;
+
+    // 获取当前时间的QDateTime对象
+    QDateTime currentDateTime = QDateTime::currentDateTime();
+    QDateTime lastDateTime = QDateTime::fromString(lastTimeStr, format);
+
+    // 检查解析是否成功
+    if (!lastDateTime.isValid()) {
+        qWarning() << "Invalid date format.";
+        return false;
+    }
+
+    // 计算日期差异
+    QDate lastDate = lastDateTime.date();
+    QDate currentDate = currentDateTime.date();
+
+    // 检查当前时间是否已经跨过了第二天的00:00
+    if (currentDate > lastDate)
+        return true;
+
+    return false;
 }
 
 QString Tray::trayIconPath()
@@ -154,6 +185,9 @@ void Tray::onCapture()
 {
     if (!m_capture) m_capture = new Capture();
     m_capture->show();
+
+    if (isSendUserData())
+        m_dbAnalytics.sendData(hotKeyTypeToString(HotKeyType::HKT_capture).toStdString().data());
 }
 
 void Tray::onSetting()

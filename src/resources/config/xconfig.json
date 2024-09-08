@@ -71,7 +71,20 @@
     "about": {
         "first_run": true,
         "exe_path": "",
-        "output_path": ""
+        "output_path": "",
+        "info": {
+            "name": "",
+            "version": "",
+            "arch_bit": "",
+            "compiler": "",
+            "compiler_id": "",
+            "system": {
+                "type": "",
+                "editon": "",
+                "version": ""
+            },
+            "time": ""
+        }
     },
     "advanced": {
         "info": {

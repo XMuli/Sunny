@@ -61,6 +61,9 @@ void CustomGraphicsShapeItem::paint(QPainter* pa, const QStyleOptionGraphicsItem
     case ShapeType::polyline:
         drawPolyline(pa);
         break;
+    case ShapeType::markpen:
+        drawMarkPen(pa);
+        break;
     case ShapeType::manualCurve:
         drawManualCurve(pa);
         break;
@@ -92,45 +95,43 @@ void CustomGraphicsShapeItem::drawEllipse(QPainter *pa)
 
 void CustomGraphicsShapeItem::drawArrow(QPainter* pa)
 {
-#if 1
-    QLineF line(m_paNode.node.p1, m_paNode.node.p2);
-    if (qFuzzyCompare(line.length(), qreal(0.)))
-        return;
+    // 设置画笔，动态调整线条和箭头的宽度
+    QPen pen(Qt::red);  // 线条颜色为红色
+    pen.setWidthF(m_paNode.pen.widthF());  // 设置线宽
+    pen.setJoinStyle(Qt::RoundJoin);
+    pa->setPen(pen);
 
-    pa->drawLine(line);
-    double angle = qAcos(line.dx() / line.length());
-    if (line.dy() >= 0) angle = 2.0 * M_PI - angle;
+    // 计算线的方向
+    QPointF direction = m_paNode.node.p2 - m_paNode.node.p1;
+    qreal length = std::sqrt(direction.x() * direction.x() + direction.y() * direction.y());
 
-    int arrowSize = 20;
-    QPointF destArrowP1 = m_paNode.node.p2 + QPointF(qSin(angle - M_PI / 3) * arrowSize, qCos(angle - M_PI / 3) * arrowSize);
-    QPointF destArrowP2 = m_paNode.node.p2 + QPointF(qSin(angle - M_PI + M_PI / 3) * arrowSize, qCos(angle - M_PI + M_PI / 3) * arrowSize);
+    if (length == 0) return;  // 如果长度为 0，则不绘制
 
-    pa->drawLine(QLineF(destArrowP1, m_paNode.node.p2));
-    pa->drawLine(QLineF(destArrowP2, m_paNode.node.p2));
-#else
-    QLineF line(m_paNode.node.p1, m_paNode.node.p2);
-    pa->drawLine(line);
+    QPointF unitDirection = direction / length;  // 单位方向向量
 
-    double arrowHeadLength = 15.0;
-    double arrowHeadWidth = 8.0;
-    double angle = std::atan2(-line.dy(), line.dx());
+    // 绘制线条（箭头的线段部分）
+    pa->drawLine(m_paNode.node.p1, m_paNode.node.p2 - unitDirection * pen.width() * 5); // 预留箭头空间
 
-    QPointF arrowP1 = m_paNode.node.p2 + QPointF(std::sin(angle + M_PI / 2) * arrowHeadWidth,
-                                          std::cos(angle + M_PI / 2) * arrowHeadWidth);
-    QPointF arrowP2 = m_paNode.node.p2 + QPointF(std::sin(angle - M_PI / 2) * arrowHeadWidth,
-                                          std::cos(angle - M_PI / 2) * arrowHeadWidth);
-    QPointF arrowP3 = m_paNode.node.p2 + QPointF(std::cos(angle) * arrowHeadLength,
-                                          -std::sin(angle) * arrowHeadLength);
+    // 绘制箭头
+    QPainterPath arrowHead;
 
-    QPolygonF arrowHead;
-    arrowHead << arrowP1 << m_paNode.node.p2 << arrowP2 << arrowP3;
+    // 箭头宽度和长度可以根据线宽进行调整
+    qreal arrowSize = pen.width() * 3;  // 根据线宽调整箭头大小
 
-    pa->setBrush(Qt::SolidPattern);
-    pa->drawPolygon(arrowHead);
-#endif
+    QPointF arrowP1 = m_paNode.node.p2 - unitDirection * pen.width() * 5;  // 箭头起点
+    QPointF arrowP2 = arrowP1 + QPointF(-unitDirection.y(), unitDirection.x()) * arrowSize / 2.0;  // 箭头的左点
+    QPointF arrowP3 = arrowP1 + QPointF(unitDirection.y(), -unitDirection.x()) * arrowSize / 2.0;  // 箭头的右点
 
+    // 构建箭头形状
+    arrowHead.moveTo(m_paNode.node.p2);  // 箭头的尖端
+    arrowHead.lineTo(arrowP2);           // 左侧点
+    arrowHead.lineTo(arrowP3);           // 右侧点
+    arrowHead.closeSubpath();            // 闭合箭头
+
+    // 填充箭头
+    pa->setBrush(Qt::red);               // 设置填充颜色为红色
+    pa->drawPath(arrowHead);             // 绘制箭头形状
 }
-
 void CustomGraphicsShapeItem::drawLine(QPainter* pa)
 {
     pa->drawLine(m_paNode.node.p1, m_paNode.node.p2);
@@ -179,6 +180,35 @@ void CustomGraphicsShapeItem::drawManualCurve(QPainter* pa)
     //    // 绘制原始点
     // pa->setPen(QPen(Qt::yellow, 5));
     // for (const auto& point : trackPos) pa->drawPoint(point);
+}
+
+// 记号笔绘画
+void CustomGraphicsShapeItem::drawMarkPen(QPainter *pa)
+{
+    const double n = 0.3; // 透明度
+
+    if (m_paNode.id == 0) {
+        // 创建QPen并设置透明度
+        pa->setBrush(Qt::NoBrush);
+        QPen pen(m_paNode.pen);
+        QColor penColor = pen.color();
+        penColor.setAlphaF(n); // 设置透明度
+        pen.setWidthF(m_paNode.pen.widthF() * 8);
+        pen.setColor(penColor);  // 将颜色重新设置回笔
+        pa->setPen(pen);
+        pa->drawLine(m_paNode.node.p1, m_paNode.node.p2);
+
+    } else if (m_paNode.id == 1) {
+
+        // 创建QBrush并设置透明度
+        pa->setPen(Qt::NoPen);
+        QBrush brush(m_paNode.brush);
+        QColor brushColor = brush.color();
+        brushColor.setAlphaF(n); // 设置透明度
+        brush.setColor(brushColor); // 将颜色重新设置回刷
+        pa->setBrush(brush);
+        pa->drawRect(m_paNode.node.absoluteRect);
+    }
 }
 
 void CustomGraphicsShapeItem::drawMosaic(QPainter *pa)

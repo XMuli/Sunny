@@ -15,6 +15,7 @@ enum class ShapeType {
     line,
     polyline,
     manualCurve,
+    markpen,
     mosaic,
     blur,
     serial,
@@ -41,6 +42,7 @@ private:
     void drawLine(QPainter* pa);
     void drawPolyline(QPainter* pa);
     void drawManualCurve(QPainter* pa);
+    void drawMarkPen(QPainter* pa);
     void drawMosaic(QPainter* pa);
     void drawBlur(QPainter* pa);
     void drawSerial(QPainter* pa);

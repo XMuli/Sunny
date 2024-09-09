@@ -157,9 +157,7 @@ void Capture::onWheelEvent(QWheelEvent *e)
 
     if (m_actType == ActionType::AT_drawing_shap_without_text) {  // 马赛克，文字，序号，都不是文字变粗
 
-        if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {  // 横线的宽度，透明度的调节？
-
-        } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
+        if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
             int fuzzy = 6;
             const int min = 3;
             const int max = 24;
@@ -168,7 +166,7 @@ void Capture::onWheelEvent(QWheelEvent *e)
             fuzzy = qBound<int>(min, fuzzy, max);
 
             m_paintNode.id == 0 ? m_paintNode.fuzzyBlur = fuzzy : m_paintNode.fuzzyMosaic = fuzzy;
-            qDebug() << "----11-->" << m_paintNode.id << m_paintNode.fuzzyBlur << m_paintNode.fuzzyMosaic;
+            // qDebug() << "----11-->" << m_paintNode.id << m_paintNode.fuzzyBlur << m_paintNode.fuzzyMosaic;
             emit sigBottomBarUIChanged(BottomBarOtherData(PaintType::PT_fluzzy, m_paintNode.id, m_paintNode.fuzzyBlur, m_paintNode.fuzzyMosaic));
         } else if (m_paintNode.pst == PaintShapeType::PST_serial) {    // 序号的
 
@@ -281,8 +279,11 @@ void Capture::onBottomBar(const BottomBarData &da)
             if (da.id == 0) penWidth = 1;
             else if (da.id == 1) penWidth = 4;
             else if (da.id == 2) penWidth = 10;
-
             m_paintNode.pen.setWidth(penWidth);
+
+            // 这一段原理参考 from onWheelEvent()
+            if (m_actType == ActionType::AT_drawing_shap_without_text) updateLastShapeItem();
+
         } else {
             m_paintNode.id = da.id;  // fix: 选中点的时候, 不能重设这个序号
             updateLastShapeItem();  // 自动切换形状
@@ -1025,6 +1026,7 @@ void Capture::addGraphicsShapeItem()
     } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
         m_item = new CustomGraphicsShapeItem(ShapeType::manualCurve, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
+        m_item = new CustomGraphicsShapeItem(ShapeType::markpen, nullptr);
     } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {
         m_item = new CustomGraphicsShapeItem(ShapeType::blur, nullptr, this);
     } else if (m_paintNode.pst == PaintShapeType::PST_serial) {
@@ -1114,6 +1116,8 @@ void Capture::setGraphicsShapeItem(const bool stacked)
 
             } else if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {
                 item->setShapeType(ShapeType::manualCurve);
+            } else if (m_paintNode.pst == PaintShapeType::PST_marker_pen) {
+                item->setShapeType(ShapeType::markpen);
             } else if (m_paintNode.pst == PaintShapeType::PST_fuzzy) {    // 马赛克的模糊程度
 
                 ShapeType type = ShapeType::empty;

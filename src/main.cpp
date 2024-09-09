@@ -1,5 +1,6 @@
 ﻿#include <QApplication>
 #include <QSystemSemaphore>
+#include "SingleApplication.h"
 #include "ui/setting/settingui.h"
 #include "ui/capture/capture.h"
 #include "ui/tray/tray.h"
@@ -24,12 +25,13 @@ int main(int argc, char* argv[])
     qApp->setAttribute(Qt::AA_UseHighDpiPixmaps);
     qApp->setOrganizationName(QStringLiteral("XMuli")); // 因多处使用 QSettings，故声明组织等信息
     qApp->setOrganizationDomain(QStringLiteral("github.com/XMuli"));
-    QApplication a(argc, argv);
+    // QApplication a(argc, argv);
+    SingleApplication a(argc, argv);
     a.setQuitOnLastWindowClosed(false); // fix: 默认情况下，当关闭最后一个窗口时，Qt 应用程序会自动退出
 
-    QSharedMemory sharedMemory;
-    QSystemSemaphore systemSemaphore(szUniqueKey, 1, QSystemSemaphore::Open);
-    detectionSingApp(sharedMemory, systemSemaphore);
+    // QSharedMemory sharedMemory;
+    // QSystemSemaphore systemSemaphore(szUniqueKey, 1, QSystemSemaphore::Open);
+    // detectionSingApp(sharedMemory, systemSemaphore);
 #if defined (Q_OS_LINUX)
     CJ.initPrepare();
 #endif
@@ -50,6 +52,6 @@ int main(int argc, char* argv[])
     // PinUI pinUI;
     // pinUI.show();
 
-    systemSemaphore.release();
+    // systemSemaphore.release();
     return a.exec();
 }

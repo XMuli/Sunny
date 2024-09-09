@@ -90,5 +90,8 @@
         <file>logo/auto.svg</file>
         <file>images/setting/output_widget/change_folder_dir.svg</file>
         <file>images/setting/output_widget/open_folder.svg</file>
+        <file>licenses/tripartite/itay-grudev_SingleApplication_LICENSE.txt</file>
+        <file>licenses/tripartite/stackblur_BSD-2-Clause_LICENSE.txt</file>
+        <file>licenses/tripartite/toojpeg_zlib_LICENSE.txt</file>
     </qresource>
 </RCC>

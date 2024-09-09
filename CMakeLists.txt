@@ -6,6 +6,8 @@
 cmake_minimum_required(VERSION 3.5)
 project(SCapture)
 
+set(QAPPLICATION_CLASS QApplication CACHE STRING "Inheritance class for SingleApplication")
+add_subdirectory(tripartite/SingleApplication)
 add_subdirectory(tripartite/QHotkey)  # 三方库置顶，避免被下面统一的路径修改所干扰
 
 set(CMAKE_CXX_STANDARD 17)

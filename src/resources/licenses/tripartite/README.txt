@@ -17,3 +17,8 @@ Qt-AES
 https://github.com/bricke/Qt-AES
 Unlicense license
 Native Qt AES encryption class
+
+SingleApplication
+https://github.com/itay-grudev/SingleApplication
+MIT license
+Replacement of QtSingleApplication for Qt 5 and Qt 6 with support for inter-instance communication.

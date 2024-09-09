@@ -194,16 +194,14 @@ QString Tray::trayIconPath()
 
 void Tray::onCapture()
 {
-    if (!m_capture) m_capture = new Capture();
-    m_capture->show();
-
-    if (isSendUserData())
-        m_dbAnalytics.sendData(hotKeyTypeToString(HotKeyType::HKT_capture).toStdString().data());
+    capture();
 }
 
 void Tray::onSetting()
 {
-    capture();
+    if (!m_setting) m_setting = new SettingUI();
+    // m_setting->adjustSize();
+    m_setting->show();
 }
 
 void Tray::onRestart()

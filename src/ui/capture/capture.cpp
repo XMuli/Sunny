@@ -46,7 +46,7 @@ Capture::Capture(QWidget *parent)
     , m_bFistUse(false)
     , m_bAutoDetectRect(false)
     , m_stretchPickedRectOrieType(OrientationType::OT_empty)
-    , m_actType(ActionType::AT_picking_custom_rect)
+    , m_actType(ActionType::AT_picking_detection_windows_rect)  // AT_picking_detection_windows_rect   AT_picking_custom_rect
 {
     initUI();
     initConnect();
@@ -69,6 +69,28 @@ Capture::~Capture()
     qInfo() << "------~Capture()";
     // m_view + m_scene: The view and scene are managed by the parent, no need to delete explicitly
     preDestruction();
+}
+
+void Capture::startEnumWindowsRect()
+{
+    // 获取截图主窗口的自身 hwnd
+    CrossHwnd osHwnd;
+#if defined(Q_OS_WIN)
+    HWND hWnd = reinterpret_cast<HWND>(winId());
+    osHwnd.ntHWnd = hWnd;
+#elif defined(Q_OS_LINUX)
+#elif defined(Q_OS_MAC)
+#endif
+
+    // 获取主窗口句柄
+    enumWindowsRect(m_rectNodes, osHwnd);
+    rectNodesMapFromGlobal();
+    firstRectNodesAssignmentNode();
+
+    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
+    setGrayCoverPixmap(m_node.absoluteRect);
+
+    update();
 }
 
 ActionType Capture::actionType() const
@@ -355,6 +377,9 @@ void Capture::dealMousePress(QMouseEvent *e)
         m_bFistUse = true;
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
+        m_node.pt = e->pos();
+        setMouseTracking(true);
+        m_bFistUse = true;
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
 
@@ -389,6 +414,14 @@ void Capture::dealMouseRelease(QMouseEvent *e)
         m_node.trackPos.emplace_back(m_node.p3);
         m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
+
+        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);
+        // 此时已经滑动和已经被按下过了，所以一定是结束的标记
+        if (allowableRangeErrorForPoint(m_node.p1, m_node.p2))
+            firstRectNodesAssignmentNode();
+
+        m_actType = ActionType::AT_wait;
+
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
         setGraphicsShapeItem(true);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
@@ -451,6 +484,14 @@ void Capture::dealMouseMove(QMouseEvent *e)
         setGrayCoverPixmap(m_node.absoluteRect);
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
+
+        if (m_bFistUse) {
+            if (!allowableRangeErrorForPoint(m_node.p3, m_node.pt)) {
+                m_actType = ActionType::AT_picking_custom_rect;
+            }
+        } else {
+            startEnumWindowsRect();
+        }
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
         setGraphicsShapeItem(false);
@@ -757,7 +798,7 @@ void Capture::initUI()
     logDlg->raise();
 
     logDlg->hide();
-#if Q_DEBUG
+#ifdef QT_DEBUG
     logDlg->show();
 #endif
 }
@@ -1241,11 +1282,12 @@ void Capture::showCustomWidget(QWidget *w)
                                    || m_actType == ActionType::AT_move_picked_rect
                                    || m_actType == ActionType::AT_stretch_picked_rect;
 
-        if (m_node.absoluteRect.isEmpty() || !needChangePos) return; // 此时选中框不能为空
+        // qDebug() << "m_actType:" << actionTypeToString(m_actType) << "pt" << pt << "m_node.absoluteRect:" << m_node.absoluteRect << "needChangePos" << needChangePos; // << "pickedRect:" << pickedRect << "wRect:" << wRect;
+        if (m_node.absoluteRect.isEmpty() || !needChangePos)
+            return; // 此时选中框不能为空
 
         pt = customWidgetShowPositionRule(CustomWidgetType::CWT_tools_bar);
         w->move(pt);
-        //        qDebug() << "m_actType:" << actionTypeToString(m_actType) << "pt" << pt << "pickedRect:" << pickedRect << "wRect:" << wRect;
         isShow ? w->show() : w->hide();
     } else if (w == m_colorLens) {
         pt = customWidgetShowPositionRule(CustomWidgetType::CWT_color_lens);
@@ -1311,12 +1353,48 @@ QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
     return pt;
 }
 
+void Capture::rectNodesMapFromGlobal()
+{
+    const double& dpr = qGuiApp->primaryScreen()->devicePixelRatio();
+    for (auto& it : m_rectNodes) {
+        const auto& rect = xrectToQRect(it.rect);
+        const auto& topLeft = mapFromGlobal(rect.topLeft());
+        it.relativelyRect.left = topLeft.x() / dpr;
+        it.relativelyRect.top = topLeft.y() / dpr;
+        it.relativelyRect.right = (topLeft.x() + rect.width()) / dpr;
+        it.relativelyRect.bottom = (topLeft.y() + rect.height()) / dpr;
+    }
+}
+
+void Capture::firstRectNodesAssignmentNode()
+{
+    if (m_rectNodes.size() == 0) return;
+
+    int level = 0;
+    const bool& bTopLevel = CJ_GET("general.auto_detection_windows_rect_top_level").get<bool>();
+#ifdef Q_OS_WIN
+    level = bTopLevel ? 0 : m_rectNodes.size() - 1;
+#elif defined(Q_OS_LINUX)
+    level = bTopLevel ? m_rectNodes.size() - 1 : 0;
+#elif defined(Q_OS_MAC)
+#endif
+
+    const auto& it = m_rectNodes.at(level);
+    const auto& relativelyRect = xrectToQRect(it.relativelyRect);
+
+    m_node.p1 = relativelyRect.topLeft();
+    m_node.p2 = relativelyRect.bottomRight();
+    m_node.p3 = relativelyRect.bottomRight();
+    m_node.pickedRect = relativelyRect;
+}
+
 void Capture::preDestruction()
 {
     if (m_item && !m_item->scene()) delete m_item;
     if (m_bar) m_bar->deleteLater();
     if (m_colorLens) m_colorLens->deleteLater();
     if (m_screens.size()) m_screens.clear();
+    if (m_rectNodes.size()) m_rectNodes.clear();
     m_mainScrn = nullptr;
     if (!m_origPix.isNull()) m_origPix = QPixmap();
 
@@ -1383,6 +1461,7 @@ QPixmap Capture::origPixCopy(const QRect &rect)
     return m_origPix.copy(rect);
 }
 
-
-
-
+const QRect xrectToQRect(const XRECT &rect)
+{
+    return QRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+}

@@ -38,6 +38,8 @@ class Capture : public QWidget
 public:
     explicit Capture(QWidget *parent = nullptr);
     virtual ~Capture();
+
+    void startEnumWindowsRect();  // 自动捕捉遍历所有窗口
     ActionType actionType() const;
     QPixmap origPixCopy(const QRect &rect);
 
@@ -106,7 +108,10 @@ private:
     void setCursorShape(const OrientationType &type, const QPoint &pt);
     void showCustomWidget(QWidget* w);
     QPoint customWidgetShowPositionRule(const CustomWidgetType& cwt);
-
+    // 自动窗口识别
+    void rectNodesMapFromGlobal();
+    void firstRectNodesAssignmentNode();  // 枚举遍历的窗口信息，将第一个赋值给 m_node
+    //
     void preDestruction();             // 销毁对象之前的清理工作
     // 调试相关
     void printfDebug(QMouseEvent *e, QPointF scenePos);
@@ -128,6 +133,7 @@ private:
     bool                          m_bFistUse;           // true-已经按下; false-还没有按过 是否按下过第一次
     bool                          m_bAutoDetectRect;    // 是否自动监测矩形
     OrientationType               m_stretchPickedRectOrieType;
+    std::vector<RectNode>         m_rectNodes;
     ActionType                    m_actType;            // 当前的操作状态
     Node                          m_node;               // 一次操作的集合
     PaintNode                     m_paintNode;          // 当前绘画元素

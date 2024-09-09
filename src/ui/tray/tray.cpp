@@ -12,7 +12,7 @@
 #include "communication.h"
 #include "configjson.h"
 
-void Tray::captureShot(const HotKeyType &type)
+void Tray::capture(const HotKeyType &type)
 {
     qDebug() << "capture type:" << hotKeyTypeToString(type);
 
@@ -26,24 +26,28 @@ void Tray::captureShot(const HotKeyType &type)
         #endif
 
         // delayAndCustomFunction();
-        qDebug() << "captureShot() HKT_capture  1";
+        qDebug() << "capture() HKT_capture  1";
     } else if (type == HotKeyType::HKT_delay_capture) {
-        qDebug() << "captureShot() HKT_delay_capture  2";
+        qDebug() << "capture() HKT_delay_capture  2";
     } else if (type == HotKeyType::HKT_scroll_capture) {
-        qDebug() << "captureShot() HKT_scroll_capture  3";
+        qDebug() << "capture() HKT_scroll_capture  3";
     } else if (type == HotKeyType::HKT_extract_text_capture) {
-        qDebug() << "captureShot() HKT_extract_text_capture  4";
+        qDebug() << "capture() HKT_extract_text_capture  4";
     } else if (type == HotKeyType::HKT_open_extract_text) {
-        qDebug() << "captureShot() HKT_open_extract_text  5";
+        qDebug() << "capture() HKT_open_extract_text  5";
     }
 
 
     if(m_capture && !m_capture->isActiveWindow()) m_capture->activateWindow();
-    // if (m_capture->actionType() == ActionType::AT_picking_detection_windows_rect)
-        // m_capture->startEnumWindowsRect();
+    if (m_capture->actionType() == ActionType::AT_picking_detection_windows_rect)
+        m_capture->startEnumWindowsRect();
 
+#ifdef QT_DEBUG
+#else
     if (isSendUserData())
         m_dbAnalytics.sendData(hotKeyTypeToString(type).toStdString().data());
+#endif
+
 }
 
 void Tray::setAppFont(const QString &tFont)
@@ -199,9 +203,7 @@ void Tray::onCapture()
 
 void Tray::onSetting()
 {
-    if (!m_setting) m_setting = new SettingUI();
-    // m_setting->adjustSize();
-    m_setting->show();
+    capture();
 }
 
 void Tray::onRestart()

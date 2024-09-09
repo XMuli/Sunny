@@ -205,10 +205,10 @@ void Communication::onExtractText()
 
 void Communication::init()
 {
-    connect(m_hkCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_capture); });
-    connect(m_hkDelayCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_delay_capture); });
-    connect(m_hkScrollCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_scroll_capture); });
-    connect(m_hkExtractTextCapture, &QHotkey::activated, this, [](){ TRAY.captureShot(HotKeyType::HKT_extract_text_capture); });
+    connect(m_hkCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_capture); });
+    connect(m_hkDelayCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_delay_capture); });
+    connect(m_hkScrollCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_scroll_capture); });
+    connect(m_hkExtractTextCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_extract_text_capture); });
     connect(m_hkOpenExtractText, &QHotkey::activated, this, &Communication::onExtractText);
 }
 

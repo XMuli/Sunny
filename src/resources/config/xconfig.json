@@ -2,7 +2,8 @@
     "general": {
         "language": "English",
         "font": "Microsoft YaHei,9",
-        "autostart": false
+        "autostart": false,
+        "auto_detection_windows_rect_top_level": false
     },
     "interface": {
         "display": {

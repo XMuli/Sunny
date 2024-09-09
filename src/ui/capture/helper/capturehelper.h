@@ -52,7 +52,7 @@ enum class PaintShapeType {
 QString paintShapeTypeToString(PaintShapeType pst);
 
 // 判断某个点在 pickedRect 中的方位
-enum class OrientationType {
+enum class MyOrientationType {
     OT_empty,
     OT_internal,
 
@@ -87,13 +87,13 @@ Q_DECLARE_FLAGS(ImageSaveTypes, ImageSaveType)        // 枚举 ImageSaveType �
 Q_DECLARE_OPERATORS_FOR_FLAGS(ImageSaveTypes)         // 重载宏 ImageSaveTypes 的 |() 函数
 
 void ensurePositiveSize(QRect &rect);                                         // 若宽度或高度为负数，重新生成一个矩形，确保左上角和右下角坐标正确
-OrientationType containsForRect(const QRect& rect, const QPoint& pt);         // 判断点在矩形区域的方位
+MyOrientationType containsForRect(const QRect& rect, const QPoint& pt);         // 判断点在矩形区域的方位
 QRect largestRect(const QRect& rect, const QPoint& pt);                       // 获取公共的最大矩形, 通过3个点
 QRect largestRect(const QPoint& p1, const QPoint& p2, const QPoint& pt);      // 获取公共的最大矩形, 通过3个点
 QRect largestRect(const QPoint& p1, const QPoint& p2);                        // 获取公共的最大矩形, 通过2个点
 QRect toAbsoluteRect(const QRect& rect);                                      // 将一个为负的 width/height 的 rect 转化为其为正的；  eg: m_node.pickedRect -> m_node.absoluteRect
 
-void stretchRect(QRect &rect, const QPoint& pt, const OrientationType& type);                                 // 将一个传入 rect 矩形拉伸变大变小
+void stretchRect(QRect &rect, const QPoint& pt, const MyOrientationType& type);                                 // 将一个传入 rect 矩形拉伸变大变小
 bool allowableRangeErrorForPoint(const QPoint& p1, const QPoint& pt, const int& length = 3);                  // 允许的误差，比如手抖偏移几个像素
 bool allowableRangeErrorForLine(const QPoint& p1, const QPoint& p2, const QPoint& pt, const int& length = 3); // 允许的误差，比如手抖偏移几个像素
 bool allowableRangeErrorForLine(const QLine& line, const QPoint& pt, const int& length = 3);                  // 允许的误差，比如手抖偏移几个像素

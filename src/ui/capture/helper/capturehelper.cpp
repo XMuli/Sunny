@@ -140,35 +140,35 @@ bool allowableRangeErrorForLine(const QLine &line, const QPoint &pt, const int &
     return allowableRangeErrorForLine(line.p1(), line.p2(), pt, length);
 }
 
-OrientationType containsForRect(const QRect &rect, const QPoint &pt)
+MyOrientationType containsForRect(const QRect &rect, const QPoint &pt)
 {
     if (!rect.isEmpty()) {
         if (rect.contains(pt, true)) {
-            return OrientationType::OT_internal;
+            return MyOrientationType::OT_internal;
         } else {
             if (rect.top() <= pt.y() && pt.y() <= rect.bottom() && pt.x() <= rect.left()) {           // 仅左侧中间
-                return OrientationType::OT_left;
+                return MyOrientationType::OT_left;
             } else if (rect.left() <= pt.x() && pt.x() <= rect.right() && pt.y() <= rect.top()) {     // 仅上面中间
-                return OrientationType::OT_top;
+                return MyOrientationType::OT_top;
             } else if (rect.top() <= pt.y() && pt.y() <= rect.bottom() && pt.x() >= rect.right()) {   // 仅右侧中间
-                return OrientationType::OT_right;
+                return MyOrientationType::OT_right;
             } else if (rect.left() <= pt.x() && pt.x() <= rect.right() && pt.y() >= rect.bottom()) {   // 仅下面中间
-                return OrientationType::OT_bottom;
+                return MyOrientationType::OT_bottom;
             } else if (pt.x() < rect.left() && pt.y() < rect.top()) {     // 左上角
-                return OrientationType::OT_topLeft;
+                return MyOrientationType::OT_topLeft;
             } else if (pt.x() > rect.right() && pt.y() < rect.top()) {    // 右上角
-                return OrientationType::OT_topRight;
+                return MyOrientationType::OT_topRight;
             } else if (pt.x() < rect.left() && pt.y() > rect.bottom()) {    // 左下角
-                return OrientationType::OT_bottomLeft;
+                return MyOrientationType::OT_bottomLeft;
             } else if (pt.x() > rect.right() && pt.y() > rect.bottom()) {    // 右下角
-                return OrientationType::OT_bottomRight;
+                return MyOrientationType::OT_bottomRight;
             } else {
-                return OrientationType::OT_empty;
+                return MyOrientationType::OT_empty;
             }
         }
     }
 
-    return OrientationType::OT_empty;
+    return MyOrientationType::OT_empty;
 }
 
 QRect largestRect(const QRect &rect, const QPoint &pt)
@@ -201,31 +201,31 @@ QRect largestRect(const QPoint &p1, const QPoint &p2)
     return QRect(QPoint(left, top), QPoint(right, bottom));
 }
 
-void stretchRect(QRect &rect, const QPoint &pt, const OrientationType &type)
+void stretchRect(QRect &rect, const QPoint &pt, const MyOrientationType &type)
 {
-    if (type == OrientationType::OT_internal) {
-    } else if (type == OrientationType::OT_left) {
+    if (type == MyOrientationType::OT_internal) {
+    } else if (type == MyOrientationType::OT_left) {
         const int& length = pt.x() - rect.left();
         rect.setLeft(rect.left() + length);
-    } else if (type == OrientationType::OT_top) {
+    } else if (type == MyOrientationType::OT_top) {
         const int& length = pt.y() - rect.top();
         rect.setTop(rect.top() + length);
-    } else if (type == OrientationType::OT_right) {
+    } else if (type == MyOrientationType::OT_right) {
         const int& length = pt.x() - rect.right();
         rect.setRight(rect.right() + length);
-    } else if (type == OrientationType::OT_bottom) {
+    } else if (type == MyOrientationType::OT_bottom) {
         const int& length = pt.y() - rect.bottom();
         rect.setBottom(rect.bottom() + length);
-    } else if (type == OrientationType::OT_topLeft) {
+    } else if (type == MyOrientationType::OT_topLeft) {
         const auto& tPos = pt - rect.topLeft();
         rect.setTopLeft(rect.topLeft()  + tPos);
-    } else if (type == OrientationType::OT_topRight) {
+    } else if (type == MyOrientationType::OT_topRight) {
         const auto& tPos = pt - rect.topRight();
         rect.setTopRight(rect.topRight()  + tPos);
-    } else if (type == OrientationType::OT_bottomRight) {
+    } else if (type == MyOrientationType::OT_bottomRight) {
         const auto& tPos = pt - rect.bottomRight();
         rect.setBottomRight(rect.bottomRight()  + tPos);
-    } else if (type == OrientationType::OT_bottomLeft) {
+    } else if (type == MyOrientationType::OT_bottomLeft) {
         const auto& tPos = pt - rect.bottomLeft();
         rect.setBottomLeft(rect.bottomLeft()  + tPos);
     } else {

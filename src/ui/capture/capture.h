@@ -106,7 +106,7 @@ private:
     void autoCurScrnScaleFontPoint(const QPointF &pt);
     // 中间过程计算
     void setMovePickedRect();
-    void setCursorShape(const OrientationType &type, const QPoint &pt);
+    void setCursorShape(const MyOrientationType &type, const QPoint &pt);
     void showCustomWidget(QWidget* w);
     QPoint customWidgetShowPositionRule(const CustomWidgetType& cwt);
     // 自动窗口识别
@@ -133,7 +133,7 @@ private:
 
     bool                          m_bFistUse;           // true-已经按下; false-还没有按过 是否按下过第一次
     bool                          m_bAutoDetectRect;    // 是否自动监测矩形
-    OrientationType               m_stretchPickedRectOrieType;
+    MyOrientationType               m_stretchPickedRectOrieType;
     std::vector<RectNode>         m_rectNodes;
     ActionType                    m_actType;            // 当前的操作状态
     Node                          m_node;               // 一次操作的集合

@@ -43,7 +43,7 @@ target_include_directories(${project_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/i
 target_compile_definitions(${project_name} PRIVATE WINDOWSRECT_LIBRARY UNICODE _UNICODE )
 
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")  # 在这里添加针对 Windows 并使用 MinGW 的配置
-    target_link_libraries(${project_name} psapi)
+    target_link_libraries(${project_name} psapi uiautomationcore oleacc)
 endif()
 
 if(MSVC)

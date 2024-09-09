@@ -30,6 +30,7 @@
 #include "item/axesitem.h"
 #include "item/customgraphicsshapeitem.h"
 #include "item/graphicstextitem.h"
+#include "ntscrollwin.h"
 
 Capture::Capture(QWidget *parent)
     : QWidget(parent)
@@ -45,7 +46,7 @@ Capture::Capture(QWidget *parent)
     , m_vdRect(m_mainScrn->virtualGeometry())
     , m_bFistUse(false)
     , m_bAutoDetectRect(false)
-    , m_stretchPickedRectOrieType(OrientationType::OT_empty)
+    , m_stretchPickedRectOrieType(MyOrientationType::OT_empty)
     , m_actType(ActionType::AT_picking_detection_windows_rect)  // AT_picking_detection_windows_rect   AT_picking_custom_rect
 {
     initUI();
@@ -363,7 +364,7 @@ void Capture::dealMousePress(QMouseEvent *e)
         const auto& orieType = containsForRect(m_node.pickedRect, m_node.p1);
         setCursorShape(orieType, m_node.p3);
 
-        if (orieType == OrientationType::OT_internal) {
+        if (orieType == MyOrientationType::OT_internal) {
             m_actType = ActionType::AT_move_picked_rect;
             m_node.pt = e->pos();
         } else {
@@ -914,64 +915,37 @@ void Capture::setAutoDisableUndoAndRedo()
 
 
 
-#include <windows.h>
-#include <fileapi.h>
-#include <iostream>
-#include <fstream>
-#include <string>
+void Capture::onScrollCapture()
+{
+    hide();
 
+#if defined(Q_OS_WIN)
 
+    HWND hwnd = static_cast<HWND>(m_rectNodes.at(0).ntHWnd); // 获取窗口句柄
+    if (!IsWindow(hwnd)) {
+        qDebug() << "Invalid window handle!";
+        return;
+    }
 
-#include <QMessageBox>
+    // 不断向下滚动直到滚动到底部
+    while (true) {
+        if (IsScrolledToBottomWithUIAutomation(hwnd)) {  // 弹出消息框
+            QMessageBox::information(nullptr, "Scroll Complete", "Reached bottom of the window!");
+            break;
+        }
 
-// 检查窗口是否滚动到底部
-// bool IsScrolledToBottomWithUIAutomation(HWND hWnd) {
-//     IUIAutomation* automation = nullptr;
-//     IUIAutomationElement* rootElement = nullptr;
-//     IUIAutomationScrollPattern* scrollPattern = nullptr;
+        SimulateMouseWheelDown(hwnd);
+        Sleep(50); // 等待滚动完成
+    }
 
-//     // 初始化 UI Automation
-//     if (FAILED(CoInitializeEx(NULL, COINIT_MULTITHREADED))) {
-//         return false;
-//     }
+#elif defined(Q_OS_MAC)
+#elif defined(Q_OS_LINUX)
+#else
+#endif
 
-//     HRESULT hr = CoCreateInstance(CLSID_CUIAutomation, NULL, CLSCTX_INPROC_SERVER, IID_IUIAutomation, (void**)&automation);
-//     if (FAILED(hr) || !automation) {
-//         CoUninitialize();
-//         return false;
-//     }
+    close();
+}
 
-//     // 从窗口句柄获取 UI Automation 元素
-//     hr = automation->ElementFromHandle(hWnd, &rootElement);
-//     if (FAILED(hr) || !rootElement) {
-//         automation->Release();
-//         CoUninitialize();
-//         return false;
-//     }
-
-//     // 查找滚动模式（ScrollPattern）
-//     hr = rootElement->GetCurrentPatternAs(UIA_ScrollPatternId, IID_PPV_ARGS(&scrollPattern));
-//     if (SUCCEEDED(hr) && scrollPattern) {
-//         double verticalPercent = 0;
-//         scrollPattern->get_CurrentVerticalScrollPercent(&verticalPercent);
-
-//         // 判断滚动条是否已经到达底部
-//         if (verticalPercent >= 100.0) {  // 100% 表示已经到达底部
-//             scrollPattern->Release();
-//             rootElement->Release();
-//             automation->Release();
-//             CoUninitialize();
-//             return true;
-//         }
-
-//         scrollPattern->Release();
-//     }
-
-//     rootElement->Release();
-//     automation->Release();
-//     CoUninitialize();
-//     return false;
-// }
 
 void Capture::onExtractText()
 {
@@ -1304,19 +1278,19 @@ void Capture::setMovePickedRect()
     m_node.p2 = m_node.pickedRect.bottomRight();
 }
 
-void Capture::setCursorShape(const OrientationType &type, const QPoint &pt)
+void Capture::setCursorShape(const MyOrientationType &type, const QPoint &pt)
 {
     // CJ.m_cd.isShowCollimatorCursor = false;
     if (m_actType == ActionType::AT_wait) {
-        if (type == OrientationType::OT_internal) {
+        if (type == MyOrientationType::OT_internal) {
             setCursor(Qt::SizeAllCursor);
-        } else if (type == OrientationType::OT_left || type == OrientationType::OT_right) {
+        } else if (type == MyOrientationType::OT_left || type == MyOrientationType::OT_right) {
             setCursor(Qt::SizeHorCursor);
-        } else if (type == OrientationType::OT_top || type == OrientationType::OT_bottom) {
+        } else if (type == MyOrientationType::OT_top || type == MyOrientationType::OT_bottom) {
             setCursor(Qt::SizeVerCursor);
-        } else if (type == OrientationType::OT_topLeft || type == OrientationType::OT_bottomRight) {
+        } else if (type == MyOrientationType::OT_topLeft || type == MyOrientationType::OT_bottomRight) {
             setCursor(Qt::SizeFDiagCursor);
-        } else if (type == OrientationType::OT_topRight || type == OrientationType::OT_bottomLeft) {
+        } else if (type == MyOrientationType::OT_topRight || type == MyOrientationType::OT_bottomLeft) {
             setCursor(Qt::SizeBDiagCursor);
         } else {
             // qDebug() << "---->" << int(m_actType);

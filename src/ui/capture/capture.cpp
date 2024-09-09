@@ -252,7 +252,7 @@ void Capture::onTopBar(const TopBarData &date)
 
     } else {
 
-        if (type == PaintType::PT_scroll_capture) ;
+        if (type == PaintType::PT_scroll_capture) onScrollCapture();
         else if (type == PaintType::PT_img_translate) ;
         else if (type == PaintType::PT_extract_text) onExtractText();
         else if (type == PaintType::PT_undo) onUndo();
@@ -911,6 +911,67 @@ void Capture::setAutoDisableUndoAndRedo()
     const bool bRedoDisable = m_undo.size() > 0 ? false : true;
     emit sigAutoDisableUndoAndRedo(bUndoDisable, bRedoDisable);
 }
+
+
+
+#include <windows.h>
+#include <fileapi.h>
+#include <iostream>
+#include <fstream>
+#include <string>
+
+
+
+#include <QMessageBox>
+
+// 检查窗口是否滚动到底部
+// bool IsScrolledToBottomWithUIAutomation(HWND hWnd) {
+//     IUIAutomation* automation = nullptr;
+//     IUIAutomationElement* rootElement = nullptr;
+//     IUIAutomationScrollPattern* scrollPattern = nullptr;
+
+//     // 初始化 UI Automation
+//     if (FAILED(CoInitializeEx(NULL, COINIT_MULTITHREADED))) {
+//         return false;
+//     }
+
+//     HRESULT hr = CoCreateInstance(CLSID_CUIAutomation, NULL, CLSCTX_INPROC_SERVER, IID_IUIAutomation, (void**)&automation);
+//     if (FAILED(hr) || !automation) {
+//         CoUninitialize();
+//         return false;
+//     }
+
+//     // 从窗口句柄获取 UI Automation 元素
+//     hr = automation->ElementFromHandle(hWnd, &rootElement);
+//     if (FAILED(hr) || !rootElement) {
+//         automation->Release();
+//         CoUninitialize();
+//         return false;
+//     }
+
+//     // 查找滚动模式（ScrollPattern）
+//     hr = rootElement->GetCurrentPatternAs(UIA_ScrollPatternId, IID_PPV_ARGS(&scrollPattern));
+//     if (SUCCEEDED(hr) && scrollPattern) {
+//         double verticalPercent = 0;
+//         scrollPattern->get_CurrentVerticalScrollPercent(&verticalPercent);
+
+//         // 判断滚动条是否已经到达底部
+//         if (verticalPercent >= 100.0) {  // 100% 表示已经到达底部
+//             scrollPattern->Release();
+//             rootElement->Release();
+//             automation->Release();
+//             CoUninitialize();
+//             return true;
+//         }
+
+//         scrollPattern->Release();
+//     }
+
+//     rootElement->Release();
+//     automation->Release();
+//     CoUninitialize();
+//     return false;
+// }
 
 void Capture::onExtractText()
 {

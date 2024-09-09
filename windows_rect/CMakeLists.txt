@@ -21,7 +21,10 @@ if(APPLE)
 elseif(WIN32)
     list(APPEND src_files
         include/ntwindowsrect.h
-        sources/ntwindowsrect.cpp)
+        sources/ntwindowsrect.cpp
+
+        include/ntscrollwin.h
+        sources/ntscrollwin.cpp)
 else()
     list(APPEND src_files
         include/x11windowsrect.h

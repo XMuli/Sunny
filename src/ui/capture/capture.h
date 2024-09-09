@@ -86,7 +86,8 @@ private:
     void setGrayCoverPixmap(const QRectF rt = QRectF());
     void setAutoDisableUndoAndRedo();
 
-    void onExtractText();  // OCR
+    void onScrollCapture();   // 滚动
+    void onExtractText();     // OCR
     void onUndo();
     void onRedo();
     void onCancel();

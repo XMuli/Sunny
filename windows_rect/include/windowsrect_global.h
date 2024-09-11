@@ -45,6 +45,7 @@ struct RectNode
     std::wstring exeName;
     std::wstring procPath;        // C:\Qt\Tools\QtCreator\bin\qtcreator.exe 和另一种形式 [\Device\HarddiskVolume3\Qt\Tools\QtCreator\bin\qtcreator.exe]
     std::wstring notes;           // 备注
+    int          controlType = -1;
 
     void* ntHWnd;               // NT OS: HWND
     unsigned long ntPocessId;   // NT OS: DWORD

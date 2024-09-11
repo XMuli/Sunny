@@ -1,0 +1,40 @@
+#ifndef UIATREE_H
+#define UIATREE_H
+
+#include <windows.h>           // Windows API 必需的头文件
+#include <oleacc.h>            // 用于 UI Automation
+#include <UIAutomationCore.h>  // UI Automation 核心
+#include <UIAutomation.h>      // UI Automation 顶层头文件
+#include <dwmapi.h>
+#include <string>
+#include <vector>
+#include "windowsrect_global.h"
+
+#pragma comment(lib, "dwmapi.lib")
+
+
+class UIATree
+{
+public:
+    void TrackCursorAndPrintWindowDetails(HWND hWndFilter);                              // 总的调用上面函数
+    UIATree();
+    ~UIATree();
+
+private:
+    IUIAutomation* InitializeUIAutomation();                                             // 初始化 UI Automation
+    std::wstring GetWindowTitle(HWND hWnd);                                              // 获取窗口标题栏内容
+    void PrintElementDetails(IUIAutomationElement* element);                             // 打印元素的详细信息
+    void PrintChildElements(IUIAutomation* automation, IUIAutomationElement* element);   // 递归打印元素的子元素
+    void PrintWindowDetails(IUIAutomation* automation, HWND hWnd);                       // 打印窗口的详细信息
+
+    // 部分需要过滤的
+    std::wstring windowExeName(std::wstring path);
+    std::wstring windowPathFromProcessID(DWORD processId);
+    bool isTaskbarWindow(HWND hWnd);
+    bool filterSpecialWindows(HWND hWnd);  // [特例] 屏蔽 systemsettings.exe 即 Windows 10 22H2 的 "设置"窗口最小化时候
+
+
+private:
+    std::vector<RectNode> m_vec;
+};
+#endif // UIATREE_H

@@ -23,8 +23,8 @@ elseif(WIN32)
         include/ntwindowsrect.h
         sources/ntwindowsrect.cpp
 
-        include/ntscrollwin.h
-        sources/ntscrollwin.cpp)
+        include/uiatree.h
+        sources/uiatree.cpp)
 else()
     list(APPEND src_files
         include/x11windowsrect.h

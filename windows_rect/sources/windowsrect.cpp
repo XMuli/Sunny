@@ -4,6 +4,7 @@
 
 #ifdef _WIN32
 #include "ntwindowsrect.h"
+#include "uiatree.h"
 #elif __linux__
 #include "x11windowsrect.h"
 #elif __APPLE__ || __MACH__
@@ -40,4 +41,17 @@ bool enumWindowsRect(std::vector<RectNode> &rectNodes, const CrossHwnd &crossHwn
 #endif
 
     return rectNodes.size() ? true : false;
+}
+
+bool uiaTree(std::vector<RectNode> &rectNodes, const CrossHwnd &crossHwnd)
+{
+    static UIATree uiaTree;
+
+#ifdef _WIN32
+    uiaTree.TrackCursorAndPrintWindowDetails((HWND)crossHwnd.ntHWnd);
+#elif __linux__
+#elif __APPLE__ || __MACH__
+#endif
+
+    return false;
 }

@@ -30,7 +30,7 @@
 #include "item/axesitem.h"
 #include "item/customgraphicsshapeitem.h"
 #include "item/graphicstextitem.h"
-#include "ntscrollwin.h"
+// #include "ntscrollwin.h"
 
 Capture::Capture(QWidget *parent)
     : QWidget(parent)
@@ -85,6 +85,7 @@ void Capture::startEnumWindowsRect()
 
     // 获取主窗口句柄
     enumWindowsRect(m_rectNodes, osHwnd);
+    // WindowsRectInfo(m_rectNodes, osHwnd);
     rectNodesMapFromGlobal();
     firstRectNodesAssignmentNode();
 
@@ -921,22 +922,22 @@ void Capture::onScrollCapture()
 
 #if defined(Q_OS_WIN)
 
-    HWND hwnd = static_cast<HWND>(m_rectNodes.at(0).ntHWnd); // 获取窗口句柄
-    if (!IsWindow(hwnd)) {
-        qDebug() << "Invalid window handle!";
-        return;
-    }
+    // HWND hwnd = static_cast<HWND>(m_rectNodes.at(0).ntHWnd); // 获取窗口句柄
+    // if (!IsWindow(hwnd)) {
+    //     qDebug() << "Invalid window handle!";
+    //     return;
+    // }
 
-    // 不断向下滚动直到滚动到底部
-    while (true) {
-        if (IsScrolledToBottomWithUIAutomation(hwnd)) {  // 弹出消息框
-            QMessageBox::information(nullptr, "Scroll Complete", "Reached bottom of the window!");
-            break;
-        }
+    // // 不断向下滚动直到滚动到底部
+    // while (true) {
+    //     if (IsScrolledToBottomWithUIAutomation(hwnd)) {  // 弹出消息框
+    //         QMessageBox::information(nullptr, "Scroll Complete", "Reached bottom of the window!");
+    //         break;
+    //     }
 
-        SimulateMouseWheelDown(hwnd);
-        Sleep(50); // 等待滚动完成
-    }
+    //     SimulateMouseWheelDown(hwnd);
+    //     Sleep(50); // 等待滚动完成
+    // }
 
 #elif defined(Q_OS_MAC)
 #elif defined(Q_OS_LINUX)

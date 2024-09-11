@@ -84,7 +84,15 @@ void Capture::startEnumWindowsRect()
 #endif
 
     // 获取主窗口句柄
-    enumWindowsRect(m_rectNodes, osHwnd);
+    // enumWindowsRect(m_rectNodes, osHwnd);
+    uiaTree(m_rectNodes, osHwnd);
+    qDebug() << "m_rectNodes.size():" << m_rectNodes.size();
+
+    for (int i = 0; i < m_rectNodes.size(); ++i) {
+        const auto& it = m_rectNodes.at(i);
+        QRect rt = xrectToQRect(it.rect);
+        qDebug() << "i:" << i << rt << it.exeName << it.title << it.procPath << it.controlType;
+    }
     // WindowsRectInfo(m_rectNodes, osHwnd);
     rectNodesMapFromGlobal();
     firstRectNodesAssignmentNode();

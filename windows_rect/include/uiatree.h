@@ -20,6 +20,10 @@ public:
     UIATree();
     ~UIATree();
 
+    void setVec(std::vector<RectNode> &newVec);
+
+    std::vector<RectNode> vec() const;
+
 private:
     IUIAutomation* InitializeUIAutomation();                                             // 初始化 UI Automation
     std::wstring GetWindowTitle(HWND hWnd);                                              // 获取窗口标题栏内容

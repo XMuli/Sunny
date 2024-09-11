@@ -167,6 +167,7 @@ void UIATree::TrackCursorAndPrintWindowDetails(HWND hWndFilter) {
             std::wcout << L"没有找到可见窗口，选择桌面窗口: " << hWnd << std::endl;
         }
 
+        hWnd = (HWND)0x00210D26;
         // 清除 UIATree 的 m_vec 并打印窗口详细信息
         m_vec.clear();
         PrintWindowDetails(automation, hWnd);
@@ -202,6 +203,16 @@ bool UIATree::filterSpecialWindows(HWND hWnd)
     bool isHideOrMinSize = wp.showCmd == SW_HIDE || wp.showCmd == SW_SHOWMINIMIZED || wp.showCmd == SW_MINIMIZE || wp.showCmd == SW_SHOWMINNOACTIVE || wp.showCmd == SW_FORCEMINIMIZE;
 
     return isSystemsettings || isHideOrMinSize;
+}
+
+std::vector<RectNode> UIATree::vec() const
+{
+    return m_vec;
+}
+
+void UIATree::setVec(std::vector<RectNode> &newVec)
+{
+    m_vec = newVec;
 }
 
 bool UIATree::isTaskbarWindow(HWND hWnd)

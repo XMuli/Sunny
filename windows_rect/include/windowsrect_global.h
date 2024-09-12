@@ -20,12 +20,12 @@
 
 struct XRECT
 {
-    long    left;
-    long    top;
-    long    width;
-    long    height;
-    long    right;
-    long    bottom;
+    long    left = 0;
+    long    top = 0;
+    long    width = 0;
+    long    height = 0;
+    long    right = 0;
+    long    bottom = 0;
 };
 
 
@@ -45,11 +45,12 @@ struct RectNode
     std::wstring exeName;
     std::wstring procPath;        // C:\Qt\Tools\QtCreator\bin\qtcreator.exe 和另一种形式 [\Device\HarddiskVolume3\Qt\Tools\QtCreator\bin\qtcreator.exe]
     std::wstring notes;           // 备注
+    std::wstring className;
     int          controlType = -1;
 
-    void* ntHWnd;               // NT OS: HWND
-    unsigned long ntPocessId;   // NT OS: DWORD
-    unsigned long x11HWnd;      // Linux OS; typedef XID Window;
+    void* ntHWnd = nullptr;               // NT OS: HWND
+    unsigned long ntPocessId = 0;   // NT OS: DWORD
+    unsigned long x11HWnd = 0;      // Linux OS; typedef XID Window;
 
     void printf()
     {

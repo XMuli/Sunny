@@ -84,15 +84,29 @@ void Capture::startEnumWindowsRect()
 #endif
 
     // 获取主窗口句柄
-    // enumWindowsRect(m_rectNodes, osHwnd);
-    uiaTree(m_rectNodes, osHwnd);
+    // enumWindowsRect(m_rectNodes, osHwnd); // 传统枚举窗口遍历
+    uiaTree(m_rectNodes, osHwnd);            // uia 遍历
+
+    int i = 0;
+    for (const auto& it : m_rectNodes) {
+        quintptr decimalValue = reinterpret_cast<quintptr>(it.ntHWnd);
+        QString t1 = QString("ntHWnd:[0x%1, %2] ntPocessId:[0x%3, %4]").arg(decimalValue, 0, 16).arg(decimalValue).arg(it.ntPocessId, 0, 16).arg(it.ntPocessId);
+        QString t2 = QString("rect(%1, %2, %3 * %4) relativelyRect(%5, %6, %7 * %8)")
+                        .arg(it.rect.left).arg(it.rect.top).arg(it.rect.width).arg(it.rect.height)
+                        .arg(it.relativelyRect.left).arg(it.relativelyRect.top).arg(it.relativelyRect.width).arg(it.relativelyRect.height);
+        QString t3 = QString("exeName:[%1] title:[%2]").arg(QString::fromStdWString(it.exeName)).arg(QString::fromStdWString(it.title));
+        QString t4 = QString("className:[%1] procPath:[%2]").arg(QString::fromStdWString(it.className)).arg(QString::fromStdWString(it.procPath));
+        QString t5 = QString("controlType:[%1] notes[%2]").arg(it.controlType).arg(QString::fromStdWString(it.notes));
+        qDebug() << "i:" << i++ << Qt::endl << t1 << Qt::endl << t2 << Qt::endl << t3 << Qt::endl
+                 << t4 << Qt::endl << t5 << Qt::endl;
+    }
+
     rectNodesMapFromGlobal();
     firstRectNodesAssignmentNode();
 
     m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
     setGrayCoverPixmap(m_node.absoluteRect);
-
-    update();
+    // update();
 }
 
 ActionType Capture::actionType() const

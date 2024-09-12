@@ -42,16 +42,9 @@ void UIATree::PrintElementDetails(IUIAutomationElement* element)
 
     // 打印详细信息：控件类型和边界矩形
     RectNode node;
-    node.rect.left = rect.left;
-    node.rect.top = rect.top;
-    node.rect.right = rect.right;
-    node.rect.bottom = rect.bottom;
-    node.rect.width = rect.right - rect.left;
-    node.rect.height = rect.bottom - rect.top;
+    getElementInfo(node, nullptr, rect);
     node.controlType = controlType;
-
-    if (node.rect.width > 0 && node.rect.height > 0)
-        m_vec.push_back(node);
+    if (node.rect.width > 0 && node.rect.height > 0) m_vec.push_back(node);
 
     // static int i = 1;
     // std::wcout << L"[" << i++ << L"] 控件类型: " << controlType
@@ -92,27 +85,12 @@ void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
 {
     if (!hWnd) return;
 
-    std::wstring windowTitle = GetWindowTitle(hWnd);
-    // std::wcout << L"窗口标题: " << windowTitle << std::endl;
-
     // 获取窗口边界矩形
     RECT rect;
     DwmGetWindowAttribute(hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, &rect, sizeof(RECT));
-
     RectNode node;
-    node.rect.left = rect.left;
-    node.rect.top = rect.top;
-    node.rect.right = rect.right;
-    node.rect.bottom = rect.bottom;
-    node.rect.width = rect.right - rect.left;
-    node.rect.height = rect.bottom - rect.top;
-
-    if (node.rect.width > 0 && node.rect.height > 0)
-        m_vec.push_back(node);
-
-    // std::wcout << L"rect 边界矩形: (" << rect.left << L"," << rect.top << L","
-    //            << rect.right - rect.left << L" * " << rect.bottom - rect.top
-    //            << L")" << std::endl;
+    getElementInfo(node, hWnd, rect);
+    if (node.rect.width > 0 && node.rect.height > 0) m_vec.push_back(node);
 
     // 从窗口句柄获取根元素
     IUIAutomationElement* rootElement = nullptr;
@@ -227,6 +205,28 @@ void UIATree::sortRectanglesContainingPoint(const POINT &pt)
     std::sort(m_vecSort.begin(), m_vecSort.end(), [this](const RectNode& a, const RectNode& b) {
         return area(a.rect) > area(b.rect);
     });
+}
+
+void UIATree::getElementInfo(RectNode &node, const HWND &hWnd, const RECT &rect)
+{
+    node.rect.left = rect.left;
+    node.rect.top = rect.top;
+    node.rect.right = rect.right;
+    node.rect.bottom = rect.bottom;
+    node.rect.width = rect.right - rect.left;
+    node.rect.height = rect.bottom - rect.top;
+
+    if (!hWnd) return;
+    wchar_t className[MAX_PATH] = L"";
+    GetClassName(hWnd, className, MAX_PATH);
+    node.className = className;
+
+    DWORD ntPocessId;
+    GetWindowThreadProcessId(hWnd, &ntPocessId);
+    node.ntPocessId = ntPocessId;
+    node.procPath = windowPathFromProcessID(ntPocessId);
+    node.exeName  = windowExeName(node.procPath);
+    node.title = GetWindowTitle(hWnd);
 }
 
 std::vector<RectNode> UIATree::vecSort() const

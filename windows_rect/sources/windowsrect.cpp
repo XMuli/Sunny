@@ -49,7 +49,6 @@ bool uiaTree(std::vector<RectNode> &rectNodes, const CrossHwnd &crossHwnd)
 
 #ifdef _WIN32
     uiaTree.TrackCursorAndPrintWindowDetails((HWND)crossHwnd.ntHWnd);
-
     rectNodes.clear();
     rectNodes = uiaTree.vecSort();
 #elif __linux__

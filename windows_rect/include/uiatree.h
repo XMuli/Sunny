@@ -38,6 +38,7 @@ private:
     bool contains(const XRECT& rect, const POINT& pt);
     int area(const XRECT& rect);   // 计算矩形面积
     void sortRectanglesContainingPoint(const POINT& pt);  // 将 m_vec 里面数据择取出来，由大到小排序
+    void getElementInfo(RectNode& node, const HWND& hWnd, const RECT& rect);
 
 private:
     IUIAutomation* m_automation;

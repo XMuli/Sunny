@@ -86,14 +86,6 @@ void Capture::startEnumWindowsRect()
     // 获取主窗口句柄
     // enumWindowsRect(m_rectNodes, osHwnd);
     uiaTree(m_rectNodes, osHwnd);
-    qDebug() << "m_rectNodes.size():" << m_rectNodes.size();
-
-    for (int i = 0; i < m_rectNodes.size(); ++i) {
-        const auto& it = m_rectNodes.at(i);
-        QRect rt = xrectToQRect(it.rect);
-        qDebug() << "i:" << i << rt << it.exeName << it.title << it.procPath << it.controlType;
-    }
-    // WindowsRectInfo(m_rectNodes, osHwnd);
     rectNodesMapFromGlobal();
     firstRectNodesAssignmentNode();
 
@@ -1108,7 +1100,7 @@ void Capture::addGraphicsShapeItem()
     m_item->setZValue(z++);      //叠放顺序号
     m_scene->addItem(m_item);
     m_item->update();
-    qDebug() << "--------1------>" << m_scene->items().size() << m_scene->items().size() -1 << m_paintNode.pen;
+    // qDebug() << "--------1------>" << m_scene->items().size() << m_scene->items().size() -1 << m_paintNode.pen;
 
 }
 
@@ -1407,10 +1399,10 @@ void Capture::rectNodesMapFromGlobal()
     for (auto& it : m_rectNodes) {
         const auto& rect = xrectToQRect(it.rect);
         const auto& topLeft = mapFromGlobal(rect.topLeft());
-        it.relativelyRect.left = topLeft.x();// / dpr;
-        it.relativelyRect.top = topLeft.y();// / dpr;
-        it.relativelyRect.right = (topLeft.x() + rect.width());// / dpr;
-        it.relativelyRect.bottom = (topLeft.y() + rect.height());// / dpr;
+        it.relativelyRect.left = topLeft.x() / dpr;
+        it.relativelyRect.top = topLeft.y() / dpr;
+        it.relativelyRect.right = (topLeft.x() + rect.width()) / dpr;
+        it.relativelyRect.bottom = (topLeft.y() + rect.height()) / dpr;
     }
 }
 

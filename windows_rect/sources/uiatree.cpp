@@ -53,17 +53,17 @@ void UIATree::PrintElementDetails(IUIAutomationElement* element)
     if (node.rect.width > 0 && node.rect.height > 0)
         m_vec.push_back(node);
 
-    static int i = 1;
-    std::wcout << L"[" << i++ << L"] 控件类型: " << controlType
-               << L", 控件边界矩形: (" << rect.left << L", "
-               << rect.top << L", " << rect.right - rect.left << L" * "
-               << rect.bottom - rect.top << L")" << std::endl;
+    // static int i = 1;
+    // std::wcout << L"[" << i++ << L"] 控件类型: " << controlType
+    //            << L", 控件边界矩形: (" << rect.left << L", "
+    //            << rect.top << L", " << rect.right - rect.left << L" * "
+    //            << rect.bottom - rect.top << L")" << std::endl;
 }
 
 // 递归打印元素的子元素
 void UIATree::PrintChildElements(IUIAutomation* automation, IUIAutomationElement* element)
 {
-    std::wcout << L"打印窗口子控件元素:" << std::endl;
+    // std::wcout << L"打印窗口子控件元素:" << std::endl;
     if (!automation || !element) return;
 
     // 创建树遍历器
@@ -93,7 +93,7 @@ void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
     if (!hWnd) return;
 
     std::wstring windowTitle = GetWindowTitle(hWnd);
-    std::wcout << L"窗口标题: " << windowTitle << std::endl;
+    // std::wcout << L"窗口标题: " << windowTitle << std::endl;
 
     // 获取窗口边界矩形
     RECT rect;
@@ -110,15 +110,15 @@ void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
     if (node.rect.width > 0 && node.rect.height > 0)
         m_vec.push_back(node);
 
-    std::wcout << L"rect 边界矩形: (" << rect.left << L"," << rect.top << L","
-               << rect.right - rect.left << L" * " << rect.bottom - rect.top
-               << L")" << std::endl;
+    // std::wcout << L"rect 边界矩形: (" << rect.left << L"," << rect.top << L","
+    //            << rect.right - rect.left << L" * " << rect.bottom - rect.top
+    //            << L")" << std::endl;
 
     // 从窗口句柄获取根元素
     IUIAutomationElement* rootElement = nullptr;
     HRESULT hr = automation->ElementFromHandle(hWnd, &rootElement);
     if (FAILED(hr) || !rootElement) {
-        std::wcout << L"无法从窗口句柄获取 UI 元素。" << std::endl;
+        // std::wcout << L"无法从窗口句柄获取 UI 元素。" << std::endl;
         return;
     }
 
@@ -128,9 +128,7 @@ void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
 }
 
 void UIATree::TrackCursorAndPrintWindowDetails(HWND hWndFilter) {
-    // 步骤 1：初始化 UI Automation
-    IUIAutomation* automation = InitializeUIAutomation();
-    if (!automation) return;
+    if (!m_automation) return;
     static POINT prevPt = { 0 };  // 存储先前的光标位置
     POINT pt;
     GetCursorPos(&pt);
@@ -165,18 +163,15 @@ void UIATree::TrackCursorAndPrintWindowDetails(HWND hWndFilter) {
         // 如果没有找到符合要求的窗口，则选择桌面窗口
         if (!hWnd) {
             hWnd = desktopHWnd;
-            std::wcout << L"没有找到可见窗口，选择桌面窗口: " << hWnd << std::endl;
+            // std::wcout << L"没有找到可见窗口，选择桌面窗口: " << hWnd << std::endl;
         }
 
-        // hWnd = (HWND)0x00270988;
         // 清除 UIATree 的 m_vec 并打印窗口详细信息
         m_vec.clear();
-        PrintWindowDetails(automation, hWnd);
+        PrintWindowDetails(m_automation, hWnd);
     }
 
     sortRectanglesContainingPoint(pt);
-    automation->Release();
-    CoUninitialize();
 }
 
 bool UIATree::filterSpecialWindows(HWND hWnd)
@@ -197,7 +192,7 @@ bool UIATree::filterSpecialWindows(HWND hWnd)
     std::wstring exeName = windowExeName(procPath);
 
     std::wstring windowTitle = GetWindowTitle(hWnd);
-    std::wcout << L"窗口标题: " << windowTitle << std::endl;
+    // std::wcout << L"窗口标题: " << windowTitle << std::endl;
 
     WINDOWPLACEMENT wp;
     wp.length = sizeof(WINDOWPLACEMENT);
@@ -244,11 +239,6 @@ std::vector<RectNode> UIATree::vec() const
     return m_vec;
 }
 
-void UIATree::setVec(std::vector<RectNode> &newVec)
-{
-    m_vec = newVec;
-}
-
 bool UIATree::isTaskbarWindow(HWND hWnd)
 {
     LONG_PTR style = GetWindowLongPtr(hWnd, GWL_EXSTYLE);
@@ -292,11 +282,18 @@ std::wstring UIATree::windowExeName(std::wstring path)
 }
 
 UIATree::UIATree()
+    : m_automation(nullptr)
 {
+    // 步骤 1：初始化 UI Automation
     m_vec.clear();
+    m_vecSort.clear();
+    m_automation = InitializeUIAutomation();
 }
 
 UIATree::~UIATree()
 {
     m_vec.clear();
+    m_vecSort.clear();
+    if (m_automation) m_automation->Release();
+    CoUninitialize();
 }

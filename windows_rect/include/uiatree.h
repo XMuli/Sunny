@@ -19,11 +19,7 @@ public:
     void TrackCursorAndPrintWindowDetails(HWND hWndFilter);                              // 总的调用上面函数
     UIATree();
     ~UIATree();
-
-    void setVec(std::vector<RectNode> &newVec);
-
     std::vector<RectNode> vec() const;
-
     std::vector<RectNode> vecSort() const;
 
 private:
@@ -43,8 +39,8 @@ private:
     int area(const XRECT& rect);   // 计算矩形面积
     void sortRectanglesContainingPoint(const POINT& pt);  // 将 m_vec 里面数据择取出来，由大到小排序
 
-
 private:
+    IUIAutomation* m_automation;
     std::vector<RectNode> m_vec;
     std::vector<RectNode> m_vecSort;
 };

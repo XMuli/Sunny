@@ -52,7 +52,6 @@ bool uiaTree(std::vector<RectNode> &rectNodes, const CrossHwnd &crossHwnd)
 
     rectNodes.clear();
     rectNodes = uiaTree.vecSort();
-    // MessageBox(nullptr, std::to_wstring(rectNodes.size()).c_str(), L"Information", MB_OK);
 #elif __linux__
 #elif __APPLE__ || __MACH__
 #endif

@@ -53,10 +53,9 @@ void UIATree::PrintElementDetails(IUIAutomationElement* element)
     //            << rect.bottom - rect.top << L")" << std::endl;
 }
 
-// 递归打印元素的子元素
-void UIATree::PrintChildElements(IUIAutomation* automation, IUIAutomationElement* element)
+// 递归打印元素的子元素，只有当元素的矩形包含当前点时才进行处理
+void UIATree::PrintChildElements(IUIAutomation *automation, IUIAutomationElement *element, const POINT &pt)
 {
-    // std::wcout << L"打印窗口子控件元素:" << std::endl;
     if (!automation || !element) return;
 
     // 创建树遍历器
@@ -66,12 +65,24 @@ void UIATree::PrintChildElements(IUIAutomation* automation, IUIAutomationElement
     if (treeWalker) {
         IUIAutomationElement* child = nullptr;
         treeWalker->GetFirstChildElement(element, &child);
+
         while (child) {
-            PrintElementDetails(child);
+            // 获取当前子元素的边界矩形
+            RECT boundingRect;
+            HRESULT hr = child->get_CurrentBoundingRectangle(&boundingRect);
+            if (SUCCEEDED(hr)) {
+                // 检查点是否在元素的矩形内
+                if (pt.x >= boundingRect.left && pt.x <= boundingRect.right &&
+                    pt.y >= boundingRect.top && pt.y <= boundingRect.bottom) {
+                    // 点在当前子元素的矩形内，打印元素详情
+                    PrintElementDetails(child);
 
-            // 递归打印当前子元素的子元素
-            PrintChildElements(automation, child);
+                    // 递归打印当前子元素的子元素
+                    PrintChildElements(automation, child, pt);
+                }
+            }
 
+            // 获取下一个兄弟元素
             IUIAutomationElement* next = nullptr;
             treeWalker->GetNextSiblingElement(child, &next);
             child->Release();
@@ -81,7 +92,7 @@ void UIATree::PrintChildElements(IUIAutomation* automation, IUIAutomationElement
     }
 }
 
-void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
+void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd, const POINT& pt)
 {
     if (!hWnd) return;
 
@@ -92,6 +103,13 @@ void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
     getElementInfo(node, hWnd, rect);
     if (node.rect.width > 0 && node.rect.height > 0) m_vec.push_back(node);
 
+    WINDOWPLACEMENT wp;
+    wp.length = sizeof(WINDOWPLACEMENT);
+    GetWindowPlacement(hWnd, &wp);
+    bool isHideOrMinSize = wp.showCmd == SW_HIDE || wp.showCmd == SW_SHOWMINIMIZED || wp.showCmd == SW_MINIMIZE || wp.showCmd == SW_SHOWMINNOACTIVE || wp.showCmd == SW_FORCEMINIMIZE;
+    if (isHideOrMinSize || !IsWindowVisible(hWnd) || IsIconic(hWnd))  // 过滤，增加遍历里的速度
+        return;
+
     // 从窗口句柄获取根元素
     IUIAutomationElement* rootElement = nullptr;
     HRESULT hr = automation->ElementFromHandle(hWnd, &rootElement);
@@ -101,7 +119,7 @@ void UIATree::PrintWindowDetails(IUIAutomation* automation, HWND hWnd)
     }
 
     // 打印子元素信息
-    PrintChildElements(automation, rootElement);
+    PrintChildElements(automation, rootElement, pt);
     rootElement->Release();
 }
 
@@ -146,7 +164,7 @@ void UIATree::TrackCursorAndPrintWindowDetails(HWND hWndFilter) {
 
         // 清除 UIATree 的 m_vec 并打印窗口详细信息
         m_vec.clear();
-        PrintWindowDetails(m_automation, hWnd);
+        PrintWindowDetails(m_automation, hWnd, pt);
     }
 
     sortRectanglesContainingPoint(pt);

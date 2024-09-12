@@ -26,8 +26,8 @@ private:
     IUIAutomation* InitializeUIAutomation();                                             // 初始化 UI Automation
     std::wstring GetWindowTitle(HWND hWnd);                                              // 获取窗口标题栏内容
     void PrintElementDetails(IUIAutomationElement* element);                             // 打印元素的详细信息
-    void PrintChildElements(IUIAutomation* automation, IUIAutomationElement* element);   // 递归打印元素的子元素
-    void PrintWindowDetails(IUIAutomation* automation, HWND hWnd);                       // 打印窗口的详细信息
+    void PrintChildElements(IUIAutomation* automation, IUIAutomationElement* element, const POINT& pt); // 递归打印元素的子元素
+    void PrintWindowDetails(IUIAutomation* automation, HWND hWnd, const POINT& pt);                       // 打印窗口的详细信息
 
     // 部分需要过滤的
     std::wstring windowExeName(std::wstring path);

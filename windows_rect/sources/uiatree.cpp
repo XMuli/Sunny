@@ -1,5 +1,6 @@
 #include "uiatree.h"
 #include <psapi.h>
+#include <algorithm>  // 包含 std::sort
 #include <iostream>
 
 IUIAutomation* UIATree::InitializeUIAutomation()
@@ -167,12 +168,13 @@ void UIATree::TrackCursorAndPrintWindowDetails(HWND hWndFilter) {
             std::wcout << L"没有找到可见窗口，选择桌面窗口: " << hWnd << std::endl;
         }
 
-        hWnd = (HWND)0x00210D26;
+        // hWnd = (HWND)0x00270988;
         // 清除 UIATree 的 m_vec 并打印窗口详细信息
         m_vec.clear();
         PrintWindowDetails(automation, hWnd);
     }
 
+    sortRectanglesContainingPoint(pt);
     automation->Release();
     CoUninitialize();
 }
@@ -203,6 +205,38 @@ bool UIATree::filterSpecialWindows(HWND hWnd)
     bool isHideOrMinSize = wp.showCmd == SW_HIDE || wp.showCmd == SW_SHOWMINIMIZED || wp.showCmd == SW_MINIMIZE || wp.showCmd == SW_SHOWMINNOACTIVE || wp.showCmd == SW_FORCEMINIMIZE;
 
     return isSystemsettings || isHideOrMinSize;
+}
+
+bool UIATree::contains(const XRECT &rect, const POINT &pt)
+{
+    return pt.x >= rect.left && pt.x <= rect.right && pt.y >= rect.top && pt.y <= rect.bottom;
+}
+
+int UIATree::area(const XRECT &rect)
+{
+    return (rect.right - rect.left) * (rect.bottom - rect.top);
+}
+
+void UIATree::sortRectanglesContainingPoint(const POINT &pt)
+{
+    // 清空 m_vecSort
+    UIATree::m_vecSort.clear();
+
+    // 1. 筛选包含点 pt 的矩形
+    for (const auto& node : m_vec) {
+        if (contains(node.rect, pt))
+            m_vecSort.push_back(node);
+    }
+
+    // 2. 按照面积从大到小排序
+    std::sort(m_vecSort.begin(), m_vecSort.end(), [this](const RectNode& a, const RectNode& b) {
+        return area(a.rect) > area(b.rect);
+    });
+}
+
+std::vector<RectNode> UIATree::vecSort() const
+{
+    return m_vecSort;
 }
 
 std::vector<RectNode> UIATree::vec() const

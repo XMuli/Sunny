@@ -1407,10 +1407,10 @@ void Capture::rectNodesMapFromGlobal()
     for (auto& it : m_rectNodes) {
         const auto& rect = xrectToQRect(it.rect);
         const auto& topLeft = mapFromGlobal(rect.topLeft());
-        it.relativelyRect.left = topLeft.x() / dpr;
-        it.relativelyRect.top = topLeft.y() / dpr;
-        it.relativelyRect.right = (topLeft.x() + rect.width()) / dpr;
-        it.relativelyRect.bottom = (topLeft.y() + rect.height()) / dpr;
+        it.relativelyRect.left = topLeft.x();// / dpr;
+        it.relativelyRect.top = topLeft.y();// / dpr;
+        it.relativelyRect.right = (topLeft.x() + rect.width());// / dpr;
+        it.relativelyRect.bottom = (topLeft.y() + rect.height());// / dpr;
     }
 }
 
@@ -1419,7 +1419,7 @@ void Capture::firstRectNodesAssignmentNode()
     if (m_rectNodes.size() == 0) return;
 
     int level = 0;
-    const bool& bTopLevel = CJ_GET("general.auto_detection_windows_rect_top_level").get<bool>();
+    const bool& bTopLevel =  CJ_GET("general.auto_detection_windows_rect_top_level").get<bool>();
 #ifdef Q_OS_WIN
     level = bTopLevel ? 0 : m_rectNodes.size() - 1;
 #elif defined(Q_OS_LINUX)

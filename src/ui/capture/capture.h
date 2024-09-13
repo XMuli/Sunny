@@ -122,6 +122,7 @@ private:
     ZGraphicsView*                m_view;
     QGraphicsScene*               m_scene;
     QGraphicsPathItem*            m_garyItem;
+    QGraphicsPathItem*            m_borderItem;
     QAbstractGraphicsShapeItem*   m_item;               // press-创建新的 item； move-更改其尺寸和大小； release-添加进 scene
     QPointer<ToolBar>             m_bar;
     QPointer<ColorLens>           m_colorLens;          // 取色器+放大镜

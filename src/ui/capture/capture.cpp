@@ -39,6 +39,7 @@ Capture::Capture(QWidget *parent)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
     , m_garyItem(nullptr)
+    , m_borderItem(nullptr)
     , m_item(nullptr)
     , m_bar(new ToolBar(this))
     , m_colorLens(new ColorLens(this))
@@ -963,24 +964,23 @@ void Capture::setDrawSunnyBorder()
     const QRectF rt = property("pick_rect").toRect();
     if (rt.isEmpty()) return;
 
-    static QGraphicsPathItem* item = nullptr;
-
-    if (!item) {
-        item  = new QGraphicsPathItem();
-        setProperty("sunny_border", QVariant::fromValue(static_cast<void*>(item)));
-        item->setZValue(m_garyItem->zValue() + 1);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
-        item->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
-        item->setBrush(Qt::NoBrush);
-        m_scene->addItem(item);
-        const QColor& color = QColor(CJ_GET_QSTR("interface.border_and_crosshair.border.color"));
-        const int& width = CJ_GET("interface.border_and_crosshair.border.width").get<int>();
-        item->setPen(QPen(color, width));
+    if (!m_borderItem) {
+        m_borderItem  = new QGraphicsPathItem();
+        // setProperty("sunny_border", QVariant::fromValue(static_cast<void*>(item)));
+        m_borderItem->setZValue(m_garyItem->zValue() + 1);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
+        m_borderItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
+        m_borderItem->setBrush(Qt::NoBrush);
+        m_scene->addItem(m_borderItem);
     }
+    const QColor& color = QColor(CJ_GET_QSTR("interface.border_and_crosshair.border.color"));
+    const int& width = CJ_GET("interface.border_and_crosshair.border.width").get<int>();
+    m_borderItem->setPen(QPen(color, width));
 
     QPainterPath path;
     path.clear();
-    path.addRect(rt);
-    item->setPath(path);
+    const int margin = width / 2;
+    path.addRect(rt.adjusted(-margin - 1, -margin - 1, margin, margin));
+    m_borderItem->setPath(path);
 }
 
 void Capture::setAutoDisableUndoAndRedo()
@@ -989,8 +989,6 @@ void Capture::setAutoDisableUndoAndRedo()
     const bool bRedoDisable = m_undo.size() > 0 ? false : true;
     emit sigAutoDisableUndoAndRedo(bUndoDisable, bRedoDisable);
 }
-
-
 
 void Capture::onScrollCapture()
 {
@@ -1514,15 +1512,7 @@ void Capture::preDestruction()
     if (m_rectNodes.size()) m_rectNodes.clear();
     m_mainScrn = nullptr;
     if (!m_origPix.isNull()) m_origPix = QPixmap();
-
-    QGraphicsPathItem* item = static_cast<QGraphicsPathItem*>(property("sunny_border").value<void*>());
-    if (item) {
-        m_scene->removeItem(item);  // 从场景中移除
-        // delete item; 怀疑会泄露，但是解开注释会崩溃；
-        item = nullptr;
-        setProperty("sunny_border", QVariant::fromValue(static_cast<void*>(nullptr)));  // 更新属性为 nullptr
-    }
-
+    if (m_borderItem) m_borderItem = nullptr;
 
     CJ.onSyncToFile();
     // if (!m_mosaicPix.isNull()) m_mosaicPix = QPixmap();

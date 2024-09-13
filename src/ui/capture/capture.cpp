@@ -123,7 +123,7 @@ ActionType Capture::actionType() const
 void Capture::onMousePressEvent(QMouseEvent *e)
 {
     // qInfo() << "------onMousePressEvent()";
-    if (e->button() != Qt::LeftButton) return;
+    dealMouseButton(e);
     dealMousePress(e);
     updateView(e);
 }
@@ -131,7 +131,7 @@ void Capture::onMousePressEvent(QMouseEvent *e)
 void Capture::onMouseReleaseEvent(QMouseEvent *e)
 {
     // qInfo() << "------onMouseReleaseEvent()";
-    if (e->button() != Qt::LeftButton) return;
+    dealMouseButton(e);
     dealMouseRelease(e);
     showCustomWidget(m_bar);
     updateView(e);
@@ -140,10 +140,21 @@ void Capture::onMouseReleaseEvent(QMouseEvent *e)
 void Capture::onMouseMoveEvent(QMouseEvent *e)
 {
     // qInfo() << "------onMouseMoveEvent()";
+    dealMouseButton(e);
     dealMouseMove(e);
     showCustomWidget(m_bar);
     setColorLensVisible();
     updateView(e);
+}
+
+void Capture::onMouseDoubleClickEvent(QMouseEvent *e)
+{
+    if (e->button() == Qt::LeftButton) {
+        onCopy();
+    } else if (e->button() == Qt::RightButton) {
+    } else if (e->button() == Qt::MiddleButton) {
+    }
+
 }
 
 void Capture::onKeyReleaseEvent(QKeyEvent *e)
@@ -160,6 +171,14 @@ void Capture::onKeyReleaseEvent(QKeyEvent *e)
         e->accept();
         // hide() 和 close() 区别: https://stackoverflow.com/questions/39407564
         // 销毁再不会有问题,由单例改写为 new 形式了。排查：1. tray 有关，改用 qpushbutton 和 close即可； 2.单例有关，该市建议修改为 new 指针的比较合适
+    } else if (e->key() == Qt::Key_Tab) {
+        const bool& bMinLevelDepth = CJ_GET("general.auto_detection_windows_rect_top_level");
+        CJ_SET("general.auto_detection_windows_rect_top_level", !bMinLevelDepth);
+        firstRectNodesAssignmentNode();
+
+        // bug: tab 会导致焦点转移, 若是松开，则按钮也会有问题
+        // e->ignore();
+        // return;
     }
 
     adjustPickedRect(e);
@@ -367,6 +386,16 @@ void Capture::onBottomBarOther(const BottomBarOtherData &da)
         text->setTextFont(m_paintNode.font);
         text->setTextCharFormat(m_paintNode.textStyles);
         text->setTextColor(m_paintNode.pen.color());
+    }
+}
+
+// 鼠标响应左键，中按，右键
+void Capture::dealMouseButton(QMouseEvent *e)
+{
+    if (e->button() == Qt::LeftButton) {
+    } else if (e->button() == Qt::RightButton) {
+        if (m_actType == ActionType::AT_wait)
+            close();
     }
 }
 
@@ -835,6 +864,7 @@ void Capture::initConnect()
     connect(m_view, &ZGraphicsView::sigMousePress, this, &Capture::onMousePressEvent);
     connect(m_view, &ZGraphicsView::sigMouseRelease, this, &Capture::onMouseReleaseEvent);
     connect(m_view, &ZGraphicsView::sigMouseMove, this, &Capture::onMouseMoveEvent);
+    connect(m_view, &ZGraphicsView::sigMouseDoubleClickEvent, this, &Capture::onMouseDoubleClickEvent);
     connect(m_view, &ZGraphicsView::sigKeyRelease, this, &Capture::onKeyReleaseEvent);
     connect(m_view, &ZGraphicsView::sigWheel, this, &Capture::onWheelEvent);
     connect(m_view, &ZGraphicsView::sigClose, this, &Capture::onCloseEvent);

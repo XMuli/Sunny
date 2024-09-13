@@ -56,6 +56,7 @@ private slots:
     void onMousePressEvent(QMouseEvent *e);     // 实际的此函数的重载鼠标相关
     void onMouseReleaseEvent(QMouseEvent *e);
     void onMouseMoveEvent(QMouseEvent *e);
+    void onMouseDoubleClickEvent(QMouseEvent *e);
     void onKeyReleaseEvent(QKeyEvent *e);
     void onWheelEvent(QWheelEvent *e);
     void onCloseEvent(QCloseEvent *e);
@@ -65,6 +66,7 @@ private slots:
     void onBottomBarOther(const BottomBarOtherData& da);
 
 private:
+    void dealMouseButton(QMouseEvent *e);
     void dealMousePress(QMouseEvent *e);
     void dealMouseRelease(QMouseEvent *e);
     void dealMouseMove(QMouseEvent *e);

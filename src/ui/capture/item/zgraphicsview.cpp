@@ -25,6 +25,11 @@ void ZGraphicsView::mouseMoveEvent(QMouseEvent *e)
     QGraphicsView::mouseMoveEvent(e);
 }
 
+void ZGraphicsView::mouseDoubleClickEvent(QMouseEvent *e)
+{
+    emit sigMouseDoubleClickEvent(e);
+}
+
 void ZGraphicsView::keyPressEvent(QKeyEvent *e)
 {
     QGraphicsView::keyPressEvent(e);

@@ -20,6 +20,7 @@ protected:
     void mousePressEvent(QMouseEvent *e) override;
     void mouseReleaseEvent(QMouseEvent *e) override;
     void mouseMoveEvent(QMouseEvent *e) override;
+    void mouseDoubleClickEvent(QMouseEvent *e) override;
     void keyPressEvent(QKeyEvent *e) override;
     void keyReleaseEvent(QKeyEvent *e) override;
     void wheelEvent(QWheelEvent *e) override;
@@ -29,6 +30,7 @@ signals:
     void sigMousePress(QMouseEvent *e);
     void sigMouseRelease(QMouseEvent *e);
     void sigMouseMove(QMouseEvent *e);
+    void sigMouseDoubleClickEvent(QMouseEvent *e);
     void sigKeyRelease(QKeyEvent *e);
     void sigWheel(QWheelEvent *e);
     void sigClose(QCloseEvent *e);

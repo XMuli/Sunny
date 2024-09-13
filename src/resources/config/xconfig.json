@@ -13,7 +13,7 @@
         "border_and_crosshair": {
             "border": {
                 "color": "#0081FF",
-                "width": 1
+                "width": 2
             },
             "crosshair": {
                 "color": "#0081FF",

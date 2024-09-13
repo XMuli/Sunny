@@ -42,9 +42,7 @@ public:
     void startEnumWindowsRect();  // 自动捕捉遍历所有窗口
     ActionType actionType() const;
     QPixmap origPixCopy(const QRect &rect);
-
     PaintNode paintNode() const;
-
     void autoSerialIncrease();
 
 signals:
@@ -75,7 +73,6 @@ private:
 
     QString imageSavePath(const ImageSaveType& types);
     bool imageSave(const QString& path, const bool& bClose = true);
-
     void imageQuickSave();
 
 protected:
@@ -86,6 +83,7 @@ private:
     void initConnect();
     void setWindowsSize();
     void setGrayCoverPixmap(const QRectF rt = QRectF());
+    void setDrawSunnyBorder();
     void setAutoDisableUndoAndRedo();
 
     void onScrollCapture();   // 滚动

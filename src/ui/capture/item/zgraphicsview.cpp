@@ -4,7 +4,7 @@
 ZGraphicsView::ZGraphicsView(QWidget *parent)
 {
     setFrameShape(QFrame::NoFrame); // fix: 按下方向键盘和鼠标滚动滑动，照成 1px 抖动
-    setFocusPolicy(Qt::StrongFocus);  // 设置强焦点策略，确保捕获所有按键事件，包括 Tab 键
+    // setFocusPolicy(Qt::StrongFocus);  // 设置强焦点策略，确保捕获所有按键事件，包括 Tab 键
 }
 
 void ZGraphicsView::mousePressEvent(QMouseEvent *e)

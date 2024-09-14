@@ -4,6 +4,7 @@
 
 ZGraphicsView::ZGraphicsView(QWidget *parent)
 {
+    setFrameShape(QFrame::NoFrame);
 }
 
 void ZGraphicsView::mousePressEvent(QMouseEvent *e)

@@ -77,6 +77,7 @@ private:
 
 protected:
     void resizeEvent(QResizeEvent *e) override;
+    void keyReleaseEvent(QKeyEvent *e) override;
 
 private:
     void initUI();
@@ -136,7 +137,7 @@ private:
 
     bool                          m_bFistUse;           // true-已经按下; false-还没有按过 是否按下过第一次
     bool                          m_bAutoDetectRect;    // 是否自动监测矩形
-    MyOrientationType               m_stretchPickedRectOrieType;
+    MyOrientationType             m_stretchPickedRectOrieType;
     std::vector<RectNode>         m_rectNodes;
     ActionType                    m_actType;            // 当前的操作状态
     Node                          m_node;               // 一次操作的集合

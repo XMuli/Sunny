@@ -177,17 +177,16 @@ void Capture::onKeyReleaseEvent(QKeyEvent *e)
         // hide() 和 close() 区别: https://stackoverflow.com/questions/39407564
         // 销毁再不会有问题,由单例改写为 new 形式了。排查：1. tray 有关，改用 qpushbutton 和 close即可； 2.单例有关，该市建议修改为 new 指针的比较合适
     } else if (e->key() == Qt::Key_Tab) {
-        const bool& bMinLevelDepth = CJ_GET("general.auto_detection_windows_rect_top_level");
-        CJ_SET("general.auto_detection_windows_rect_top_level", !bMinLevelDepth);
-        firstRectNodesAssignmentNode();
-
+        // const bool& bMinLevelDepth = CJ_GET("general.auto_detection_windows_rect_top_level");
+        // CJ_SET("general.auto_detection_windows_rect_top_level", !bMinLevelDepth);
+        // firstRectNodesAssignmentNode();
         // bug: tab 会导致焦点转移, 若是松开，则按钮也会有问题
         // e->ignore();
-        // return;
+        return;
     }
 
     adjustPickedRect(e);
-    // QWidget::keyReleaseEvent(e);
+    QWidget::keyReleaseEvent(e);
 }
 
 void Capture::onWheelEvent(QWheelEvent *e)
@@ -775,6 +774,23 @@ void Capture::resizeEvent(QResizeEvent *e)
     QWidget::resizeEvent(e);    // 调用基类的 resizeEvent，以确保正常的窗口大小调整
 }
 
+void Capture::keyReleaseEvent(QKeyEvent *e)
+{
+    qInfo() << "------keyReleaseEvent()" << e->key();
+    if (e->key() == Qt::Key_Escape) {
+        close();
+    } else if (e->key() == Qt::Key_Tab) { // 阻止 Tab 键的默认焦点切换行为
+        const bool& bMinLevelDepth = CJ_GET("general.auto_detection_windows_rect_top_level");
+        CJ_SET("general.auto_detection_windows_rect_top_level", !bMinLevelDepth);
+        firstRectNodesAssignmentNode();
+
+        // e->ignore();
+        // return;
+    }
+
+    QWidget::keyReleaseEvent(e);
+}
+
 void Capture::initUI()
 {
     setAttribute(Qt::WA_DeleteOnClose, true);
@@ -842,7 +858,8 @@ void Capture::initUI()
      *  QGraphicsRectItem* rectItem = new QGraphicsRectItem(); m_scene->addItem(rectItem);*/
     // QGraphicsProxyWidget* proxy = m_scene->addWidget(logDlg);
     // proxy->setZValue(10);  // Ensure it's above other items
-    QWidget* logDlg = new QWidget(this);
+    QWidget* logDlg = new QWidget(nullptr);
+    // logDlg->setFocusPolicy(Qt::NoFocus);
     ui_logDlg->setupUi(logDlg);
     // logDlg->setWindowOpacity(0.8);
     logDlg->setAttribute(Qt::WA_TranslucentBackground, true);                    // 设置窗口为半透明，背景为透明色

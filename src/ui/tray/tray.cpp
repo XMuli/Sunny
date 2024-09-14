@@ -32,13 +32,14 @@ void Tray::capture(const HotKeyType &type)
     } else if (type == HotKeyType::HKT_scroll_capture) {
         qDebug() << "capture() HKT_scroll_capture  3";
     } else if (type == HotKeyType::HKT_extract_text_capture) {
+        COMM.onExtractText();
         qDebug() << "capture() HKT_extract_text_capture  4";
     } else if (type == HotKeyType::HKT_open_extract_text) {
         qDebug() << "capture() HKT_open_extract_text  5";
     }
 
-
-    if(m_capture && !m_capture->isActiveWindow()) m_capture->activateWindow();
+    if (!m_capture) return;
+    if (!m_capture->isActiveWindow()) m_capture->activateWindow();
     if (m_capture->actionType() == ActionType::AT_picking_detection_windows_rect)
         m_capture->startEnumWindowsRect();
 

@@ -199,7 +199,7 @@ void Communication::onExtractText()
 {
     if (!m_ocrUI) m_ocrUI = new OcrUI();
     m_ocrUI->show();
-    m_ocrUI->isActiveWindow();
+    m_ocrUI->activateWindow();
 }
 
 

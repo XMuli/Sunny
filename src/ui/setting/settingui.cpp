@@ -85,7 +85,6 @@ void SettingUI::initUI()
     initSubUpdateUI();
     initSubAboutUI();
 
-    ui_sub_interface->gb_border_crosshair->hide();
     ui->tabWidget->tabBar()->setTabVisible(2, false);  // 仅隐藏标签页
     ui_sub_shortcut->resetDlg->hide();
 
@@ -146,6 +145,12 @@ void SettingUI::initSubInterfaceUI()
 
     connect(w->cbb_tray_icon, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onTrayIconCurrentIndexChanged);
     connect(w->horColorPicker, &ColorPicker::sigPickedColor, this, &SettingUI::onThemeColorChanged);
+
+    connect(w->cbb_border_color, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onBorderColor);
+    connect(w->sb_border_color, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onBorderWidth);
+    connect(w->cbb_crosshair_color, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCrosshairColor);
+    connect(w->sb_crosshair_color, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onCrosshairWidth);
+    connect(w->cb_show_crosshair, &QCheckBox::toggled, this, &SettingUI::onCrosshairVisable);
 
     connect(w->cbb_magnifier_color_value, QOverload<const QString &>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onMagnifierColorCalueChanged);
     connect(w->cb_no_sharp, &QCheckBox::toggled, this, &SettingUI::onNoSharp);
@@ -469,6 +474,33 @@ void SettingUI::onThemeColorChanged(const QColor &color)
     CJ_SET("interface.display.theme_color", color.name().toStdString());
 }
 
+void SettingUI::onBorderColor(int index)
+{
+    const QString& text = ui_sub_interface->cbb_border_color->currentData().toString();
+    CJ_SET("interface.border_and_crosshair.border.color", text.toStdString());
+}
+
+void SettingUI::onBorderWidth(int arg1)
+{
+    CJ_SET("interface.border_and_crosshair.border.width", arg1);
+}
+
+void SettingUI::onCrosshairColor(int index)
+{
+    const QString& text = ui_sub_interface->cbb_crosshair_color->currentData().toString();
+    CJ_SET("interface.border_and_crosshair.crosshair.color", text.toStdString());
+}
+
+void SettingUI::onCrosshairWidth(int arg1)
+{
+    CJ_SET("interface.border_and_crosshair.crosshair.width", arg1);
+}
+
+void SettingUI::onCrosshairVisable(bool checked)
+{
+    CJ_SET("interface.border_and_crosshair.crosshair.show", checked);
+}
+
 void SettingUI::onMagnifierColorCalueChanged(const QString &arg1)
 {
     CJ_SET("interface.magnifier.color_value", arg1.toStdString());
@@ -752,3 +784,4 @@ void SettingUI::on_tabWidget_currentChanged(int index)
         setFixedSize(size());
     });
 }
+

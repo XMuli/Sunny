@@ -34,6 +34,12 @@ private slots:
     void onTrayIconCurrentIndexChanged(int index);
     void onThemeColorChanged(const QColor& color);
 
+    void onBorderColor(int index);
+    void onBorderWidth(int arg1);
+    void onCrosshairColor(int index);
+    void onCrosshairWidth(int arg1);
+    void onCrosshairVisable(bool checked);
+
     void onMagnifierColorCalueChanged(const QString &arg1);
     void onNoSharp(bool checked);
     void onUppercaseHex(bool checked);

@@ -40,6 +40,7 @@ Capture::Capture(QWidget *parent)
     , m_scene(new QGraphicsScene(this))
     , m_garyItem(nullptr)
     , m_borderItem(nullptr)
+    , m_crosshairItem(nullptr)
     , m_item(nullptr)
     , m_bar(new ToolBar(this))
     , m_colorLens(new ColorLens(this))
@@ -126,6 +127,7 @@ void Capture::onMousePressEvent(QMouseEvent *e)
     // qInfo() << "------onMousePressEvent()";
     dealMouseButton(e);
     dealMousePress(e);
+    setDrawCrosshair();
     updateView(e);
 }
 
@@ -135,6 +137,7 @@ void Capture::onMouseReleaseEvent(QMouseEvent *e)
     dealMouseButton(e);
     dealMouseRelease(e);
     showCustomWidget(m_bar);
+    setDrawCrosshair();
     updateView(e);
 }
 
@@ -145,6 +148,7 @@ void Capture::onMouseMoveEvent(QMouseEvent *e)
     dealMouseMove(e);
     showCustomWidget(m_bar);
     setColorLensVisible();
+    setDrawCrosshair();
     updateView(e);
 }
 
@@ -715,6 +719,7 @@ QString Capture::imageSavePath(const ImageSaveType &types)
 
 bool Capture::imageSave(const QString &path, const bool &bClose)
 {
+    hideBorderItem();
     const auto& rt = property("pick_rect").toRect();
     if (!rt.isValid()) return false;
     QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
@@ -966,8 +971,7 @@ void Capture::setDrawSunnyBorder()
 
     if (!m_borderItem) {
         m_borderItem  = new QGraphicsPathItem();
-        // setProperty("sunny_border", QVariant::fromValue(static_cast<void*>(item)));
-        m_borderItem->setZValue(m_garyItem->zValue() + 1);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
+        m_borderItem->setZValue(m_garyItem->zValue() + 1);               // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
         m_borderItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
         m_borderItem->setBrush(Qt::NoBrush);
         m_scene->addItem(m_borderItem);
@@ -978,9 +982,34 @@ void Capture::setDrawSunnyBorder()
 
     QPainterPath path;
     path.clear();
-    const int margin = width / 2;
-    path.addRect(rt.adjusted(-margin - 1, -margin - 1, margin, margin));
+    path.addRect(rt);
     m_borderItem->setPath(path);
+}
+
+void Capture::setDrawCrosshair()
+{
+    const auto& pt = QCursor::pos();
+    if (!m_crosshairItem) {
+        m_crosshairItem  = new QGraphicsPathItem();
+        m_crosshairItem->setZValue(m_garyItem->zValue() + 2);               // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
+        m_crosshairItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
+        m_crosshairItem->setBrush(Qt::NoBrush);
+        m_scene->addItem(m_crosshairItem);
+    }
+    const bool& needShow = (m_actType == ActionType::AT_wait && !m_bFistUse) || m_actType == ActionType::AT_picking_detection_windows_rect || m_actType == ActionType::AT_picking_custom_rect;
+    const bool& visable = CJ_GET("interface.border_and_crosshair.crosshair.show").get<bool>();
+    m_crosshairItem->setVisible(needShow && visable);
+
+    const QColor& color = QColor(CJ_GET_QSTR("interface.border_and_crosshair.crosshair.color"));
+    const int& width = CJ_GET("interface.border_and_crosshair.crosshair.width").get<int>();
+    m_crosshairItem->setPen(QPen(color, width));
+
+    QPainterPath path;
+    path.moveTo(m_vdRect.left(), pt.y());
+    path.lineTo(m_vdRect.right(), pt.y()); // 水平线
+    path.moveTo(pt.x(), m_vdRect.top());
+    path.lineTo(pt.x(), m_vdRect.bottom()); // 垂直线
+    m_crosshairItem->setPath(path);
 }
 
 void Capture::setAutoDisableUndoAndRedo()
@@ -1073,8 +1102,17 @@ void Capture::onSave()
     imageSave(path, true);
 }
 
+void Capture::hideBorderItem()
+{
+    if (m_garyItem) m_garyItem->hide();
+    if (m_borderItem) m_borderItem->hide();
+    m_view->update();
+    QApplication::processEvents(); // 处理所有挂起的事件, 会处理所有挂起的事件，包括 hide() 和 update() 的效果
+}
+
 void Capture::onCopy()
 {
+    hideBorderItem();
     const auto& rt = property("pick_rect").toRect();
 
     if (rt.isValid()) {
@@ -1513,6 +1551,7 @@ void Capture::preDestruction()
     m_mainScrn = nullptr;
     if (!m_origPix.isNull()) m_origPix = QPixmap();
     if (m_borderItem) m_borderItem = nullptr;
+    if (m_crosshairItem) m_crosshairItem = nullptr;
 
     CJ.onSyncToFile();
     // if (!m_mosaicPix.isNull()) m_mosaicPix = QPixmap();

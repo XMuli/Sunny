@@ -244,6 +244,9 @@
            <property name="buttonSymbols">
             <enum>QAbstractSpinBox::ButtonSymbols::NoButtons</enum>
            </property>
+           <property name="minimum">
+            <number>1</number>
+           </property>
            <property name="maximum">
             <number>100</number>
            </property>
@@ -253,7 +256,7 @@
           </widget>
          </item>
          <item row="2" column="0" colspan="2">
-          <widget class="QCheckBox" name="checkBox_4">
+          <widget class="QCheckBox" name="cb_show_crosshair">
            <property name="text">
             <string>Show crosshair</string>
            </property>

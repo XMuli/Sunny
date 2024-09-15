@@ -781,6 +781,8 @@ void Capture::keyReleaseEvent(QKeyEvent *e)
         firstRectNodesAssignmentNode();
         m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
         setGrayCoverPixmap(m_node.absoluteRect);
+        e->ignore();
+        return;
     }
 
     QWidget::keyReleaseEvent(e);
@@ -855,6 +857,7 @@ void Capture::initUI()
     // proxy->setZValue(10);  // Ensure it's above other items
     QWidget* logDlg = new QWidget(this);  // 根因在 keyReleaseEvent() override 中处理 tab 焦点转移;和此处this父对象无关
     ui_logDlg->setupUi(logDlg);
+    // logDlg->setFocusPolicy(Qt::NoFocus);
     // logDlg->setWindowOpacity(0.8);
     logDlg->setAttribute(Qt::WA_TranslucentBackground, true);                    // 设置窗口为半透明，背景为透明色
     logDlg->setAttribute(Qt::WA_TransparentForMouseEvents, true);                // 设置窗口样式，使其可以穿透所有事件
@@ -1199,6 +1202,29 @@ void Capture::addGraphicsShapeItem()
 
     } else if (m_paintNode.pst == PaintShapeType::PST_point) {
     } else if (m_paintNode.pst == PaintShapeType::PST_text) {
+
+        bool isInEdit = false;
+        GraphicsTextItem* textItem = nullptr;
+        int n = 0;
+        for (const auto& it : m_redo) {
+            if (it.pst == PaintShapeType::PST_text) {
+
+                textItem = static_cast<GraphicsTextItem*>(it.item);
+                QRectF rt = textItem->boundingRect();
+
+                qDebug() << "n: " << n ++ << "textItem:" << it.item << textItem->boundingRect() << textItem->mapRectToScene(rt)
+                         << m_paintNode.node.p1 << (textItem->mapRectToScene(rt).contains(m_paintNode.node.p1) ? "true" : "false");
+
+                if (textItem->mapRectToScene(rt).contains(m_paintNode.node.p1)) {
+                    isInEdit = true;
+                    break;
+                }
+            }
+        }
+
+        if (isInEdit) {
+            return;
+        }
 
         m_item = new GraphicsTextItem("", nullptr);
         GraphicsTextItem* text = static_cast<GraphicsTextItem*>(m_item);

@@ -171,9 +171,9 @@ MyOrientationType containsForRect(const QRect &rect, const QPoint &pt)
     return MyOrientationType::OT_empty;
 }
 
-QRect largestRect(const QRect &rect, const QPoint &pt)
+QRect largestRect(const QRectF &rect, const QPoint &pt)
 {
-    return largestRect(rect.topLeft(), rect.bottomRight(), pt);
+    return largestRect(rect.toRect().topLeft(), rect.toRect().bottomRight(), pt);
 }
 
 QRect largestRect(const QPoint &p1, const QPoint &p2, const QPoint &pt)
@@ -204,42 +204,35 @@ QRect largestRect(const QPoint &p1, const QPoint &p2)
 void stretchRect(QRect &rect, const QPoint &pt, const MyOrientationType &type)
 {
     if (type == MyOrientationType::OT_internal) {
+        // 保持矩形不变
     } else if (type == MyOrientationType::OT_left) {
-        const int& length = pt.x() - rect.left();
-        rect.setLeft(rect.left() + length);
+        rect.setLeft(pt.x());
     } else if (type == MyOrientationType::OT_top) {
-        const int& length = pt.y() - rect.top();
-        rect.setTop(rect.top() + length);
+        rect.setTop(pt.y());
     } else if (type == MyOrientationType::OT_right) {
-        const int& length = pt.x() - rect.right();
-        rect.setRight(rect.right() + length);
+        rect.setRight(pt.x());
     } else if (type == MyOrientationType::OT_bottom) {
-        const int& length = pt.y() - rect.bottom();
-        rect.setBottom(rect.bottom() + length);
+        rect.setBottom(pt.y());
     } else if (type == MyOrientationType::OT_topLeft) {
-        const auto& tPos = pt - rect.topLeft();
-        rect.setTopLeft(rect.topLeft()  + tPos);
+        rect.setTopLeft(pt);
     } else if (type == MyOrientationType::OT_topRight) {
-        const auto& tPos = pt - rect.topRight();
-        rect.setTopRight(rect.topRight()  + tPos);
+        rect.setTopRight(pt);
     } else if (type == MyOrientationType::OT_bottomRight) {
-        const auto& tPos = pt - rect.bottomRight();
-        rect.setBottomRight(rect.bottomRight()  + tPos);
+        rect.setBottomRight(pt);
     } else if (type == MyOrientationType::OT_bottomLeft) {
-        const auto& tPos = pt - rect.bottomLeft();
-        rect.setBottomLeft(rect.bottomLeft()  + tPos);
+        rect.setBottomLeft(pt);
     } else {
         qDebug() << "stretchRect is empty?";
     }
 }
 
 
-void ensurePositiveSize(QRect &rect)
+void ensurePositiveSize(QRectF &rect)
 {
     int x = rect.left();
     int y = rect.top();
-    int width = rect.width();
-    int height = rect.height();
+    int width = rect.width() + 1;
+    int height = rect.height() + 1;
 
     if (width < 0) {
         x += width;
@@ -251,17 +244,17 @@ void ensurePositiveSize(QRect &rect)
         height = qAbs(height);
     }
 
-    rect = QRect(QPoint(x, y), QSize(width, height));
+    rect = QRectF(QPointF(x, y), QSizeF(width, height));
 }
 
 
 // 当前使用者:当前是拉伸窗口时，放widget/height为负数时候，确保 paintBtnsBar 能显示在正确的位置上
-QRect toAbsoluteRect(const QRect &rect)
+QRect toAbsoluteRect(const QRectF &rect)
 {
-    QRect ret(rect);
+    QRect ret(rect.toRect());
 
     if (rect.width() < 0 || rect.height() < 0)
-        ret = largestRect(rect.topLeft(), rect.bottomRight());
+        ret = largestRect(rect.toRect().topLeft(), rect.toRect().bottomRight());
 
     return ret;
 }
@@ -599,7 +592,6 @@ QPixmap monitoredDesktopPixmap(const QRect &rect)
 PaintNode::PaintNode()
     : item(nullptr)
     , pst(PaintShapeType::PST_empty)
-    , visible(false)
     , id(-1)
     , pointWidth(1)
     , fuzzyMosaic(10)
@@ -619,7 +611,7 @@ QString PaintNode::printfInfo()
     QDebug debug(&debugString);
     debug << item << textStyles << font;
 
-    QString t1 = QString("\nitem:%1    pst:%2    visible:%3\n").arg(debugString).arg(paintShapeTypeToString(pst)).arg(visible);
+    QString t1 = QString("\nitem:%1    pst:%2\n").arg(debugString).arg(paintShapeTypeToString(pst));
     QString t2 = node.printfInfo();
     return t1 + t2;
 }

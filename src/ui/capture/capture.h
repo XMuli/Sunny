@@ -83,7 +83,7 @@ private:
     void initUI();
     void initConnect();
     void setWindowsSize();
-    void setGrayCoverPixmap(const QRectF rt = QRectF());
+    void setGrayCoverPixmap();
     void setDrawSunnyBorder();
     void setDrawCrosshair();
     void setAutoDisableUndoAndRedo();
@@ -134,6 +134,7 @@ private:
     QScreen*                      m_mainScrn;
     QPixmap                       m_origPix;            // 原始象图, 初次赋值后，设计为只读模式
     QRect                         m_vdRect;             // virtual Desktop Rect;
+    QRectF                        m_pickRt;             // 捕获窗口此矩形和位置
 
     bool                          m_bFistUse;           // true-已经按下; false-还没有按过 是否按下过第一次
     bool                          m_bAutoDetectRect;    // 是否自动监测矩形

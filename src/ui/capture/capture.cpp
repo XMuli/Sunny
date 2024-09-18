@@ -47,25 +47,18 @@ Capture::Capture(QWidget *parent)
     , m_screens(qGuiApp->screens())
     , m_mainScrn(qGuiApp->primaryScreen())  // 使用 this 为父对象，则用后面可解透明效果 m_bar->setStyleSheet("background-color: white;");
     , m_vdRect(m_mainScrn->virtualGeometry())
+    , m_pickRt(0, 0, 1, 1)
     , m_bFistUse(false)
     , m_bAutoDetectRect(false)
     , m_stretchPickedRectOrieType(MyOrientationType::OT_empty)
-    , m_actType(ActionType::AT_picking_detection_windows_rect)  // AT_picking_detection_windows_rect   AT_picking_custom_rect
+    , m_actType(ActionType::AT_picking_custom_rect)  // AT_picking_detection_windows_rect   AT_picking_custom_rect
 {
     initUI();
     initConnect();
     setGrayCoverPixmap();
     setColorLensVisible();
 
-    if (m_actType == ActionType::AT_wait) {
-        if (m_bAutoDetectRect) {
-            m_actType = ActionType::AT_picking_detection_windows_rect;
-            setMouseTracking(true);
-        } else {
-            m_actType = ActionType::AT_picking_custom_rect;
-            setMouseTracking(true);
-        }
-    }
+    // m_view->setMouseTracking(m_actType == ActionType::AT_picking_detection_windows_rect);
 }
 
 Capture::~Capture()
@@ -110,9 +103,7 @@ void Capture::startEnumWindowsRect()
 
     rectNodesMapFromGlobal();
     firstRectNodesAssignmentNode();
-
-    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-    setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+    setGrayCoverPixmap();
     // update();
 }
 
@@ -322,7 +313,8 @@ void Capture::onBottomBar(const BottomBarData &da)
             m_paintNode.pen.setWidth(penWidth);
 
             // 这一段原理参考 from onWheelEvent()
-            if (m_actType == ActionType::AT_drawing_shap_without_text) updateLastShapeItem();
+            if (m_actType == ActionType::AT_drawing_shap_without_text)
+                updateLastShapeItem();
 
         } else {
             m_paintNode.id = da.id;  // fix: 选中点的时候, 不能重设这个序号
@@ -410,39 +402,42 @@ void Capture::dealMousePress(QMouseEvent *e)
 
     if (m_actType == ActionType::AT_wait) {
 
-        // const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
-        // setCursorShape(orieType, m_paintNode.node.p3);
+        const auto& orieType = containsForRect(m_pickRt.toRect(), m_paintNode.node.p1);
+        setCursorShape(orieType, m_paintNode.node.p3);
 
-        // if (orieType == MyOrientationType::OT_internal) {
-        //     m_actType = ActionType::AT_move_picked_rect;
-        //     m_paintNode.node.pt = e->pos();
-        // } else {
-        //     m_actType = ActionType::AT_stretch_picked_rect;
-        //     m_stretchPickedRectOrieType = orieType;
-        //     m_paintNode.node.pickedRect = largestRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
-        // }
+        if (orieType == MyOrientationType::OT_internal) {
+            m_actType = ActionType::AT_move_picked_rect;
+            m_paintNode.node.pt = e->pos();
+        } else {
+            m_actType = ActionType::AT_stretch_picked_rect;
+            m_stretchPickedRectOrieType = orieType;
+            m_pickRt = largestRect(m_pickRt, m_paintNode.node.p1);
+            m_paintNode.node.pickedRect = m_pickRt.toRect();
+        }
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
 
-        // m_view->setMouseTracking(true);
-        // m_bFistUse = true;
+        m_view->setMouseTracking(true);
+        m_bFistUse = true;
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
-        // m_paintNode.node.pt = e->pos();
-        // setMouseTracking(true);
-        // m_bFistUse = true;
+        m_paintNode.node.pt = e->pos();
+        m_view->setMouseTracking(true);
+        m_bFistUse = true;
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
 
-        // m_paintNode.node.trackPos.clear();
-        // if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
-        //     m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
-        // }
+        m_paintNode.node.trackPos.clear();
+        if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
+            m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
+        }
 
-        // m_paintNode.visible = true;
-        // addGraphicsShapeItem();
+        addGraphicsShapeItem();
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
+
+        m_paintNode.node.pt = e->pos();
+
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
     }
@@ -460,52 +455,46 @@ void Capture::dealMouseRelease(QMouseEvent *e)
     if (m_actType == ActionType::AT_wait) {
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
-        // m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
-        // m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
-        // m_actType = ActionType::AT_wait;
+        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
+        m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
+        m_pickRt = m_paintNode.node.pickedRect;
+        m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
-        // m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
-        // // 此时已经滑动和已经被按下过了，所以一定是结束的标记
-        // if (allowableRangeErrorForPoint(m_paintNode.node.p1, m_paintNode.node.p2))
-        //     firstRectNodesAssignmentNode();
+        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
+        m_pickRt = m_paintNode.node.pickedRect;
+        // 此时已经滑动和已经被按下过了，所以一定是结束的标记
+        if (allowableRangeErrorForPoint(m_paintNode.node.p1, m_paintNode.node.p2))
+            firstRectNodesAssignmentNode();
 
-        // m_actType = ActionType::AT_wait;
+        m_actType = ActionType::AT_wait;
 
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
-        // setGraphicsShapeItem(true);
+        setGraphicsShapeItem(true);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
-        // setMovePickedRect();
 
-        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        setMovePickedRect();
+        setGrayCoverPixmap();
+        m_actType = ActionType::AT_wait;
 
-        // m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
 
-        // m_paintNode.node.p3 = e->pos();
-        // qDebug() << "----@MouseReleas0->" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << m_paintNode.node.pickedRect;
-        // stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
-        // ensurePositiveSize(m_paintNode.node.pickedRect);
-        // m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
-        // m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
-        // m_actType = ActionType::AT_wait;
-
-        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
+        m_pickRt = m_paintNode.node.pickedRect.normalized();
+        setGrayCoverPixmap();
+        m_actType = ActionType::AT_wait;
     }
 
 
-    // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-    // m_paintNode.node.p1 = m_paintNode.node.p2 = QPoint(); // 完成一次操作后，就重置
-    // // m_paintNode.node.pickedRect = QRect();
-    // // m_paintNode.node.absoluteRect = QRect();
+    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    m_paintNode.node.p1 = m_paintNode.node.p2 = QPoint(); // 完成一次操作后，就重置
+    m_paintNode.node.pickedRect = QRect();
+    m_paintNode.node.absoluteRect = QRect();
 
-    // if (m_actType == ActionType::AT_wait)
-    //     m_view->setMouseTracking(true);
-
+    if (m_actType == ActionType::AT_wait)
+        m_view->setMouseTracking(true);
 }
 
 void Capture::dealMouseMove(QMouseEvent *e)
@@ -519,46 +508,47 @@ void Capture::dealMouseMove(QMouseEvent *e)
     // setCursorShape(orieType, m_paintNode.node.p3);
 
     if (m_actType == ActionType::AT_wait) {
-        // const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
-        // setCursorShape(orieType, m_paintNode.node.p3);
+        const auto& orieType = containsForRect(m_pickRt.toRect(), m_paintNode.node.p3);
+        setCursorShape(orieType, m_paintNode.node.p3);
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
 
-        // if (m_bFistUse) {
-        //     m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p3);
-        //     m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
-        // } else {
-        //     m_paintNode.node.p2 = e->pos();
-        // }
 
-        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        if (m_bFistUse) {
+            m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p3);
+            m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
+        } else {
+            m_paintNode.node.p2 = e->pos();
+        }
+
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        m_pickRt = m_paintNode.node.absoluteRect;
+        setGrayCoverPixmap();
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
-        // if (m_bFistUse) {
-        //     if (!allowableRangeErrorForPoint(m_paintNode.node.p3, m_paintNode.node.pt)) {
-        //         m_actType = ActionType::AT_picking_custom_rect;
-        //     }
-        // } else {
-        //     startEnumWindowsRect();
-        // }
+        if (m_bFistUse) {
+            if (!allowableRangeErrorForPoint(m_paintNode.node.p3, m_paintNode.node.pt)) {
+                m_actType = ActionType::AT_picking_custom_rect;
+            }
+        } else {
+            startEnumWindowsRect();  // 会自动计算和更正 pickRect
+        }
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
-        // setGraphicsShapeItem(false);
+        setGraphicsShapeItem(false);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
-        // setMovePickedRect();
 
-        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        setMovePickedRect();
+        setGrayCoverPixmap();
+
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
-        // stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
-        // m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
-        // m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
 
-        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
+        m_pickRt = m_paintNode.node.pickedRect.normalized();
+        setGrayCoverPixmap();
+
     }
 
     // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
@@ -594,7 +584,7 @@ void Capture::adjustPickedRect(QKeyEvent *e)
 
     if (shift | ctrl) totalPos = pos * rate;
 
-    QRect rt = property("pick_rect").toRect();
+    QRect rt = m_pickRt.toRect();
     // if (!rt.isValid()) return;
 
     if (m_actType == ActionType::AT_wait) {
@@ -663,7 +653,7 @@ void Capture::adjustPickedRect(QKeyEvent *e)
     // }
 
     if (bUpdate) {
-        setGrayCoverPixmap(rt);
+        // setGrayCoverPixmap();
         showCustomWidget(m_bar);
         // showPickedRectTips();
         // update();
@@ -714,7 +704,7 @@ QString Capture::imageSavePath(const ImageSaveType &types)
 bool Capture::imageSave(const QString &path, const bool &bClose)
 {
     hideBorderItem();
-    const auto& rt = property("pick_rect").toRect();
+    const auto& rt = m_pickRt.toRect();
     if (!rt.isValid()) return false;
     QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
     if (pix.isNull()) return false;
@@ -778,8 +768,8 @@ void Capture::keyReleaseEvent(QKeyEvent *e)
         const bool& bMinLevelDepth = CJ_GET("general.auto_detection_windows_rect_top_level");
         CJ_SET("general.auto_detection_windows_rect_top_level", !bMinLevelDepth);
         firstRectNodesAssignmentNode();
-        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        m_pickRt = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap();
         e->ignore();
         return;
     }
@@ -946,12 +936,11 @@ void Capture::setWindowsSize()
 }
 
 // 使用路径创建一个灰色的 QGraphicsPathItem
-void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始化时候被调用一次
+void Capture::setGrayCoverPixmap() // 设计为: 在仅在初始化时候被调用一次
 {
     static QRectF staRt(-1, -1, 0, 0);
-    if (staRt == rt) return;
-    staRt = rt;
-    setProperty("pick_rect", staRt);
+    if (staRt == m_pickRt || !m_pickRt.isValid()) return;
+    staRt = m_pickRt;
 
     if (m_garyItem) {
         QPainterPath emptyPath;
@@ -967,9 +956,9 @@ void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始�
 
     QPainterPath grayPath;
     grayPath.addRect(rect());
-    if (rt.isValid()) {
+    if (m_pickRt.isValid()) {
         QPainterPath holePath;
-        holePath.addRect(rt);
+        holePath.addRect(m_pickRt);
         grayPath = grayPath.subtracted(holePath);
     }
     m_garyItem->setPath(grayPath);
@@ -979,9 +968,7 @@ void Capture::setGrayCoverPixmap(const QRectF rt) // 设计为: 在仅在初始�
 
 void Capture::setDrawSunnyBorder()
 {
-    const QRectF rt = property("pick_rect").toRect();
-    if (rt.isEmpty()) return;
-
+    if (m_pickRt.isEmpty()) return;
     if (!m_borderItem) {
         m_borderItem  = new QGraphicsPathItem();
         m_borderItem->setZValue(m_garyItem->zValue() + 1);               // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
@@ -994,8 +981,7 @@ void Capture::setDrawSunnyBorder()
     m_borderItem->setPen(QPen(color, width));
 
     QPainterPath path;
-    path.clear();
-    path.addRect(rt);
+    path.addRect(m_pickRt);
     m_borderItem->setPath(path);
 }
 
@@ -1066,7 +1052,7 @@ void Capture::onScrollCapture()
 
 void Capture::onExtractText()
 {
-    const auto& rt = property("pick_rect").toRect();
+    const auto& rt = m_pickRt.toRect();
     if (!rt.isValid()) return;
 
     COMM.onExtractText();
@@ -1126,7 +1112,7 @@ void Capture::hideBorderItem()
 void Capture::onCopy()
 {
     hideBorderItem();
-    const auto& rt = property("pick_rect").toRect();
+    const auto& rt = m_pickRt.toRect();
 
     if (rt.isValid()) {
         QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
@@ -1383,7 +1369,11 @@ void Capture::updateLastShapeItem()
                 item->setPen(m_paintNode.pen);
                 item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
             }
-            item->updatePaintNode(m_paintNode);  // 刷新最后一个绘画图形
+
+            paNode.pen = m_paintNode.pen;
+            paNode.brush = m_paintNode.brush;
+            paNode.id = m_paintNode.id;
+            item->updatePaintNode(paNode);  // 刷新最后一个绘画图形
             m_redo.back().id = m_paintNode.id;
             //
         }
@@ -1421,11 +1411,11 @@ void Capture::autoRemovelLastIsText()
 
 void Capture::setMovePickedRect()
 {
+    // m_paintNode.node.pickedRect is (0, 0, 0 * 0)
     const auto& px = m_paintNode.node.p3 - m_paintNode.node.pt;
-    m_paintNode.node.pickedRect.translate(px);
+    m_pickRt.translate(px);
+    // qDebug() << "11 m_pickRt:" << m_pickRt << px << m_paintNode.node.p3 << m_paintNode.node.pt;
     m_paintNode.node.pt = m_paintNode.node.p3;
-    m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
-    m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
 }
 
 void Capture::setCursorShape(const MyOrientationType &type, const QPoint &pt)
@@ -1472,7 +1462,7 @@ void Capture::showCustomWidget(QWidget *w)
                                    || m_actType == ActionType::AT_stretch_picked_rect;
 
         // qDebug() << "m_actType:" << actionTypeToString(m_actType) << "pt" << pt << "m_paintNode.node.absoluteRect:" << m_paintNode.node.absoluteRect << "needChangePos" << needChangePos; // << "pickedRect:" << pickedRect << "wRect:" << wRect;
-        if (m_paintNode.node.absoluteRect.isEmpty() || !needChangePos)
+        if (m_pickRt.isEmpty() || !needChangePos)
             return; // 此时选中框不能为空
 
         pt = customWidgetShowPositionRule(CustomWidgetType::CWT_tools_bar);
@@ -1503,7 +1493,7 @@ QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
 
         bool bTranspose = false;  // 适当时需要翻转对调两个 bar 的位置
 
-        const auto& rt = property("pick_rect").toRect();
+        const auto& rt = m_pickRt.toRect();
         const  QRect& absRt = rt.isValid() ? rt : m_paintNode.node.absoluteRect;
         const int barWidth = size.width(); // Horizontal 模式使用这个体验更佳
         if(absRt.bottom() + m_bar->height() + space <= currScrnRect(mapToGlobal(absRt.bottomRight())).bottom()) {  // 右底部外侧
@@ -1575,6 +1565,8 @@ void Capture::firstRectNodesAssignmentNode()
     m_paintNode.node.p2 = relativelyRect.bottomRight();
     m_paintNode.node.p3 = relativelyRect.bottomRight();
     m_paintNode.node.pickedRect = relativelyRect;
+    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    m_pickRt = toAbsoluteRect(m_paintNode.node.pickedRect);
 }
 
 void Capture::preDestruction()
@@ -1633,7 +1625,7 @@ void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
     debug << "\n\n---------------m_paintNode---------------\n[node] p1:" << m_paintNode.node.p1 << "p2:" << m_paintNode.node.p2 << "p3:" << m_paintNode.node.p3 << "\n"
           << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect << "\n"
           << "item:" << m_paintNode.item << "\n"
-          << "visible:" << m_paintNode.visible << "    " << "pst:" << paintShapeTypeToString(m_paintNode.pst) << "id:" << m_paintNode.id << "    " << "pointWidth:" << m_paintNode.pointWidth << "\n"
+          << "    " << "pst:" << paintShapeTypeToString(m_paintNode.pst) << "id:" << m_paintNode.id << "    " << "pointWidth:" << m_paintNode.pointWidth << "\n"
           << "pen:" << m_paintNode.pen << "    " << "brush:" << m_paintNode.brush << "\n"
           << "id:" <<m_paintNode.id <<"fuzzyMosaic:" << m_paintNode.fuzzyMosaic << "    " << "fuzzyBlur:" << m_paintNode.fuzzyBlur << "\n"
           << "serialNode:" << m_paintNode.serialNode.printfInfo() << "\n"

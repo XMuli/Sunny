@@ -86,12 +86,12 @@ Q_DECLARE_METATYPE(ImageSaveType)                     // 可以被 QVariant 类�
 Q_DECLARE_FLAGS(ImageSaveTypes, ImageSaveType)        // 枚举 ImageSaveType 生成宏 ImageSaveTypes
 Q_DECLARE_OPERATORS_FOR_FLAGS(ImageSaveTypes)         // 重载宏 ImageSaveTypes 的 |() 函数
 
-void ensurePositiveSize(QRect &rect);                                         // 若宽度或高度为负数，重新生成一个矩形，确保左上角和右下角坐标正确
+void ensurePositiveSize(QRectF &rect);                                         // 若宽度或高度为负数，重新生成一个矩形，确保左上角和右下角坐标正确
 MyOrientationType containsForRect(const QRect& rect, const QPoint& pt);         // 判断点在矩形区域的方位
-QRect largestRect(const QRect& rect, const QPoint& pt);                       // 获取公共的最大矩形, 通过3个点
+QRect largestRect(const QRectF &rect, const QPoint& pt);                       // 获取公共的最大矩形, 通过3个点
 QRect largestRect(const QPoint& p1, const QPoint& p2, const QPoint& pt);      // 获取公共的最大矩形, 通过3个点
-QRect largestRect(const QPoint& p1, const QPoint& p2);                        // 获取公共的最大矩形, 通过2个点
-QRect toAbsoluteRect(const QRect& rect);                                      // 将一个为负的 width/height 的 rect 转化为其为正的；  eg: m_paintNode.node.pickedRect -> m_paintNode.node.absoluteRect
+QRect largestRect(const QPoint &p1, const QPoint& p2);                        // 获取公共的最大矩形, 通过2个点
+QRect toAbsoluteRect(const QRectF &rect);                                      // 将一个为负的 width/height 的 rect 转化为其为正的；  eg: m_paintNode.node.pickedRect -> m_paintNode.node.absoluteRect
 
 void stretchRect(QRect &rect, const QPoint& pt, const MyOrientationType& type);                                 // 将一个传入 rect 矩形拉伸变大变小
 bool allowableRangeErrorForPoint(const QPoint& p1, const QPoint& pt, const int& length = 3);                  // 允许的误差，比如手抖偏移几个像素
@@ -137,7 +137,6 @@ struct PaintNode
     Node node;
     QAbstractGraphicsShapeItem* item;
     PaintShapeType              pst;             // 当前绘画的图案枚举
-    bool         visible;                                         // true-在 paintEvent 中绘画;反之则不绘画
     int          id;                  // PST_rect/PST_ellipse/PST_arrow/PST_manual_curve?/PST_marker_pen/PST_fuzzy/PST_serial  记号笔的宽度
     int          pointWidth;          // 线宽 1 px- 也就点的宽度 pointWidth
     int          fuzzyMosaic;         // PST_fuzzy: mosaic、 blur    模糊值

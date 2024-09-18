@@ -15,14 +15,14 @@ CustomGraphicsShapeItem::CustomGraphicsShapeItem(ShapeType type, QGraphicsItem* 
 void CustomGraphicsShapeItem::updatePaintNode(const PaintNode &paNode)
 {
     // 更新绘制起点和终点
-    // m_node.p1 = node.p1;
-    // m_node.p2 = node.p2;
+    // m_paintNode.node.p1 = node.p1;
+    // m_paintNode.node.p2 = node.p2;
 
     m_paNode = paNode;
 
     // 将传入的 QRectF 转换为 Node 结构体中的 QRect
-    // m_node.pickedRect = node.pickedRect;
-    // m_node.absoluteRect = toAbsoluteRect(node.pickedRect);
+    // m_paintNode.node.pickedRect = node.pickedRect;
+    // m_paintNode.node.absoluteRect = toAbsoluteRect(node.pickedRect);
 
     // 通知系统需要重绘此项
     prepareGeometryChange();

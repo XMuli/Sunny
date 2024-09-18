@@ -111,8 +111,8 @@ void Capture::startEnumWindowsRect()
     rectNodesMapFromGlobal();
     firstRectNodesAssignmentNode();
 
-    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-    setGrayCoverPixmap(m_node.absoluteRect);
+    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     // update();
 }
 
@@ -127,7 +127,7 @@ void Capture::onMousePressEvent(QMouseEvent *e)
     // qInfo() << "------onMousePressEvent()";
     dealMouseButton(e);
     dealMousePress(e);
-    setDrawCrosshair();
+    // setDrawCrosshair();
     updateView(e);
 }
 
@@ -137,7 +137,7 @@ void Capture::onMouseReleaseEvent(QMouseEvent *e)
     dealMouseButton(e);
     dealMouseRelease(e);
     showCustomWidget(m_bar);
-    setDrawCrosshair();
+    // setDrawCrosshair();
     updateView(e);
 }
 
@@ -148,7 +148,7 @@ void Capture::onMouseMoveEvent(QMouseEvent *e)
     dealMouseMove(e);
     showCustomWidget(m_bar);
     setColorLensVisible();
-    setDrawCrosshair();
+    // setDrawCrosshair();
     updateView(e);
 }
 
@@ -402,24 +402,24 @@ void Capture::dealMouseButton(QMouseEvent *e)
 void Capture::dealMousePress(QMouseEvent *e)
 {
     m_view->setMouseTracking(false);
-    m_node.p1 = e->pos();
-    m_node.p2 = e->pos();
-    m_node.p3 = e->pos();
-    // qDebug() << "dealMousePress, m_node:" << m_node.printfInfo();
+    m_paintNode.node.p1 = e->pos();
+    m_paintNode.node.p2 = e->pos();
+    m_paintNode.node.p3 = e->pos();
+    // qDebug() << "dealMousePress, m_paintNode.node:" << m_paintNode.node.printfInfo();
     // qDebug() << "dealMousePress, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
     if (m_actType == ActionType::AT_wait) {
 
-        const auto& orieType = containsForRect(m_node.pickedRect, m_node.p1);
-        setCursorShape(orieType, m_node.p3);
+        const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
+        setCursorShape(orieType, m_paintNode.node.p3);
 
         if (orieType == MyOrientationType::OT_internal) {
             m_actType = ActionType::AT_move_picked_rect;
-            m_node.pt = e->pos();
+            m_paintNode.node.pt = e->pos();
         } else {
             m_actType = ActionType::AT_stretch_picked_rect;
             m_stretchPickedRectOrieType = orieType;
-            m_node.pickedRect = largestRect(m_node.pickedRect, m_node.p1);
+            m_paintNode.node.pickedRect = largestRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
         }
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
@@ -428,47 +428,46 @@ void Capture::dealMousePress(QMouseEvent *e)
         m_bFistUse = true;
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
-        m_node.pt = e->pos();
+        m_paintNode.node.pt = e->pos();
         setMouseTracking(true);
         m_bFistUse = true;
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
 
-        m_node.trackPos.clear();
+        m_paintNode.node.trackPos.clear();
         if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
-            m_node.trackPos.emplace_back(m_node.p3);
+            m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
         }
-        m_paintNode.node = m_node;
+
         m_paintNode.visible = true;
         addGraphicsShapeItem();
-
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
     }
 
-    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
+    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
 }
 
 void Capture::dealMouseRelease(QMouseEvent *e)
 {
-    m_node.p2 = e->pos();
-    m_node.p3 = e->pos();
-    // qDebug() << "MouseReleaseEvent, m_node:" << m_node.printfInfo();
+    m_paintNode.node.p2 = e->pos();
+    m_paintNode.node.p3 = e->pos();
+    // qDebug() << "MouseReleaseEvent, m_paintNode.node:" << m_paintNode.node.printfInfo();
     // qDebug() << "MouseReleaseEvent, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
     if (m_actType == ActionType::AT_wait) {
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
-        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);
-        m_node.trackPos.emplace_back(m_node.p3);
+        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
+        m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
         m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
-        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);
+        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
         // 此时已经滑动和已经被按下过了，所以一定是结束的标记
-        if (allowableRangeErrorForPoint(m_node.p1, m_node.p2))
+        if (allowableRangeErrorForPoint(m_paintNode.node.p1, m_paintNode.node.p2))
             firstRectNodesAssignmentNode();
 
         m_actType = ActionType::AT_wait;
@@ -479,30 +478,30 @@ void Capture::dealMouseRelease(QMouseEvent *e)
     } else if (m_actType == ActionType::AT_move_picked_rect) {
         setMovePickedRect();
 
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        setGrayCoverPixmap(m_node.absoluteRect);
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
 
         m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
 
-        // m_node.p3 = e->pos();
-        // qDebug() << "----@MouseReleas0->" << m_node.p1 << m_node.p2 << m_node.p3 << m_node.pickedRect;
-        stretchRect(m_node.pickedRect, m_node.p3, m_stretchPickedRectOrieType);
-        ensurePositiveSize(m_node.pickedRect);
-        m_node.p1 = m_node.pickedRect.topLeft();
-        m_node.p2 = m_node.pickedRect.bottomRight();
+        // m_paintNode.node.p3 = e->pos();
+        // qDebug() << "----@MouseReleas0->" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << m_paintNode.node.pickedRect;
+        stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
+        ensurePositiveSize(m_paintNode.node.pickedRect);
+        m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
+        m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
         m_actType = ActionType::AT_wait;
 
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        setGrayCoverPixmap(m_node.absoluteRect);
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     }
 
 
-    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-    m_node.p1 = m_node.p2 = QPoint(); // 完成一次操作后，就重置
-    // m_node.pickedRect = QRect();
-    // m_node.absoluteRect = QRect();
+    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    m_paintNode.node.p1 = m_paintNode.node.p2 = QPoint(); // 完成一次操作后，就重置
+    // m_paintNode.node.pickedRect = QRect();
+    // m_paintNode.node.absoluteRect = QRect();
 
     if (m_actType == ActionType::AT_wait)
         m_view->setMouseTracking(true);
@@ -511,33 +510,33 @@ void Capture::dealMouseRelease(QMouseEvent *e)
 
 void Capture::dealMouseMove(QMouseEvent *e)
 {
-    m_node.p2 = e->pos();
-    m_node.p3 = e->pos();
-    // qDebug() << "dealMouseMove, m_node:" << m_node.printfInfo();
+    m_paintNode.node.p2 = e->pos();
+    m_paintNode.node.p3 = e->pos();
+    // qDebug() << "dealMouseMove, m_paintNode.node:" << m_paintNode.node.printfInfo();
     // qDebug() << "dealMouseMove, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
-    const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
-    setCursorShape(orieType, m_node.p3);
+    const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
+    setCursorShape(orieType, m_paintNode.node.p3);
 
     if (m_actType == ActionType::AT_wait) {
-        // const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
-        // setCursorShape(orieType, m_node.p3);
+        // const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
+        // setCursorShape(orieType, m_paintNode.node.p3);
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
 
         if (m_bFistUse) {
-            m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p3);
-            m_node.trackPos.emplace_back(m_node.p3);
+            m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p3);
+            m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
         } else {
-            m_node.p2 = e->pos();
+            m_paintNode.node.p2 = e->pos();
         }
 
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        setGrayCoverPixmap(m_node.absoluteRect);
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
         if (m_bFistUse) {
-            if (!allowableRangeErrorForPoint(m_node.p3, m_node.pt)) {
+            if (!allowableRangeErrorForPoint(m_paintNode.node.p3, m_paintNode.node.pt)) {
                 m_actType = ActionType::AT_picking_custom_rect;
             }
         } else {
@@ -550,19 +549,19 @@ void Capture::dealMouseMove(QMouseEvent *e)
     } else if (m_actType == ActionType::AT_move_picked_rect) {
         setMovePickedRect();
 
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        setGrayCoverPixmap(m_node.absoluteRect);
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
-        stretchRect(m_node.pickedRect, m_node.p3, m_stretchPickedRectOrieType);
-        m_node.p1 = m_node.pickedRect.topLeft();
-        m_node.p2 = m_node.pickedRect.bottomRight();
+        stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
+        m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
+        m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
 
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        setGrayCoverPixmap(m_node.absoluteRect);
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     }
 
-    m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
+    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
 }
 
 void Capture::updateView(QMouseEvent *e)
@@ -570,7 +569,7 @@ void Capture::updateView(QMouseEvent *e)
     QPoint point=e->pos();  //QGraphicsView的坐标
     QPointF scenePos = m_view->mapToScene(point);
     printfDebug(e, scenePos);
-    // m_dectRect->setRect(m_node.pickedRect);
+    // m_dectRect->setRect(m_paintNode.node.pickedRect);
     // for (const auto& it : m_redo) {
     //     drawShape(it, m_scene);
     // }
@@ -779,8 +778,8 @@ void Capture::keyReleaseEvent(QKeyEvent *e)
         const bool& bMinLevelDepth = CJ_GET("general.auto_detection_windows_rect_top_level");
         CJ_SET("general.auto_detection_windows_rect_top_level", !bMinLevelDepth);
         firstRectNodesAssignmentNode();
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        setGrayCoverPixmap(m_node.absoluteRect);
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
         e->ignore();
         return;
     }
@@ -1263,17 +1262,17 @@ void Capture::setGraphicsShapeItem(const bool stacked)
 
     // 下面开始就是 mouse move/release 相关的事件私有处理函数了
     if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
-        m_node.trackPos.emplace_back(m_node.p3);
+        m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
     }
 
-    if (m_paintNode.pst == PaintShapeType::PST_serial) { // PST_serial release 不能执行下面的 m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2); 否者某些会被吞掉
-        m_paintNode.node = m_node;
+    if (m_paintNode.pst == PaintShapeType::PST_serial) { // PST_serial release 不能执行下面的 m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2); 否者某些会被吞掉
+
     } else {
-        m_node.pickedRect = CaptureHelper::rectFromTowPos(m_node.p1, m_node.p2);  // PaintShapeType::PST_serial 执行这一行就会被吞部分序号
-        m_node.absoluteRect = toAbsoluteRect(m_node.pickedRect);
-        const auto& orieType = containsForRect(m_node.pickedRect, m_node.p3);
-        setCursorShape(orieType, m_node.p3);
-        m_paintNode.node = m_node;
+        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);  // PaintShapeType::PST_serial 执行这一行就会被吞部分序号
+        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
+        setCursorShape(orieType, m_paintNode.node.p3);
+
     }
 
     QAbstractGraphicsShapeItem* absItem = static_cast<QAbstractGraphicsShapeItem*>(m_item);
@@ -1422,11 +1421,11 @@ void Capture::autoRemovelLastIsText()
 
 void Capture::setMovePickedRect()
 {
-    const auto& px = m_node.p3 - m_node.pt;
-    m_node.pickedRect.translate(px);
-    m_node.pt = m_node.p3;
-    m_node.p1 = m_node.pickedRect.topLeft();
-    m_node.p2 = m_node.pickedRect.bottomRight();
+    const auto& px = m_paintNode.node.p3 - m_paintNode.node.pt;
+    m_paintNode.node.pickedRect.translate(px);
+    m_paintNode.node.pt = m_paintNode.node.p3;
+    m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
+    m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
 }
 
 void Capture::setCursorShape(const MyOrientationType &type, const QPoint &pt)
@@ -1465,15 +1464,15 @@ void Capture::showCustomWidget(QWidget *w)
 
     const bool& isShow = m_actType != ActionType::AT_picking_custom_rect && m_actType != ActionType::AT_picking_detection_windows_rect;
     if (w == m_bar) {
-        // 仅如下状态，才需要依赖 m_node.absoluteRect 更新 bar 的位置
+        // 仅如下状态，才需要依赖 m_paintNode.node.absoluteRect 更新 bar 的位置
         const bool needChangePos = m_actType == ActionType::AT_wait
                                    || m_actType == ActionType::AT_picking_detection_windows_rect
                                    || m_actType == ActionType::AT_picking_custom_rect
                                    || m_actType == ActionType::AT_move_picked_rect
                                    || m_actType == ActionType::AT_stretch_picked_rect;
 
-        // qDebug() << "m_actType:" << actionTypeToString(m_actType) << "pt" << pt << "m_node.absoluteRect:" << m_node.absoluteRect << "needChangePos" << needChangePos; // << "pickedRect:" << pickedRect << "wRect:" << wRect;
-        if (m_node.absoluteRect.isEmpty() || !needChangePos)
+        // qDebug() << "m_actType:" << actionTypeToString(m_actType) << "pt" << pt << "m_paintNode.node.absoluteRect:" << m_paintNode.node.absoluteRect << "needChangePos" << needChangePos; // << "pickedRect:" << pickedRect << "wRect:" << wRect;
+        if (m_paintNode.node.absoluteRect.isEmpty() || !needChangePos)
             return; // 此时选中框不能为空
 
         pt = customWidgetShowPositionRule(CustomWidgetType::CWT_tools_bar);
@@ -1505,7 +1504,7 @@ QPoint Capture::customWidgetShowPositionRule(const CustomWidgetType &cwt)
         bool bTranspose = false;  // 适当时需要翻转对调两个 bar 的位置
 
         const auto& rt = property("pick_rect").toRect();
-        const  QRect& absRt = rt.isValid() ? rt : m_node.absoluteRect;
+        const  QRect& absRt = rt.isValid() ? rt : m_paintNode.node.absoluteRect;
         const int barWidth = size.width(); // Horizontal 模式使用这个体验更佳
         if(absRt.bottom() + m_bar->height() + space <= currScrnRect(mapToGlobal(absRt.bottomRight())).bottom()) {  // 右底部外侧
             pt = absRt.bottomRight() + QPoint(-1 * barWidth, space);
@@ -1572,10 +1571,10 @@ void Capture::firstRectNodesAssignmentNode()
     const auto& it = m_rectNodes.at(level);
     const auto& relativelyRect = xrectToQRect(it.relativelyRect);
 
-    m_node.p1 = relativelyRect.topLeft();
-    m_node.p2 = relativelyRect.bottomRight();
-    m_node.p3 = relativelyRect.bottomRight();
-    m_node.pickedRect = relativelyRect;
+    m_paintNode.node.p1 = relativelyRect.topLeft();
+    m_paintNode.node.p2 = relativelyRect.bottomRight();
+    m_paintNode.node.p3 = relativelyRect.bottomRight();
+    m_paintNode.node.pickedRect = relativelyRect;
 }
 
 void Capture::preDestruction()
@@ -1619,15 +1618,15 @@ void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
     //                  .arg(hotKeyTypeToString(m_HotKeyType)).arg(actionTypeToString(m_actType));
     QString t3 = QString("m_actType: %4\n").arg(actionTypeToString(m_actType));
 
-    QString t4 = QString("---------------m_node---------------\n"
+    QString t4 = QString("---------------m_paintNode.node---------------\n"
                          "p1:(%1, %2)    p2:(%3, %4)    p3:(%5, %6)\n"
                          "pt:(%7, %8)    pickedRect:(%9, %10, %11x%12)    absoluteRect:(%13, %14, %15x%16)\n"
                          "trackPos: %17")
-                     .arg(m_node.p1.x()).arg(m_node.p1.y()).arg(m_node.p2.x()).arg(m_node.p2.y()).arg(m_node.p3.x()).arg(m_node.p3.y())
-                     .arg(m_node.pt.x()).arg(m_node.pt.y())
-                     .arg(m_node.pickedRect.x()).arg(m_node.pickedRect.y()).arg(m_node.pickedRect.width()).arg(m_node.pickedRect.height())
-                     .arg(m_node.absoluteRect.x()).arg(m_node.absoluteRect.y()).arg(m_node.absoluteRect.width()).arg(m_node.absoluteRect.height())
-                     .arg(m_node.trackPos.size());
+                     .arg(m_paintNode.node.p1.x()).arg(m_paintNode.node.p1.y()).arg(m_paintNode.node.p2.x()).arg(m_paintNode.node.p2.y()).arg(m_paintNode.node.p3.x()).arg(m_paintNode.node.p3.y())
+                     .arg(m_paintNode.node.pt.x()).arg(m_paintNode.node.pt.y())
+                     .arg(m_paintNode.node.pickedRect.x()).arg(m_paintNode.node.pickedRect.y()).arg(m_paintNode.node.pickedRect.width()).arg(m_paintNode.node.pickedRect.height())
+                     .arg(m_paintNode.node.absoluteRect.x()).arg(m_paintNode.node.absoluteRect.y()).arg(m_paintNode.node.absoluteRect.width()).arg(m_paintNode.node.absoluteRect.height())
+                     .arg(m_paintNode.node.trackPos.size());
 
     QString str1;
     QDebug debug(&str1);

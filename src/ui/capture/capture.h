@@ -113,7 +113,7 @@ private:
     QPoint customWidgetShowPositionRule(const CustomWidgetType& cwt);
     // 自动窗口识别
     void rectNodesMapFromGlobal();
-    void firstRectNodesAssignmentNode();  // 枚举遍历的窗口信息，将第一个赋值给 m_node
+    void firstRectNodesAssignmentNode();  // 枚举遍历的窗口信息，将第一个赋值给 m_paintNode.m_paintNode.node
     //
     void preDestruction();             // 销毁对象之前的清理工作
     // 调试相关
@@ -140,7 +140,6 @@ private:
     MyOrientationType             m_stretchPickedRectOrieType;
     std::vector<RectNode>         m_rectNodes;
     ActionType                    m_actType;            // 当前的操作状态
-    Node                          m_node;               // 一次操作的集合
     PaintNode                     m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>        m_undo;               // 撤销-图案元素
     std::vector<PaintNode>        m_redo;               // 重做-图案元素

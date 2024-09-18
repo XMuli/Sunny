@@ -91,7 +91,7 @@ MyOrientationType containsForRect(const QRect& rect, const QPoint& pt);         
 QRect largestRect(const QRect& rect, const QPoint& pt);                       // 获取公共的最大矩形, 通过3个点
 QRect largestRect(const QPoint& p1, const QPoint& p2, const QPoint& pt);      // 获取公共的最大矩形, 通过3个点
 QRect largestRect(const QPoint& p1, const QPoint& p2);                        // 获取公共的最大矩形, 通过2个点
-QRect toAbsoluteRect(const QRect& rect);                                      // 将一个为负的 width/height 的 rect 转化为其为正的；  eg: m_node.pickedRect -> m_node.absoluteRect
+QRect toAbsoluteRect(const QRect& rect);                                      // 将一个为负的 width/height 的 rect 转化为其为正的；  eg: m_paintNode.node.pickedRect -> m_paintNode.node.absoluteRect
 
 void stretchRect(QRect &rect, const QPoint& pt, const MyOrientationType& type);                                 // 将一个传入 rect 矩形拉伸变大变小
 bool allowableRangeErrorForPoint(const QPoint& p1, const QPoint& pt, const int& length = 3);                  // 允许的误差，比如手抖偏移几个像素

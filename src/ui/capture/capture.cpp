@@ -410,44 +410,44 @@ void Capture::dealMousePress(QMouseEvent *e)
 
     if (m_actType == ActionType::AT_wait) {
 
-        const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
-        setCursorShape(orieType, m_paintNode.node.p3);
+        // const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
+        // setCursorShape(orieType, m_paintNode.node.p3);
 
-        if (orieType == MyOrientationType::OT_internal) {
-            m_actType = ActionType::AT_move_picked_rect;
-            m_paintNode.node.pt = e->pos();
-        } else {
-            m_actType = ActionType::AT_stretch_picked_rect;
-            m_stretchPickedRectOrieType = orieType;
-            m_paintNode.node.pickedRect = largestRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
-        }
+        // if (orieType == MyOrientationType::OT_internal) {
+        //     m_actType = ActionType::AT_move_picked_rect;
+        //     m_paintNode.node.pt = e->pos();
+        // } else {
+        //     m_actType = ActionType::AT_stretch_picked_rect;
+        //     m_stretchPickedRectOrieType = orieType;
+        //     m_paintNode.node.pickedRect = largestRect(m_paintNode.node.pickedRect, m_paintNode.node.p1);
+        // }
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
 
-        m_view->setMouseTracking(true);
-        m_bFistUse = true;
+        // m_view->setMouseTracking(true);
+        // m_bFistUse = true;
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
-        m_paintNode.node.pt = e->pos();
-        setMouseTracking(true);
-        m_bFistUse = true;
+        // m_paintNode.node.pt = e->pos();
+        // setMouseTracking(true);
+        // m_bFistUse = true;
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
 
-        m_paintNode.node.trackPos.clear();
-        if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
-            m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
-        }
+        // m_paintNode.node.trackPos.clear();
+        // if (m_paintNode.pst == PaintShapeType::PST_manual_curve) {  // 只有这个才需要记录中间的轨迹点
+        //     m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
+        // }
 
-        m_paintNode.visible = true;
-        addGraphicsShapeItem();
+        // m_paintNode.visible = true;
+        // addGraphicsShapeItem();
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
     }
 
-    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
 }
 
 void Capture::dealMouseRelease(QMouseEvent *e)
@@ -460,51 +460,51 @@ void Capture::dealMouseRelease(QMouseEvent *e)
     if (m_actType == ActionType::AT_wait) {
 
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
-        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
-        m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
-        m_actType = ActionType::AT_wait;
+        // m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
+        // m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
+        // m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
-        m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
-        // 此时已经滑动和已经被按下过了，所以一定是结束的标记
-        if (allowableRangeErrorForPoint(m_paintNode.node.p1, m_paintNode.node.p2))
-            firstRectNodesAssignmentNode();
+        // m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
+        // // 此时已经滑动和已经被按下过了，所以一定是结束的标记
+        // if (allowableRangeErrorForPoint(m_paintNode.node.p1, m_paintNode.node.p2))
+        //     firstRectNodesAssignmentNode();
 
-        m_actType = ActionType::AT_wait;
+        // m_actType = ActionType::AT_wait;
 
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
-        setGraphicsShapeItem(true);
+        // setGraphicsShapeItem(true);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
-        setMovePickedRect();
+        // setMovePickedRect();
 
-        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
 
-        m_actType = ActionType::AT_wait;
+        // m_actType = ActionType::AT_wait;
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
 
         // m_paintNode.node.p3 = e->pos();
         // qDebug() << "----@MouseReleas0->" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << m_paintNode.node.pickedRect;
-        stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
-        ensurePositiveSize(m_paintNode.node.pickedRect);
-        m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
-        m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
-        m_actType = ActionType::AT_wait;
+        // stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
+        // ensurePositiveSize(m_paintNode.node.pickedRect);
+        // m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
+        // m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
+        // m_actType = ActionType::AT_wait;
 
-        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     }
 
 
-    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-    m_paintNode.node.p1 = m_paintNode.node.p2 = QPoint(); // 完成一次操作后，就重置
-    // m_paintNode.node.pickedRect = QRect();
-    // m_paintNode.node.absoluteRect = QRect();
+    // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    // m_paintNode.node.p1 = m_paintNode.node.p2 = QPoint(); // 完成一次操作后，就重置
+    // // m_paintNode.node.pickedRect = QRect();
+    // // m_paintNode.node.absoluteRect = QRect();
 
-    if (m_actType == ActionType::AT_wait)
-        m_view->setMouseTracking(true);
+    // if (m_actType == ActionType::AT_wait)
+    //     m_view->setMouseTracking(true);
 
 }
 
@@ -515,53 +515,53 @@ void Capture::dealMouseMove(QMouseEvent *e)
     // qDebug() << "dealMouseMove, m_paintNode.node:" << m_paintNode.node.printfInfo();
     // qDebug() << "dealMouseMove, m_paintNode:" << m_paintNode.node.p1 << m_paintNode.node.p2 << m_paintNode.node.p3 << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect;
 
-    const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
-    setCursorShape(orieType, m_paintNode.node.p3);
+    // const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
+    // setCursorShape(orieType, m_paintNode.node.p3);
 
     if (m_actType == ActionType::AT_wait) {
         // const auto& orieType = containsForRect(m_paintNode.node.pickedRect, m_paintNode.node.p3);
         // setCursorShape(orieType, m_paintNode.node.p3);
     } else if (m_actType == ActionType::AT_picking_custom_rect) {
 
-        if (m_bFistUse) {
-            m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p3);
-            m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
-        } else {
-            m_paintNode.node.p2 = e->pos();
-        }
+        // if (m_bFistUse) {
+        //     m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p3);
+        //     m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
+        // } else {
+        //     m_paintNode.node.p2 = e->pos();
+        // }
 
-        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
 
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
-        if (m_bFistUse) {
-            if (!allowableRangeErrorForPoint(m_paintNode.node.p3, m_paintNode.node.pt)) {
-                m_actType = ActionType::AT_picking_custom_rect;
-            }
-        } else {
-            startEnumWindowsRect();
-        }
+        // if (m_bFistUse) {
+        //     if (!allowableRangeErrorForPoint(m_paintNode.node.p3, m_paintNode.node.pt)) {
+        //         m_actType = ActionType::AT_picking_custom_rect;
+        //     }
+        // } else {
+        //     startEnumWindowsRect();
+        // }
     } else if (m_actType == ActionType::AT_select_drawn_shape) {
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
-        setGraphicsShapeItem(false);
+        // setGraphicsShapeItem(false);
     } else if (m_actType == ActionType::AT_move_drawn_shape) {
     } else if (m_actType == ActionType::AT_move_picked_rect) {
-        setMovePickedRect();
+        // setMovePickedRect();
 
-        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     } else if (m_actType == ActionType::AT_stretch_drawn_shape) {
     } else if (m_actType == ActionType::AT_stretch_picked_rect) {
-        stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
-        m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
-        m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
+        // stretchRect(m_paintNode.node.pickedRect, m_paintNode.node.p3, m_stretchPickedRectOrieType);
+        // m_paintNode.node.p1 = m_paintNode.node.pickedRect.topLeft();
+        // m_paintNode.node.p2 = m_paintNode.node.pickedRect.bottomRight();
 
-        m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
-        setGrayCoverPixmap(m_paintNode.node.absoluteRect);
+        // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+        // setGrayCoverPixmap(m_paintNode.node.absoluteRect);
     }
 
-    m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
+    // m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
 }
 
 void Capture::updateView(QMouseEvent *e)

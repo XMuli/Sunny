@@ -51,7 +51,7 @@ Capture::Capture(QWidget *parent)
     , m_bFistUse(false)
     , m_bAutoDetectRect(false)
     , m_stretchPickedRectOrieType(MyOrientationType::OT_empty)
-    , m_actType(ActionType::AT_picking_custom_rect)  // AT_picking_detection_windows_rect   AT_picking_custom_rect
+    , m_actType(ActionType::AT_picking_detection_windows_rect)  // AT_picking_detection_windows_rect   AT_picking_custom_rect
 {
     initUI();
     initConnect();
@@ -259,6 +259,7 @@ void Capture::onTopBar(const TopBarData &date)
         if (m_bar->dectTopBtnHasChecked()) {
             m_actType = ActionType::AT_drawing_shap_without_text; // 结合能够被按下的，默认假设为此，若是 text 下面单独赋值
 
+            setCursor(Qt::PointingHandCursor);
             if (type == PaintType::PT_rectangle) {         m_paintNode.pst = PaintShapeType::PST_rect;
             } else if (type == PaintType::PT_ellipse) {    m_paintNode.pst = PaintShapeType::PST_ellipse;
             } else if (type == PaintType::PT_arrow) {      m_paintNode.pst = PaintShapeType::PST_arrow;
@@ -274,7 +275,7 @@ void Capture::onTopBar(const TopBarData &date)
             }
 
             // if (s_type == type)
-            //     updateLastShapeItem();  // 自动切换形状
+                // updateLastShapeItem();  // 自动切换形状
             // s_type = type;
 
         } else {  // 工具绘画的全部都没有选中了
@@ -1624,7 +1625,7 @@ void Capture::printfDebug(QMouseEvent *e, QPointF scenePos)
     QDebug debug(&str1);
     debug << "\n\n---------------m_paintNode---------------\n[node] p1:" << m_paintNode.node.p1 << "p2:" << m_paintNode.node.p2 << "p3:" << m_paintNode.node.p3 << "\n"
           << "pickedRect:" << m_paintNode.node.pickedRect << "absoluteRect:" << m_paintNode.node.absoluteRect << "\n"
-          << "item:" << m_paintNode.item << "\n"
+          // << "item:" << m_paintNode.item << "\n"
           << "    " << "pst:" << paintShapeTypeToString(m_paintNode.pst) << "id:" << m_paintNode.id << "    " << "pointWidth:" << m_paintNode.pointWidth << "\n"
           << "pen:" << m_paintNode.pen << "    " << "brush:" << m_paintNode.brush << "\n"
           << "id:" <<m_paintNode.id <<"fuzzyMosaic:" << m_paintNode.fuzzyMosaic << "    " << "fuzzyBlur:" << m_paintNode.fuzzyBlur << "\n"

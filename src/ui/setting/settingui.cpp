@@ -1,4 +1,4 @@
-﻿#include "settingui.h"
+#include "settingui.h"
 #include "ui/setting/ui_settingui.h"
 #include "ui_settingui.h"
 #include "ui_sub_general.h"
@@ -793,7 +793,16 @@ void SettingUI::on_tabWidget_currentChanged(int index)
         // this->update();   // 尝试 Fix， 切换标签页会闪烁, 触发重绘
         // this->repaint();  // 强制立即绘制
         adjustSize();
+
+
+    #ifdef Q_OS_WIN
         setFixedSize(size());
+    #elif defined(Q_OS_UNIX)
+        setMinimumWidth(760);
+    #else
+    #endif
+
+//
     });
 }
 

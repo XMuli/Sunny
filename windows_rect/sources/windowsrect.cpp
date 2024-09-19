@@ -1,4 +1,4 @@
-﻿#include "windowsrect.h"
+#include "windowsrect.h"
 #include <iostream>
 #include <string>
 
@@ -45,9 +45,10 @@ bool enumWindowsRect(std::vector<RectNode> &rectNodes, const CrossHwnd &crossHwn
 
 bool uiaTree(std::vector<RectNode> &rectNodes, const CrossHwnd &crossHwnd)
 {
-    static UIATree uiaTree;
+
 
 #ifdef _WIN32
+    static UIATree uiaTree;
     uiaTree.TrackCursorAndPrintWindowDetails((HWND)crossHwnd.ntHWnd);
     rectNodes.clear();
     rectNodes = uiaTree.vecSort();

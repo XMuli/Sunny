@@ -407,11 +407,99 @@ endif()
 
 
 include(GNUInstallDirs)
-install(TARGETS ${project_name}
-    BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
+include (FeatureSummary)  # using  set_package_properties
+message("CMAKE_INSTALL_DATADIR: ${CMAKE_INSTALL_DATADIR}")
+#install(TARGETS ${project_name}
+#    BUNDLE DESTINATION .
+#    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+#    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+#)
+
+
+if (WIN32)
+elseif (APPLE)
+elseif (UNIX)
+
+    set(CMAKE_INSTALL_PREFIX /usr)
+    # Copying additional files into the .deb package
+#    install(DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/debian/
+#            DESTINATION "/DEBIAN"
+#            FILES_MATCHING PATTERN "*"
+#            )
+
+    # [/usr/share] - install /usr/share/applications/tech.xmuli.sunny.desktop
+    install (FILES ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/resources/cpack/tech.xmuli.sunny.desktop
+             DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications"
+             )
+    # - install /usr/share/icons/hicolor/scalable/apps/tech.xmuli.sunny.svg
+    install (FILES ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/resources/logo/logo.svg
+             DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+             RENAME tech.xmuli.sunny.svg
+             )
+
+     # - install /usr/share/metainfo/tech.xmuli.sunny.metainfo.xml
+     install (FILES ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/resources/cpack/appstream/tech.xmuli.sunny.metainfo.xml
+              DESTINATION "${CMAKE_INSTALL_DATADIR}/metainfo"
+              )
+
+    # [/usr/local] - xconfig.json log.conf, 再通过 postinst 脚本来修拷贝变更其位置
+    install(FILES ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/xconfig.json DESTINATION "/usr/local/${project_name}/config/")
+
+    # - install /usr/local/Sunny/translations/Sunny_*.qm
+    install (DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/translations
+             DESTINATION "/usr/local/${project_name}"
+             FILES_MATCHING PATTERN "*.qm"
+             )
+
+    # - install /usr/local/Sunny/resources folder
+    install (DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/resources
+             DESTINATION "/usr/local/${project_name}"
+             FILES_MATCHING PATTERN "*.*"
+             )
+
+    # [/usr/lib] - install /usr/lib/libWindowsRect.so
+    # 在 openKylin 1.0.1 1.0.2 系统下有些不一样，其值是 /usr/lib64，运行失败找不到库，解决方案需要将其替换，一共三处 ${CMAKE_INSTALL_LIBDIR} → "/usr/lib"
+    #
+    install (FILES ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/libWindowsRect.so
+             DESTINATION "/usr/lib"           # "/usr/lib" -> ${CMAKE_INSTALL_LIBDIR}  一共三处
+             )
+    # [/usr/bin] -------------------------
+    # install /usr/bin/Sunny
+    install (TARGETS ${project_name}
+             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+             LIBRARY DESTINATION "/usr/lib"
+             ARCHIVE DESTINATION "/usr/lib" COMPONENT Devel
+             )
+
+    message("---------->:" ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/*.so)
+    message("---------->RUNTIME:" ${RUNTIME})
+    message("---------->LIBRARY:" ${LIBRARY})
+    message("---------->ARCHIVE:" ${ARCHIVE})
+    message("---------->CMAKE_INSTALL_BINDIR:" ${CMAKE_INSTALL_BINDIR})
+    message("---------->CMAKE_INSTALL_LIBDIR:" ${CMAKE_INSTALL_LIBDIR})
+    message("---------->qm:" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/translations")
+
+    # CPACK: General Settings
+    set(CPACK_GENERATOR "DEB")                                                 # 设置CPack生成DEB包
+    set(CPACK_PACKAGE_NAME "${project_name}")
+    set(CPACK_PACKAGE_VERSION "${project_version}")
+    set(CPACK_PACKAGE_VENDOR "https://github.com/XMuli")
+    set(CPACK_PACKAGE_CONTACT "https://sunny.xmuli.tech")
+    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "XMuli <xmulitech@gmail.com>")         # 设置维护者信息
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Simple and beautiful screenshot software that supports Windows, macOS, and Linux. It also supports OCR and image translation features.")
+    set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}_${CPACK_PACKAGE_VERSION}")
+
+    # 指定 post-install 脚本文件;  ~/.config/Sunny 文件夹删除 → postinst-安装时删除;  postrm-卸载时删除
+    # set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/debian/postinst;${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/debian/postrm")
+
+    # 设置Debian软件包的依赖关系
+    set(CPACK_DEBIAN_PACKAGE_SHILIBDEPS ON)
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5x11extras5, libqt5widgets5, libqt5xml5, libqt5svg5, libqt5network5")
+#    set (CPACK_SYSTEM_NAME "${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+
+    include(CPack)
+endif()
+
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(${project_name})

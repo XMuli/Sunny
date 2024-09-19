@@ -5,71 +5,71 @@
     <name>BottomBar</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>6</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
     <name>Capture</name>
     <message>
         <source>Image Files(*.png);;Image Files(*.jpg);;Image Files(*.jpeg);;Image Files(*.bmp);;Image Files(*.gif);;All Files(*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>图片文件 (*.png);;图片文件 (*.jpg);;图片文件 (*.jpeg);;图片文件 (*.bmp);;图片文件 (*.gif);;所有文件 (*.*)</translation>
     </message>
     <message>
         <source>Save Files</source>
-        <translation type="unfinished"></translation>
+        <translation>保存文件</translation>
     </message>
     <message>
         <source>Success</source>
-        <translation type="unfinished"></translation>
+        <translation>成功</translation>
     </message>
     <message>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>失败</translation>
     </message>
     <message>
         <source>Image save to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>图片保存至 %1</translation>
     </message>
 </context>
 <context>
     <name>CaptureLogDlg</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>PushButton</source>
-        <translation type="unfinished"></translation>
+        <translation>按钮</translation>
     </message>
 </context>
 <context>
     <name>ColorLens</name>
     <message>
         <source>TextLabel</source>
-        <translation type="unfinished"></translation>
+        <translation>文本标签</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Press &lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt; to copy color&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;按 &lt;span style=&quot; font-weight:700;&quot;&gt;C&lt;/span&gt; 复制颜色&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Press &lt;span style=&quot; font-weight:700;&quot;&gt;Shift&lt;/span&gt; to Switch betten RGB/HEX&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;按 &lt;span style=&quot; font-weight:700;&quot;&gt;Shift&lt;/span&gt; 切换 RGB/HEX&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>(%1, %2)</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
     <name>ColorPicker</name>
     <message>
         <source>select color</source>
-        <translation type="unfinished"></translation>
+        <translation>选择颜色</translation>
     </message>
 </context>
 <context>
@@ -77,42 +77,43 @@
     <message>
         <source>Failed to register shortcut: %1
 </source>
-        <translation type="unfinished"></translation>
+        <translation>注册快捷键失败: %1
+</translation>
     </message>
     <message>
         <source>ERROR</source>
-        <translation type="unfinished"></translation>
+        <translation>错误</translation>
     </message>
 </context>
 <context>
     <name>ImageView</name>
     <message>
         <source>Load Image</source>
-        <translation type="unfinished"></translation>
+        <translation>加载图片</translation>
     </message>
     <message>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>放大</translation>
     </message>
     <message>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>缩小</translation>
     </message>
     <message>
         <source>Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>预设</translation>
     </message>
     <message>
         <source>Zoom: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>缩放: %1%</translation>
     </message>
     <message>
         <source>Image Files(*.png);;Image Files(*.jpg);;Image Files(*.jpeg);;Image Files(*.bmp);;Image Files(*.gif);;All Files(*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>图片文件 (*.png);;图片文件 (*.jpg);;图片文件 (*.jpeg);;图片文件 (*.bmp);;图片文件 (*.gif);;所有文件 (*.*)</translation>
     </message>
     <message>
         <source>Save Image</source>
-        <translation type="unfinished"></translation>
+        <translation>保存图片</translation>
     </message>
 </context>
 <context>
@@ -136,116 +137,116 @@ The birth of this project is inseparable from these open source software</source
     <name>MyDebugUI</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>TextLabel</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
     <name>OcrUI</name>
     <message>
         <source>Extract Text</source>
-        <translation type="unfinished"></translation>
+        <translation>提取文本</translation>
     </message>
     <message>
         <source>toolBar</source>
-        <translation type="unfinished"></translation>
+        <translation>工具栏</translation>
     </message>
     <message>
         <source>Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个</translation>
     </message>
     <message>
         <source>Original Image</source>
-        <translation type="unfinished"></translation>
+        <translation>对照</translation>
     </message>
     <message>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>放大</translation>
     </message>
     <message>
         <source>Shrink</source>
-        <translation type="unfinished"></translation>
+        <translation>缩小</translation>
     </message>
     <message>
         <source>Original Size</source>
-        <translation type="unfinished"></translation>
+        <translation>原始尺寸</translation>
     </message>
     <message>
         <source>Rotate</source>
-        <translation type="unfinished"></translation>
+        <translation>旋转</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑</translation>
     </message>
     <message>
         <source>Translate</source>
-        <translation type="unfinished"></translation>
+        <translation>翻译</translation>
     </message>
     <message>
         <source>Save as ...</source>
-        <translation type="unfinished"></translation>
+        <translation>另存为...</translation>
     </message>
 </context>
 <context>
     <name>PinUI</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>PushButton</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
     <name>PinWidget</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>复制</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>保存</translation>
     </message>
     <message>
         <source>Shadow</source>
-        <translation type="unfinished"></translation>
+        <translation>阴影</translation>
     </message>
     <message>
         <source>Opicaty</source>
-        <translation type="unfinished"></translation>
+        <translation>不透明度</translation>
     </message>
     <message>
         <source>%1%</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <source>Image Files(*.png);;Image Files(*.jpg);;Image Files(*.jpeg);;Image Files(*.bmp);;Image Files(*.gif);;All Files(*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>图片文件 (*.png);;图片文件 (*.jpg);;图片文件 (*.jpeg);;图片文件 (*.bmp);;图片文件 (*.gif);;所有文件 (*.*)</translation>
     </message>
     <message>
         <source>Save Files</source>
-        <translation type="unfinished"></translation>
+        <translation>保存文件</translation>
     </message>
     <message>
         <source>Zoom: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>缩放: %1%</translation>
     </message>
 </context>
 <context>
@@ -256,47 +257,47 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>CRASH</source>
-        <translation type="unfinished"></translation>
+        <translation>崩潰</translation>
     </message>
     <message>
         <source>Rose Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>玫瑰粉</translation>
     </message>
     <message>
         <source>Bright Orange</source>
-        <translation type="unfinished"></translation>
+        <translation>亮橙色</translation>
     </message>
     <message>
         <source>Golden Yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>金黄色</translation>
     </message>
     <message>
         <source>Lime Green</source>
-        <translation type="unfinished"></translation>
+        <translation>酸橙绿</translation>
     </message>
     <message>
         <source>Teal</source>
-        <translation type="unfinished"></translation>
+        <translation>青色</translation>
     </message>
     <message>
         <source>Sky Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>天蓝色</translation>
     </message>
     <message>
         <source>Royal Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>皇家蓝</translation>
     </message>
     <message>
         <source>Purple</source>
-        <translation type="unfinished"></translation>
+        <translation>紫色</translation>
     </message>
     <message>
         <source>Dark Gray</source>
-        <translation type="unfinished"></translation>
+        <translation>深灰色</translation>
     </message>
     <message>
         <source>Your current version is outdated. Please download the latest version from &lt;a href=&apos;https://sunny.xmuli.tech/&apos;&gt;https://sunny.xmuli.tech/&lt;/a&gt; or contact developer at &lt;a href=&apos;mailto:xmulitech@gmail.com&apos;&gt;xmulitech@gmail.com&lt;/a&gt; for the download link.</source>
-        <translation type="unfinished"></translation>
+        <translation>您的当前版本已过时。请从 &lt;a href=&apos;https://sunny.xmuli.tech/&apos;&gt;https://sunny.xmuli.tech/&lt;/a&gt; 下载最新版本，或者联系开发者获取下载链接：&lt;a href=&apos;mailto:xmulitech@gmail.com&apos;&gt;xmulitech@gmail.com&lt;/a&gt;。</translation>
     </message>
 </context>
 <context>
@@ -307,19 +308,19 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>Interface</source>
-        <translation type="unfinished"></translation>
+        <translation>界面</translation>
     </message>
     <message>
         <source>Recognition</source>
-        <translation type="unfinished"></translation>
+        <translation>识别</translation>
     </message>
     <message>
         <source>Output</source>
-        <translation type="unfinished"></translation>
+        <translation>输出</translation>
     </message>
     <message>
         <source>Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>快捷键</translation>
     </message>
     <message>
         <source>Update</source>
@@ -331,27 +332,27 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>auto</source>
-        <translation type="unfinished"></translation>
+        <translation>自动</translation>
     </message>
     <message>
         <source>colours</source>
-        <translation type="unfinished"></translation>
+        <translation>彩色</translation>
     </message>
     <message>
         <source>balck</source>
-        <translation type="unfinished"></translation>
+        <translation>黑色</translation>
     </message>
     <message>
         <source>white</source>
-        <translation type="unfinished"></translation>
+        <translation>白色</translation>
     </message>
     <message>
         <source>No Proxy</source>
-        <translation type="unfinished">不使用系统代理</translation>
+        <translation>不使用代理</translation>
     </message>
     <message>
         <source>System Proxy</source>
-        <translation type="unfinished">系统代理</translation>
+        <translation>系统代理</translation>
     </message>
     <message>
         <source>%1-bit</source>
@@ -363,7 +364,7 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>%1 Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 设置</translation>
     </message>
     <message>
         <source>Select Font</source>
@@ -371,18 +372,18 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>Select Quick Save Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>选择快速保存目录</translation>
     </message>
     <message>
         <source>Select Auto Save Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>选择自动保存目录</translation>
     </message>
 </context>
 <context>
     <name>ShortcutLineEdit</name>
     <message>
         <source>Press shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>按下快捷键</translation>
     </message>
 </context>
 <context>
@@ -397,7 +398,7 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Copyright (C) 2023-2024 &lt;a href=&quot;https://sunny.xmuli.tech/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#57a73f;&quot;&gt;sunny.xmuli.tech&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;版权所有 (C) 2023-2024 &lt;a href=&quot;https://sunny.xmuli.tech/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#57a73f;&quot;&gt;sunny.xmuli.tech&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>64 bit</source>
@@ -431,11 +432,11 @@ The birth of this project is inseparable from these open source software</source
     <name>SubImageRecognition</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Extract text：</source>
-        <translation type="unfinished"></translation>
+        <translation>提取文本:</translation>
     </message>
     <message>
         <source>OCR：</source>
@@ -474,171 +475,173 @@ The birth of this project is inseparable from these open source software</source
     <name>SubInterface</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="unfinished"></translation>
+        <translation>显示</translation>
     </message>
     <message>
         <source>Tray icon:</source>
-        <translation type="unfinished"></translation>
+        <translation>托盘图标:</translation>
     </message>
     <message>
         <source>Theme Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>主题颜色:</translation>
     </message>
     <message>
         <source>Border And Crosshair</source>
-        <translation type="unfinished"></translation>
+        <translation>边框和十字线</translation>
     </message>
     <message>
         <source>Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>宽度:</translation>
     </message>
     <message>
         <source>Border Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>边框颜色:</translation>
     </message>
     <message>
         <source>px</source>
-        <translation type="unfinished"></translation>
+        <translation>像素</translation>
     </message>
     <message>
         <source>Crosshair Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>十字线颜色:</translation>
     </message>
     <message>
         <source>Show crosshair</source>
-        <translation type="unfinished"></translation>
+        <translation>显示十字线</translation>
     </message>
     <message>
         <source>Magnifier</source>
-        <translation type="unfinished"></translation>
+        <translation>放大镜</translation>
     </message>
     <message>
         <source>Color value:</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色值:</translation>
     </message>
     <message>
         <source>No &apos;#&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>隐藏 &apos;#&apos;</translation>
     </message>
     <message>
         <source>Uppercase Hex</source>
-        <translation type="unfinished"></translation>
+        <translation>Hex 颜色值大写</translation>
     </message>
     <message>
         <source>Show Usage tips</source>
-        <translation type="unfinished"></translation>
+        <translation>显示操作提示</translation>
     </message>
 </context>
 <context>
     <name>SubOutput</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Image quality：</source>
-        <translation type="unfinished"></translation>
+        <translation>图像质量:</translation>
     </message>
     <message>
         <source>Range: [0,100] or -1.
 Specify 0 to obtain small compressed files, 100 for large uncompressed files,
 and specify -1 to let Sunny decide for you.</source>
-        <translation type="unfinished"></translation>
+        <translation>范围：[0,100] 或 -1.
+设为 0 可最大压缩图像，100 为完全不压缩,
+设为 -1 让 Sunny 为您决定。</translation>
     </message>
     <message>
         <source>Manual Save</source>
-        <translation type="unfinished"></translation>
+        <translation>手动保存</translation>
     </message>
     <message>
         <source>Remeber last used image extension</source>
-        <translation type="unfinished"></translation>
+        <translation>记住上一次使用的图片扩展名</translation>
     </message>
     <message>
         <source>File name:</source>
-        <translation type="unfinished"></translation>
+        <translation>文件名:</translation>
     </message>
     <message>
         <source>Preview:</source>
-        <translation type="unfinished"></translation>
+        <translation>预览:</translation>
     </message>
     <message>
         <source>2024xxx.png</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Quick Save</source>
-        <translation type="unfinished"></translation>
+        <translation>快捷保存</translation>
     </message>
     <message>
         <source>Ctrl + Shift + S</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>路径:</translation>
     </message>
     <message>
         <source>Show notification</source>
-        <translation type="unfinished"></translation>
+        <translation>显示通知</translation>
     </message>
     <message>
         <source>Change Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>更改文件夹</translation>
     </message>
     <message>
         <source>Open Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开文件夹</translation>
     </message>
     <message>
         <source>Auto Save</source>
-        <translation type="unfinished"></translation>
+        <translation>自动保存</translation>
     </message>
     <message>
         <source>Automatically save every screenshot will be saved to this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>所有截图将会自动被保存到该文件夹。</translation>
     </message>
     <message>
         <source>Naming Rules</source>
-        <translation type="unfinished"></translation>
+        <translation>命令规则</translation>
     </message>
 </context>
 <context>
     <name>SubShortcut</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Delay capture:</source>
-        <translation type="unfinished"></translation>
+        <translation>延时截屏:</translation>
     </message>
     <message>
         <source>Extract text capture:</source>
-        <translation type="unfinished"></translation>
+        <translation>截屏后提取文字:</translation>
     </message>
     <message>
         <source>Cpature:</source>
-        <translation type="unfinished"></translation>
+        <translation>截屏:</translation>
     </message>
     <message>
         <source>Scroll capture:</source>
-        <translation type="unfinished"></translation>
+        <translation>滚动截屏:</translation>
     </message>
     <message>
         <source>Open extract text:</source>
-        <translation type="unfinished"></translation>
+        <translation>打开提取文字窗口:</translation>
     </message>
     <message>
         <source>Key Bindings</source>
-        <translation type="unfinished"></translation>
+        <translation>内部快捷键</translation>
     </message>
     <message>
         <source>Restore Defaults</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复默认</translation>
     </message>
 </context>
 <context>
@@ -687,145 +690,149 @@ and specify -1 to let Sunny decide for you.</source>
         <source>Check for updates</source>
         <translation>检查更新</translation>
     </message>
+    <message>
+        <source>Manual website download</source>
+        <translation>从官方网站下载</translation>
+    </message>
 </context>
 <context>
     <name>SystemInfo</name>
     <message>
         <source>Idx</source>
-        <translation type="unfinished"></translation>
+        <translation>序号</translation>
     </message>
     <message>
         <source>DevicePixelRatio</source>
-        <translation type="unfinished"></translation>
+        <translation>设备像素比</translation>
     </message>
     <message>
         <source>Logical DPI</source>
-        <translation type="unfinished"></translation>
+        <translation>逻辑 DPI</translation>
     </message>
     <message>
         <source>Physical DPI</source>
-        <translation type="unfinished"></translation>
+        <translation>物理 DPI</translation>
     </message>
     <message>
         <source>RefreshRate</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新率</translation>
     </message>
     <message>
         <source>Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>可用区域</translation>
     </message>
     <message>
         <source>PhysicalSize</source>
-        <translation type="unfinished"></translation>
+        <translation>物理尺寸</translation>
     </message>
     <message>
         <source>VirtualGeometry</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟可用区域</translation>
     </message>
 </context>
 <context>
     <name>ToolBar</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
     <name>TopBar</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Rectangle (Ctrl + 1)</source>
-        <translation type="unfinished"></translation>
+        <translation>矩形 (Ctrl + 1)</translation>
     </message>
     <message>
         <source>Ellipse (Ctrl + 2)</source>
-        <translation type="unfinished"></translation>
+        <translation>椭圆 (Ctrl + 2)</translation>
     </message>
     <message>
         <source>Arrow (Ctrl + 3)</source>
-        <translation type="unfinished"></translation>
+        <translation>箭头 (Ctrl + 3)</translation>
     </message>
     <message>
         <source>Pencil (Ctrl + 4)</source>
-        <translation type="unfinished"></translation>
+        <translation>画笔 (Ctrl + 4)</translation>
     </message>
     <message>
         <source>Marker pen (Ctrl + 5)</source>
-        <translation type="unfinished"></translation>
+        <translation>记号笔 (Ctrl + 5)</translation>
     </message>
     <message>
         <source>Mosaic / Blur (Ctrl + 6)</source>
-        <translation type="unfinished"></translation>
+        <translation>马赛克 / 模糊 (Ctrl + 6)</translation>
     </message>
     <message>
         <source>Text (Ctrl + 7)</source>
-        <translation type="unfinished"></translation>
+        <translation>文本 (Ctrl + 7)</translation>
     </message>
     <message>
         <source>Serial (Ctrl + 8)</source>
-        <translation type="unfinished"></translation>
+        <translation>序号 (Ctrl + 8)</translation>
     </message>
     <message>
         <source>Scroll capture</source>
-        <translation type="unfinished"></translation>
+        <translation>滚动截屏</translation>
     </message>
     <message>
         <source>Translate</source>
-        <translation type="unfinished"></translation>
+        <translation>图片翻译</translation>
     </message>
     <message>
         <source>Extract text</source>
-        <translation type="unfinished"></translation>
+        <translation>提取文本</translation>
     </message>
     <message>
         <source>Undo (Ctrl + Z)</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销 (Ctrl + Z)</translation>
     </message>
     <message>
         <source>Redo (Ctrl + Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>重做 (Ctrl + Y)</translation>
     </message>
     <message>
         <source>Cancel Capture (Esc)</source>
-        <translation type="unfinished"></translation>
+        <translation>退出截屏 (Esc)</translation>
     </message>
     <message>
         <source>Pin to screen (Ctrl + T)</source>
-        <translation type="unfinished"></translation>
+        <translation>钉到屏幕上 (Ctrl + T)</translation>
     </message>
     <message>
         <source>Save to file (Ctrl + S)</source>
-        <translation type="unfinished"></translation>
+        <translation>保存到文件 (Ctrl + S)</translation>
     </message>
     <message>
         <source>Copy to clipboard (Ctrl + C)</source>
-        <translation type="unfinished"></translation>
+        <translation>复制到剪切板 (Ctrl + C)</translation>
     </message>
 </context>
 <context>
     <name>Tray</name>
     <message>
         <source>%1 is runing</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 正在运行中</translation>
     </message>
     <message>
         <source>You can control it via the tray icon.</source>
-        <translation type="unfinished"></translation>
+        <translation>您可以通过托盘图标进行控制。</translation>
     </message>
     <message>
         <source>Sunny Capture %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sunny 截屏 %1</translation>
     </message>
     <message>
         <source>Capture</source>
-        <translation type="unfinished"></translation>
+        <translation>截屏</translation>
     </message>
     <message>
         <source>Extract Text</source>
-        <translation type="unfinished"></translation>
+        <translation>提取文本</translation>
     </message>
     <message>
         <source>Setting</source>
@@ -844,32 +851,32 @@ and specify -1 to let Sunny decide for you.</source>
     <name>VersionUpdater</name>
     <message>
         <source>Update Available</source>
-        <translation type="unfinished"></translation>
+        <translation>有可用更新</translation>
     </message>
     <message>
         <source>A new version %1 is available. Do you want to download it?
 download link: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>有一个新版本 %1 可用。您是否要下载？下载链接：%2</translation>
     </message>
     <message>
         <source>No Update</source>
-        <translation type="unfinished"></translation>
+        <translation>没有更新</translation>
     </message>
     <message>
         <source>You are already on the latest version.</source>
-        <translation type="unfinished"></translation>
+        <translation>您已使用最新版本。</translation>
     </message>
     <message>
         <source>Request Limit</source>
-        <translation type="unfinished"></translation>
+        <translation>请求限制</translation>
     </message>
     <message>
         <source>Install new version</source>
-        <translation type="unfinished"></translation>
+        <translation>安装新版本</translation>
     </message>
     <message>
         <source>A new version [%1] is available. Do you want to install it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>有一个新版本 [%1] 可用。您是否要立即安装？</translation>
     </message>
 </context>
 </TS>

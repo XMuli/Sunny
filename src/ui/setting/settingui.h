@@ -70,11 +70,13 @@ private slots:
     void onSetProxy();
     void onTestReleased();
     void onDownloadProgress(qint64 bytesReceived, qint64 bytesTotal);
+    void onDownUrlReleased();
     void onCheckUpdateReleased();
     // sub_about.ui
     void onLicensesRelease();
     // tabWidget
     void on_tabWidget_currentChanged(int index);
+
 
 private:
     void initUI();

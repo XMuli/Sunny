@@ -688,6 +688,10 @@ e especifique -1 para deixar Sunny decidir por você.</translation>
         <source>Check for updates</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Manual website download</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SystemInfo</name>

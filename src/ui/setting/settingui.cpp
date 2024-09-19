@@ -297,6 +297,7 @@ void SettingUI::initSubUpdateUI()
     connect(ui_sub_update->leIP, &QLineEdit::editingFinished, this, &SettingUI::onSetProxy);
     connect(ui_sub_update->sbPort, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingUI::onSetProxy);
     connect(ui_sub_update->btnTest, &QPushButton::released, this, &SettingUI::onTestReleased);
+    connect(ui_sub_update->tbDownUrl, &QToolButton::released, this, &SettingUI::onDownUrlReleased);
     connect(ui_sub_update->btnCheckUpdate, &QPushButton::released, this, &SettingUI::onCheckUpdateReleased);
 }
 
@@ -731,6 +732,11 @@ void SettingUI::onDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
     ui_sub_update->progressBar->setValue(progress);
 }
 
+void SettingUI::onDownUrlReleased()
+{
+    QDesktopServices::openUrl(QUrl("https://github.com/XMuli/SunnyPages/releases"));  // 使用默认浏览器打开网址
+}
+
 void SettingUI::onCheckUpdateReleased()
 {
     // 尝试验证和下载网络
@@ -805,4 +811,6 @@ void SettingUI::on_tabWidget_currentChanged(int index)
 //
     });
 }
+
+
 

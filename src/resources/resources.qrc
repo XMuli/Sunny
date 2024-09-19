@@ -93,5 +93,6 @@
         <file>licenses/tripartite/itay-grudev_SingleApplication_LICENSE.txt</file>
         <file>licenses/tripartite/stackblur_BSD-2-Clause_LICENSE.txt</file>
         <file>licenses/tripartite/toojpeg_zlib_LICENSE.txt</file>
+        <file>images/update/download.svg</file>
     </qresource>
 </RCC>

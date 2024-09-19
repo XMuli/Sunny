@@ -1,4 +1,4 @@
-﻿#ifndef OCRUI_H
+#ifndef OCRUI_H
 #define OCRUI_H
 
 #include <QMainWindow>

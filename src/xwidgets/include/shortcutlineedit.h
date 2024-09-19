@@ -1,4 +1,4 @@
-﻿#ifndef SHORTCUTLINEEDIT_H
+#ifndef SHORTCUTLINEEDIT_H
 #define SHORTCUTLINEEDIT_H
 
 #include <QLineEdit>

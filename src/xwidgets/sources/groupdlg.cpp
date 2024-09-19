@@ -1,4 +1,4 @@
-﻿#include "groupdlg.h"
+#include "groupdlg.h"
 #include <QList>
 #include <QToolButton>
 #include <QDebug>

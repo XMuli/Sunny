@@ -1,4 +1,4 @@
-﻿#include "graphicstextitem.h"
+#include "graphicstextitem.h"
 #include <QGuiApplication>
 #include <QPainter>
 #include <QStyleOptionGraphicsItem>

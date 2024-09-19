@@ -1,4 +1,4 @@
-﻿#ifndef WINDOWSRECT_H
+#ifndef WINDOWSRECT_H
 #define WINDOWSRECT_H
 #include <vector>
 #include "windowsrect_global.h"

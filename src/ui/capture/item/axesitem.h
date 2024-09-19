@@ -1,4 +1,4 @@
-﻿#ifndef AXESITEM_H
+#ifndef AXESITEM_H
 #define AXESITEM_H
 
 #include <QPen>

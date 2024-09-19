@@ -1,4 +1,4 @@
-﻿#include "ocrui.h"
+#include "ocrui.h"
 #include "ui_ocrui.h"
 #include <QShortcut>
 #include <QDebug>

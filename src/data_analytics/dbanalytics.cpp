@@ -1,4 +1,4 @@
-﻿#include "dbanalytics.h"
+#include "dbanalytics.h"
 #include <QDateTime>
 #include <QNetworkRequest>
 #include <QGuiApplication>

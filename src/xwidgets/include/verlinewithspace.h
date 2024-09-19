@@ -1,4 +1,4 @@
-﻿#ifndef VERLINEWITHSPACE_H
+#ifndef VERLINEWITHSPACE_H
 #define VERLINEWITHSPACE_H
 
 #include <QWidget>

@@ -1,4 +1,4 @@
-﻿#include "x11windowsrect.h"
+#include "x11windowsrect.h"
 #include <locale> // 添加这行
 #include <codecvt>
 #include <stdint.h>

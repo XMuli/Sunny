@@ -1,4 +1,4 @@
-﻿#include "mydebugui.h"
+#include "mydebugui.h"
 #include "ui_mydebugui.h"
 
 MyDebugUI::MyDebugUI(QWidget *parent)

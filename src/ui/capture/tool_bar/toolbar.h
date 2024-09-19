@@ -1,4 +1,4 @@
-﻿#ifndef TOOLBAR_H
+#ifndef TOOLBAR_H
 #define TOOLBAR_H
 
 #include <QWidget>

@@ -1,4 +1,4 @@
-﻿#include "customgraphicsshapeitem.h"
+#include "customgraphicsshapeitem.h"
 #include <QtMath>
 #include "../capture.h"
 #ifndef M_PI

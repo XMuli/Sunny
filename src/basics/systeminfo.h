@@ -1,4 +1,4 @@
-﻿#ifndef SYSTEMINFO_H
+#ifndef SYSTEMINFO_H
 #define SYSTEMINFO_H
 
 #include <QObject>

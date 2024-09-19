@@ -1,4 +1,4 @@
-﻿#ifndef ZGRAPHICSVIEW_H
+#ifndef ZGRAPHICSVIEW_H
 #define ZGRAPHICSVIEW_H
 
 #include <QObject>

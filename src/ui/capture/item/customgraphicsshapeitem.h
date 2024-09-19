@@ -1,4 +1,4 @@
-﻿#ifndef CUSTOMGRAPHICSSHAPEITEM_H
+#ifndef CUSTOMGRAPHICSSHAPEITEM_H
 #define CUSTOMGRAPHICSSHAPEITEM_H
 
 #include <QAbstractGraphicsShapeItem>

@@ -1,4 +1,4 @@
-﻿#ifndef MYDEBUGUI_H
+#ifndef MYDEBUGUI_H
 #define MYDEBUGUI_H
 
 #include <QWidget>

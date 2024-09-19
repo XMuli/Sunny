@@ -1,4 +1,4 @@
-﻿#ifndef PADDLEOCR_H
+#ifndef PADDLEOCR_H
 #define PADDLEOCR_H
 #include <QApplication>
 #include <QObject>

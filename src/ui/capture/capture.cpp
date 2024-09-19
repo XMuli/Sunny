@@ -273,7 +273,7 @@ void Capture::onTopBar(const TopBarData &date)
             } else if (type == PaintType::PT_text) {
                 m_paintNode.pst = PaintShapeType::PST_text;
                 m_actType = ActionType::AT_drawing_only_text; // 其它都默认是 ActionType::AT_drawing_shap_without_text， 故特殊，需要补一下
-                setCursor(Qt::IBeamCursor);
+                // setCursor(Qt::IBeamCursor);
             } else if (type == PaintType::PT_serial) { m_paintNode.pst = PaintShapeType::PST_serial;
             } else { m_paintNode.pst = PaintShapeType::PST_empty;
             }

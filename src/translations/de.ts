@@ -205,6 +205,49 @@ The birth of this project is inseparable from these open source software</source
     </message>
 </context>
 <context>
+    <name>PinWidget</name>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished">Form</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opicaty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image Files(*.png);;Image Files(*.jpg);;Image Files(*.jpeg);;Image Files(*.bmp);;Image Files(*.gif);;All Files(*.*)</source>
+        <translation type="unfinished">Bilddateien(*.png);;Bilddateien(*.jpg);;Bilddateien(*.jpeg);;Bilddateien(*.bmp);;Bilddateien(*.gif);;Alle Dateien(*.*)</translation>
+    </message>
+    <message>
+        <source>Save Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom: %1%</source>
+        <translation type="unfinished">Zoom: %1%</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <source>CRASH</source>
@@ -647,6 +690,41 @@ und geben Sie -1 an, damit Sunny für Sie entscheiden kann.</translation>
     </message>
 </context>
 <context>
+    <name>SystemInfo</name>
+    <message>
+        <source>Idx</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DevicePixelRatio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logical DPI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Physical DPI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RefreshRate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Geometry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PhysicalSize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VirtualGeometry</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ToolBar</name>
     <message>
         <source>Form</source>
@@ -780,6 +858,18 @@ download link: %2</source>
     </message>
     <message>
         <source>You are already on the latest version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Request Limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install new version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new version [%1] is available. Do you want to install it now?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

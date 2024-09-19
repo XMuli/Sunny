@@ -238,16 +238,8 @@ void SettingUI::initSubShotrcutUI()
     setHotkeyIconStatus(w->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
     setHotkeyIconStatus(w->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
 
-#ifdef QT_DEBUG
-#else
-    w->label_2->hide();
-    w->hte_delay_capture->hide();
-    w->lab_delay_capture->hide();
-    w->label_4->hide();
-    w->hte_scroll_capture->hide();
-    w->lab_scroll_capture->hide();
-
-#endif
+    w->hte_delay_capture->setEnabled(false);
+    w->hte_scroll_capture->setEnabled(false);
 
     for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
         qDebug() << "it:" << it;

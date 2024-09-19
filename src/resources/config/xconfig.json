@@ -16,7 +16,7 @@
                 "width": 2
             },
             "crosshair": {
-                "color": "#0081FF",
+                "color": "#DF4187",
                 "width": 1,
                 "show": false
             }
@@ -41,7 +41,7 @@
             "show_notification": true
         },
         "auto_save": {
-            "disable": false,
+            "enable": false,
             "path": ""
         }
     },

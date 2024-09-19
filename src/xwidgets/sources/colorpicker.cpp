@@ -38,13 +38,13 @@ const QColor ColorPicker::pickedColor()
 
 void ColorPicker::setCurrPickedColor(const QString &color)
 {
-//    int i = 0;
+   // int i = 0;
     m_pickedBtn->setColor(color);
     if (m_colorPickerType == ColorPickerType::CT_horizontal) {
         for (auto it : findChildren<XColorButton*>()) {
 
-//            qDebug() << "i:" << i++ << it->color().name() << color << bool(it->color().name() == color);
-            if (it != m_pickedBtn && it->color().name() == color) {
+           // qDebug() << "i:" << i++ << it->color().name() << color << bool(it->color().name() == color);
+            if (it != m_pickedBtn && it->color().name().toUpper() == color.toUpper()) {
                 it->setChecked(true);
                 break;
             }
@@ -71,16 +71,16 @@ void ColorPicker::initUI()
 {
     QStringList colors;
     if (m_colorPickerType == ColorPickerType::CT_horizontal) {
-//        colors << "#387bfd" << "#8c3e94" << "#e7509e" << "#d13840"
-//               << "#e98226" << "#f6c632" << "#74b94a" << "#999898";
+        // colors << "#387BFD" << "#8C3E94" << "#E7509E" << "#D13840"
+               // << "#E98226" << "#F6C632" << "#74B94A" << "#999898";
         colors << "#DF4187" << "#FF5D00" << "#F8CB00" << "#23C400"
                << "#00A48A" << "#0081FF" << "#3C02FF" << "#8C00D4" << "#4D4D4D";
 
     } else {
-        colors << "#000000" << "#7f7f7f" << "#880015" << "#ed1c24" << "#ff7f27"
-               << "#fff200" << "#22b14c" << "#00a2e8" << "#3f48cc" << "#a349a4"
-               << "#ffffff" << "#c3c3c3" << "#b97a57" << "#ffaec9" << "#ffc90e"
-               << "#efe4b0" << "#b5e61d" << "#99d9ea" << "#7092be" << "#c8bfe7";
+        colors << "#000000" << "#7F7F7F" << "#880015" << "#ED1C24" << "#FF7F27"
+               << "#FFF200" << "#22B14C" << "#00A2E8" << "#3F48CC" << "#A349A4"
+               << "#FFFFFF" << "#C3C3C3" << "#B97A57" << "#FFAEC9" << "#FFC90E"
+               << "#EFE4B0" << "#B5E61D" << "#99D9EA" << "#7092BE" << "#C8BFE7";
     }
 
     const int halfCount = colors.size() / 2;

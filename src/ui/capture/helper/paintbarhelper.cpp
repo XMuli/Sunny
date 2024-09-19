@@ -330,3 +330,13 @@ QString getSystemTheme()
     return "unknown";
 #endif
 }
+
+int findColorIndex(const std::vector<ColorInfo> &colors, const QString &hexCode)
+{
+    for (size_t i = 0; i < colors.size(); ++i) {
+        if (colors[i].colorCode.toUpper() == hexCode.toUpper()) {
+            return static_cast<int>(i);  // 返回找到的序号
+        }
+    }
+    return -1;  // 如果没找到则返回 -1
+}

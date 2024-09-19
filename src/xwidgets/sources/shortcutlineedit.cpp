@@ -86,6 +86,7 @@ void ShortcutLineEdit::keyPressEvent(QKeyEvent *event)
     qDebug() << "ShortcutLineEdit keyPressEvent:" << event->text() << event->key() << event->modifiers();
     if (event->key() == Qt::Key_Backspace || event->key() == Qt::Key_Delete) {
         setKeySequence(QKeySequence()); // Clear key sequence
+        setText("");
     } else if (event->key() == Qt::Key_Shift || event->key() == Qt::Key_Control || event->key() == Qt::Key_Alt || event->key() == Qt::Key_Meta) {
         return; // Do not update key sequence for modifier keys only
     } else {

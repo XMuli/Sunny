@@ -125,7 +125,8 @@ void SettingUI::initSubInterfaceUI()
     w->horColorPicker->setCurrPickedColor(theme_color);
 
     // 边框和十字线
-    for (const ColorInfo &it : createColorList()) {  // 访问枚举值、颜色代码和翻译名称
+    const auto& list =  createColorList();
+    for (const ColorInfo &it :list) {  // 访问枚举值、颜色代码和翻译名称
         QIcon icon(":/images/setting/interface_widget/" + it.colorName + ".svg");
         w->cbb_border_color->addItem(icon, it.colorNameTranslation, it.colorCode);
         w->cbb_crosshair_color->addItem(icon, it.colorNameTranslation, it.colorCode);
@@ -133,7 +134,14 @@ void SettingUI::initSubInterfaceUI()
     const double height = w->cbb_border_color->height() * 3.0 / 4 - 2;
     const QSize size(height, height);
     w->cbb_border_color->setIconSize(size);
+
+    QString border_color = CJ_GET_QSTR("interface.border_and_crosshair.border.color");
+    QString crosshair_color = CJ_GET_QSTR("interface.border_and_crosshair.crosshair.color");
     w->cbb_crosshair_color->setIconSize(size);
+    w->cbb_border_color->setCurrentIndex(findColorIndex(list, border_color));
+    w->cbb_crosshair_color->setCurrentIndex(findColorIndex(list, crosshair_color));
+    w->sb_border_color->setValue(CJ_GET("interface.border_and_crosshair.border.width").get<int>());
+    w->sb_crosshair_color->setValue(CJ_GET("interface.border_and_crosshair.crosshair.width").get<int>());
 
     // Magnifier
     QStringList color_value = {"None",  "RGB", "HEX", "RGB + HEX", "HEX + RGB"};
@@ -171,7 +179,7 @@ void SettingUI::initSubOutputUI()
 
     const auto& quick_save_path = CJ_GET_QSTR("output.quick_save.path");
     const auto& quick_save_show_notification = CJ_GET("output.quick_save.show_notification").get<bool>();
-    const auto& auto_save_disable = CJ_GET("output.auto_save.disable").get<bool>();
+    const auto& auto_save_disable = CJ_GET("output.auto_save.enable").get<bool>();
     const auto& auto_save_path = CJ_GET_QSTR("output.auto_save.path");
 
     auto& w = ui_sub_output;
@@ -217,17 +225,29 @@ void SettingUI::initSubShotrcutUI()
     const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
     const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
 
-    ui_sub_shortcut->hte_cpature->setText(capture);
-    ui_sub_shortcut->hte_delay_capture->setText(delay_capture);
-    ui_sub_shortcut->hte_scroll_capture->setText(scroll_capture);
-    ui_sub_shortcut->hte_extract_text_capture->setText(extract_text_capture);
-    ui_sub_shortcut->hte_open_extract_text->setText(open_extract_text);
+    auto& w = ui_sub_shortcut;
+    w->hte_cpature->setText(capture);
+    w->hte_delay_capture->setText(delay_capture);
+    w->hte_scroll_capture->setText(scroll_capture);
+    w->hte_extract_text_capture->setText(extract_text_capture);
+    w->hte_open_extract_text->setText(open_extract_text);
 
-    setHotkeyIconStatus(ui_sub_shortcut->lab_cpature, HotKeyType::HKT_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_delay_capture, HotKeyType::HKT_delay_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_scroll_capture, HotKeyType::HKT_scroll_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
-    setHotkeyIconStatus(ui_sub_shortcut->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
+    setHotkeyIconStatus(w->lab_cpature, HotKeyType::HKT_capture);
+    setHotkeyIconStatus(w->lab_delay_capture, HotKeyType::HKT_delay_capture);
+    setHotkeyIconStatus(w->lab_scroll_capture, HotKeyType::HKT_scroll_capture);
+    setHotkeyIconStatus(w->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
+    setHotkeyIconStatus(w->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
+
+#ifdef QT_DEBUG
+#else
+    w->label_2->hide();
+    w->hte_delay_capture->hide();
+    w->lab_delay_capture->hide();
+    w->label_4->hide();
+    w->hte_scroll_capture->hide();
+    w->lab_scroll_capture->hide();
+
+#endif
 
     for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
         qDebug() << "it:" << it;
@@ -408,7 +428,7 @@ void SettingUI::onLanguageChanged(const QString &arg1)
     ui->retranslateUi(this);  // fix: 在 uiSubXxx 后面，i18n 被刷新为 Form
 
     ui_sub_general->btnFont->setText(CJ_GET_QSTR("general.font")); // fix: 切换语言后会被刷新掉
-    ui_sub_about->labProject->setText(QString("%1").arg(XPROJECT_NAME));
+    ui_sub_about->labProject->setText(QString("%1").arg(QString(XPROJECT_NAME).toUpper()));
     ui_sub_about->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
     ui_sub_about->labVersion->setText(tr("Version %1 (%2) - %3 %4").arg(XPROJECT_VERSION).arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
     setWindowTitle(tr("%1 Setting").arg(XPROJECT_NAME));
@@ -587,7 +607,7 @@ void SettingUI::onLineEditAutoSavePath(const QString &arg1)
 
 void SettingUI::onAutoSaveSetDiasble(bool arg1)
 {
-    CJ_SET("output.auto_save.disable", arg1);
+    CJ_SET("output.auto_save.enable", arg1);
 }
 
 void SettingUI::onAutoSaveOpenFolder()

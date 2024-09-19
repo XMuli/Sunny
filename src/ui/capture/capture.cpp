@@ -118,7 +118,7 @@ void Capture::onMousePressEvent(QMouseEvent *e)
     // qInfo() << "------onMousePressEvent()";
     dealMouseButton(e);
     dealMousePress(e);
-    // setDrawCrosshair();
+    setDrawCrosshair();
     updateView(e);
 }
 
@@ -128,7 +128,7 @@ void Capture::onMouseReleaseEvent(QMouseEvent *e)
     dealMouseButton(e);
     dealMouseRelease(e);
     showCustomWidget(m_bar);
-    // setDrawCrosshair();
+    setDrawCrosshair();
     updateView(e);
 }
 
@@ -139,7 +139,7 @@ void Capture::onMouseMoveEvent(QMouseEvent *e)
     dealMouseMove(e);
     showCustomWidget(m_bar);
     setColorLensVisible();
-    // setDrawCrosshair();
+    setDrawCrosshair();
     updateView(e);
 }
 
@@ -677,8 +677,7 @@ QString Capture::imageSavePath(const ImageSaveType &types)
         const bool& lastSuffix = CJ_GET("output.manual_save.remeber_last_image_extension").get<bool>();
         QString suffix = lastSuffix ? CJ_GET_QSTR("output.last_image_extension") : info.suffix();
 
-        const auto& formatName = formatToFileName(info.completeBaseName());
-        const QString& imageName = QDateTime::currentDateTime().toString(formatName) + "." + suffix;
+        const QString& imageName = formatToFileName(info.completeBaseName()) + "." + suffix;
 
         QString lastDir = CJ_GET_QSTR("output.last_dir");
 
@@ -721,7 +720,7 @@ bool Capture::imageSave(const QString &path, const bool &bClose)
     //     clipboard->setPixmap(pix);  // 由于 Qt 库会在应用程序终止时释放剪贴板对象; 故此处内存增加是必然的，不用额外 delete 处理； 氪！排查这么久结论居然是这个
     // }
 
-    if (!CJ_GET("output.auto_save.disable").get<bool>()) {
+    if (CJ_GET("output.auto_save.enable").get<bool>()) {
         const auto& auto_save_path = imageSavePath(ImageSaveType::IST_auto_save);
         if (!auto_save_path.isEmpty())
             pix.save(auto_save_path, nullptr, CJ_GET("output.image_quality").get<int>());
@@ -732,7 +731,7 @@ bool Capture::imageSave(const QString &path, const bool &bClose)
         const QFileInfo fileInfo(path);
         CJ_SET("output.last_dir", fileInfo.absolutePath().toStdString());
         CJ_SET("output.last_image_extension", fileInfo.suffix().toStdString());
-        qDebug() << "======>" << fileInfo.absolutePath() << fileInfo.suffix();
+        // qDebug() << "======>" << fileInfo.absolutePath() << fileInfo.suffix();
     }
 
     if (bClose)
@@ -1106,6 +1105,7 @@ void Capture::hideBorderItem()
 {
     if (m_garyItem) m_garyItem->hide();
     if (m_borderItem) m_borderItem->hide();
+    if (m_colorLens) m_colorLens->hide();
     m_view->update();
     QApplication::processEvents(); // 处理所有挂起的事件, 会处理所有挂起的事件，包括 hide() 和 update() 的效果
 }
@@ -1371,9 +1371,18 @@ void Capture::updateLastShapeItem()
                 item->setBrush(m_paintNode.id == 0 ? Qt::NoBrush : m_paintNode.brush);
             }
 
+            paNode.id = m_paintNode.id;
+            paNode.pointWidth = m_paintNode.pointWidth;
+            paNode.fuzzyMosaic = m_paintNode.fuzzyMosaic;
+            paNode.fuzzyBlur = m_paintNode.fuzzyBlur;
+            paNode.textStyles = m_paintNode.textStyles;
+            paNode.fontPt = m_paintNode.fontPt;
+            paNode.font = m_paintNode.font;
+            paNode.serialNode = m_paintNode.serialNode;
+            paNode.editType = m_paintNode.editType;
             paNode.pen = m_paintNode.pen;
             paNode.brush = m_paintNode.brush;
-            paNode.id = m_paintNode.id;
+
             item->updatePaintNode(paNode);  // 刷新最后一个绘画图形
             m_redo.back().id = m_paintNode.id;
             //

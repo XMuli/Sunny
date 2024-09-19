@@ -118,6 +118,7 @@ void ToolBar::initUI()
     connect(ui_bottom_bar->cbb_font_size, &QComboBox::currentTextChanged, this, &ToolBar::onFontSize);
     // 用户初次点击查看的效果
     ui->bottomDlg->hide();
+    ui_bottom_bar->tb_arrow_bloken->hide();
     adjustSize();
 }
 

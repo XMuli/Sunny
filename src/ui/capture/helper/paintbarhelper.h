@@ -190,6 +190,7 @@ struct ColorInfo {
 
 // 创建一个 std::vector 来存储 ColorInfo 结构体
 std::vector<ColorInfo> createColorList();
+int findColorIndex(const std::vector<ColorInfo>& colors, const QString& hexCode);
 
 void setAttrRecur(QDomElement &elem, QString strtagname, QString strattr, QString strattrval);
 QIcon changedSVGColor(QString path, QColor color, QSize size);

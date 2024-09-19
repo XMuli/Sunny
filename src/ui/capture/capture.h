@@ -73,6 +73,7 @@ private:
 
     QString imageSavePath(const ImageSaveType& types);
     bool imageSave(const QString& path, const bool& bClose = true);
+    QPixmap finishPixmap();
     void imageQuickSave();
 
 protected:
@@ -93,6 +94,7 @@ private:
     void onUndo();
     void onRedo();
     void onCancel();
+    void onPin();
     void onSave();
     void onCopy();
 

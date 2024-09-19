@@ -31,6 +31,7 @@
 #include "item/axesitem.h"
 #include "item/customgraphicsshapeitem.h"
 #include "item/graphicstextitem.h"
+#include "pin/pinwidget.h"
 // #include "ntscrollwin.h"
 
 Capture::Capture(QWidget *parent)
@@ -290,7 +291,7 @@ void Capture::onTopBar(const TopBarData &date)
         else if (type == PaintType::PT_undo) onUndo();
         else if (type == PaintType::PT_redo) onRedo();
         else if (type == PaintType::PT_cancel) onCancel();
-        else if (type == PaintType::PT_pin) ;
+        else if (type == PaintType::PT_pin) onPin();
         else if (type == PaintType::PT_save) onSave();
         else if (type == PaintType::PT_copy) onCopy();
 
@@ -740,6 +741,16 @@ bool Capture::imageSave(const QString &path, const bool &bClose)
     return ret;
 }
 
+QPixmap Capture::finishPixmap()
+{
+    hideBorderItem();
+    QPixmap retPix;
+    const auto& rt = m_pickRt.toRect();
+    if (!rt.isValid()) return retPix;
+    retPix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
+    return retPix;
+}
+
 void Capture::imageQuickSave()
 {
     const auto& path = imageSavePath(ImageSaveType::IST_quick_save);
@@ -1020,7 +1031,7 @@ void Capture::setAutoDisableUndoAndRedo()
 
 void Capture::onScrollCapture()
 {
-    hide();
+    // hide();
 
 #if defined(Q_OS_WIN)
 
@@ -1046,7 +1057,7 @@ void Capture::onScrollCapture()
 #else
 #endif
 
-    close();
+    // close();
 }
 
 
@@ -1092,6 +1103,27 @@ void Capture::onRedo()
 
 void Capture::onCancel()
 {
+    close();
+}
+
+void Capture::onPin()
+{
+#ifdef Q_OS_MAC
+    setWindowFlags(Qt::Dialog);
+    showNormal();
+#endif
+
+    const QRect& rect = m_pickRt.toRect();
+    PinWidget* w = new PinWidget(finishPixmap(), nullptr);
+    const int opacity = CJ_GET("pin.opacity").get<int>();
+    const int max = CJ_GET("pin.maximum_size").get<int>();
+    const int& margin = w->layoutMargin();
+    w->setWindowOpacity(opacity / 100.0);
+    w->setMaximumSize(QSize(max, max));
+    w->resize(rect.size());
+    w->move(mapToGlobal(rect.topLeft()) - QPoint(margin, margin)); // fix: 边框偏移给归位
+    w->show();
+
     close();
 }
 

@@ -104,6 +104,9 @@ set(src_files
     ui/capture/pin/pinui.h
     ui/capture/pin/pinui.cpp
     ui/capture/pin/pinui.ui
+    ui/capture/pin/pinwidget.h
+    ui/capture/pin/pinwidget.cpp
+    ui/capture/pin/pinwidget.ui
 
     ui/capture/tool_bar/topbar.ui
     ui/capture/tool_bar/bottombar.ui

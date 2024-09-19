@@ -28,6 +28,10 @@
             "show_usage_tips": true
         }
     },
+    "pin": {
+        "opacity": 100,
+        "maximum_size": 10000
+    },
     "output": {
         "image_quality": -1,
         "last_image_extension": "png",

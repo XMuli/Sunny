@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QShortcut>
 #include <QKeySequence>
+#include <QFileInfo>
 #include "../helper/paintbarhelper.h"
 #include "../item/graphicstextitem.h"
 #include "../capture.h"
@@ -109,6 +110,20 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_text->setProperty("type", int(PaintType::PT_text));
     ui_bottom_bar->grp_serial->setProperty("type", int(PaintType::PT_serial));
     ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
+
+    ui_top_bar->tbScrollCapture->hide();
+    ui_top_bar->tbTranslate->hide();
+
+#if defined(Q_OS_WIN)
+    QString filePath = qGuiApp->applicationDirPath() + "/sunny_ocr.dll";
+    QFileInfo fileInfo(filePath);
+    const bool haveOcrDll = fileInfo.exists() && fileInfo.isFile();
+    ui_top_bar->tbOcr->setVisible(haveOcrDll);
+    ui_top_bar->widget_2->setVisible(haveOcrDll);
+
+#else
+    ui_top_bar->tbOcr->hide();
+#endif
 
     #define CREATOR_QSHORTCUT(_keySequence, _tb) \
         new QShortcut(QKeySequence(_keySequence), this, [this]() { \

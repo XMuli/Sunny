@@ -465,6 +465,11 @@ void Capture::dealMouseRelease(QMouseEvent *e)
         m_paintNode.node.trackPos.emplace_back(m_paintNode.node.p3);
         m_pickRt = m_paintNode.node.pickedRect;
         m_actType = ActionType::AT_wait;
+
+        if (property("extract_text_capture").toBool()) {
+            onExtractText();
+            setProperty("extract_text_capture", false);
+        }
     } else if (m_actType == ActionType::AT_picking_detection_windows_rect) {
 
         m_paintNode.node.pickedRect = CaptureHelper::rectFromTowPos(m_paintNode.node.p1, m_paintNode.node.p2);
@@ -474,6 +479,11 @@ void Capture::dealMouseRelease(QMouseEvent *e)
             firstRectNodesAssignmentNode();
 
         m_actType = ActionType::AT_wait;
+
+        if (property("extract_text_capture").toBool()) {
+            onExtractText();
+            setProperty("extract_text_capture", false);
+        }
 
     } else if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) {
         setGraphicsShapeItem(true);
@@ -492,7 +502,6 @@ void Capture::dealMouseRelease(QMouseEvent *e)
         setGrayCoverPixmap();
         m_actType = ActionType::AT_wait;
     }
-
 
     m_paintNode.node.absoluteRect = toAbsoluteRect(m_paintNode.node.pickedRect);
     m_paintNode.node.p1 = m_paintNode.node.p2 = QPoint(); // 完成一次操作后，就重置
@@ -1067,11 +1076,12 @@ void Capture::onScrollCapture()
 
 
 void Capture::onExtractText()
-{
+{    
     const auto& rt = m_pickRt.toRect();
     if (!rt.isValid()) return;
 
     COMM.onExtractText();
+    hideBorderItem();
     QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
     QTimer::singleShot(10, [pix](){ COMM.extractTextLoadImage(pix); });  // Fix: 避免直接加载窗口卡住变白色
     close();

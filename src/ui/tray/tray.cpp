@@ -16,7 +16,7 @@ void Tray::capture(const HotKeyType &type)
 {
     qDebug() << "capture type:" << hotKeyTypeToString(type);
 
-    if (type == HotKeyType::HKT_capture) {
+    if (type == HotKeyType::HKT_capture || type == HotKeyType::HKT_extract_text_capture) {
         if (!m_capture) m_capture = new Capture();
 
         #ifdef Q_OS_WIN
@@ -25,16 +25,20 @@ void Tray::capture(const HotKeyType &type)
             m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
         #endif
 
-        // delayAndCustomFunction();
-        qDebug() << "capture() HKT_capture  1";
+        if (type == HotKeyType::HKT_capture) {
+            qDebug() << "capture() HKT_capture  1";
+        } else if (type == HotKeyType::HKT_extract_text_capture) {
+            m_capture->setProperty("extract_text_capture", true);
+            qDebug() << "capture() HKT_extract_text_capture  4";
+        }
+
     } else if (type == HotKeyType::HKT_delay_capture) {
+        // delayAndCustomFunction();
         qDebug() << "capture() HKT_delay_capture  2";
     } else if (type == HotKeyType::HKT_scroll_capture) {
         qDebug() << "capture() HKT_scroll_capture  3";
-    } else if (type == HotKeyType::HKT_extract_text_capture) {
-        COMM.onExtractText();
-        qDebug() << "capture() HKT_extract_text_capture  4";
     } else if (type == HotKeyType::HKT_open_extract_text) {
+        COMM.onExtractText();
         qDebug() << "capture() HKT_open_extract_text  5";
     }
 
@@ -73,6 +77,7 @@ void Tray::setAppFont(const QString &tFont)
 
 void Tray::initUI()
 {
+    qApp->setStyleSheet(QString("QToolTip { background-color: %1; border: 1px solid black; }").arg(QPalette().color(QPalette::Window).name()));
     setAppFont("");
     QAction* capture     = new QAction(this);
     QAction* extractText = new QAction(this);

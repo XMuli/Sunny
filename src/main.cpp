@@ -45,8 +45,8 @@ int main(int argc, char* argv[])
     // TRAY.onSetting();
     // TRAY.onCapture();
 
-    // OcrUI ocrUI;
-    // ocrUI.show();
+    OcrUI ocrUI;
+    ocrUI.show();
 
     // PinUI pinUI;
     // pinUI.show();

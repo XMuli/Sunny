@@ -155,6 +155,7 @@ void ImageView::mouseReleaseEvent(QMouseEvent *event)
 
 void ImageView::dragEnterEvent(QDragEnterEvent *event)
 {
+    qDebug() << "dragEnterEvent:" << event->mimeData()->hasUrls();
     // 只接受文件类型的拖放
     if (event->mimeData()->hasUrls()) {
         event->acceptProposedAction();
@@ -165,6 +166,7 @@ void ImageView::dragEnterEvent(QDragEnterEvent *event)
 
 void ImageView::dropEvent(QDropEvent *event)
 {
+    qDebug() << "dropEvent:" << event->mimeData()->hasUrls();
     const QList<QUrl> urls = event->mimeData()->urls();
     if (!urls.isEmpty()) {
         QString filePath = urls.first().toLocalFile();
@@ -189,7 +191,7 @@ void ImageView::setPixmap(const QPixmap &newPix, const bool extractText)
     m_pix = newPix;
 
     if (extractText) {
-        const QString& path = property("cacheDirIn").toString() + QDateTime::currentDateTime().toString("$yyyyMMdd_hhmmss$") + ".png";
+        const QString& path = property("cacheDirIn").toString() + "/" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss") + ".png";
         bool ok = m_pix.save(path);
         setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
         update();
@@ -207,7 +209,7 @@ void ImageView::initUI()
     m_labZoom->move(10, 10);
     creatInputOutputDir();
     setAcceptDrops(true);  // 启用拖放功能
-    setPixmap(QPixmap(":/images/ocr/select_image.svg"), false);
+    // setPixmap(QPixmap(":/images/ocr/select_image.svg"), false);
     connect(m_timerLabZoom, &QTimer::timeout, [this]() { m_labZoom->hide();});
 }
 
@@ -223,7 +225,7 @@ void ImageView::updateZoomLabel()
 void ImageView::loadImageOCR(QString imageFile)
 {
 
-    setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
+    // setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
     // imageFileOutput =  "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/output1";
     QString imageFileOutput = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/output").arg(XPROJECT_NAME);
     QDir dir(imageFileOutput);
@@ -251,6 +253,8 @@ void ImageView::loadImageOCR(QString imageFile)
     commandList << "--output=" + imageFileOutput;
     // commandList << "--rec_batch_num=1";
     // commandList << "--cpu_threads=1";
+
+
 
     std::vector<std::string> stringList;
     std::vector<char*> args;

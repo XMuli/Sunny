@@ -286,6 +286,7 @@ void SettingUI::initSubUpdateUI()
         "}"
         );
     ui_sub_update->downProgessDlg->hide();
+    ui_sub_update->btnTest->hide();
 
     // sub_update.ui
     connect(ui_sub_update->cbAutoCheckUpdate, &QCheckBox::clicked, this, &SettingUI::onAutoCheckUpdateClicked);

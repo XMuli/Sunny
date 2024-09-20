@@ -153,13 +153,13 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
     #if defined(Q_OS_WIN)
 
         if (CJ_GET_QSTR("about.info.arch_bit") == "64") {  // 下载 64 bit
-            if (name.contains("x64") && name.contains("setup") && name.contains("exe")) {
+            if (name.contains("x64") && (name.contains("exe") || name.contains("zip"))) {
                 url = QString::fromStdString(it["browser_download_url"].get<std::string>());
                 if (size <= 50) bigFile = false;
                 break;
             }
         } else {  //下载 32 bit
-            if (name.contains("x86") && name.contains("setup") && name.contains("exe")) {
+            if (name.contains("x86") && (name.contains("exe") || name.contains("zip"))) {
                 url = QString::fromStdString(it["browser_download_url"].get<std::string>());
                 if (size <= 50) bigFile = false;
                 break;
@@ -188,12 +188,14 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
         const auto& ret = QMessageBox::information(nullptr, tr("Update Available"), tr("A new version %1 is available. Do you want to download it?\ndownload link: %2").arg(latestVersion, url), QMessageBox::Ok | QMessageBox::Cancel);
         if (ret == QMessageBox::Ok) {
 
-            if (bigFile) {
-                QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
-                return;
-            } else {
-                downLatestVersion(url);
-            }
+            QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
+
+            // if (bigFile) {
+            //     QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
+            //     return;
+            // } else {
+            //     downLatestVersion(url);
+            // }
         }
     } else {
         emit COMM.sigShowSystemMessagebox(tr("No Update"), tr("You are already on the latest version."), 10 * 1000);

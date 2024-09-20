@@ -744,38 +744,6 @@ and specify -1 to let Sunny decide for you.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Rectangle (Ctrl + 1)</source>
-        <translation>矩形 (Ctrl + 1)</translation>
-    </message>
-    <message>
-        <source>Ellipse (Ctrl + 2)</source>
-        <translation>椭圆 (Ctrl + 2)</translation>
-    </message>
-    <message>
-        <source>Arrow (Ctrl + 3)</source>
-        <translation>箭头 (Ctrl + 3)</translation>
-    </message>
-    <message>
-        <source>Pencil (Ctrl + 4)</source>
-        <translation>画笔 (Ctrl + 4)</translation>
-    </message>
-    <message>
-        <source>Marker pen (Ctrl + 5)</source>
-        <translation>记号笔 (Ctrl + 5)</translation>
-    </message>
-    <message>
-        <source>Mosaic / Blur (Ctrl + 6)</source>
-        <translation>马赛克 / 模糊 (Ctrl + 6)</translation>
-    </message>
-    <message>
-        <source>Text (Ctrl + 7)</source>
-        <translation>文本 (Ctrl + 7)</translation>
-    </message>
-    <message>
-        <source>Serial (Ctrl + 8)</source>
-        <translation>序号 (Ctrl + 8)</translation>
-    </message>
-    <message>
         <source>Scroll capture</source>
         <translation>滚动截屏</translation>
     </message>
@@ -788,28 +756,60 @@ and specify -1 to let Sunny decide for you.</source>
         <translation>提取文本</translation>
     </message>
     <message>
-        <source>Undo (Ctrl + Z)</source>
-        <translation>撤销 (Ctrl + Z)</translation>
-    </message>
-    <message>
-        <source>Redo (Ctrl + Y)</source>
-        <translation>重做 (Ctrl + Y)</translation>
-    </message>
-    <message>
         <source>Cancel Capture (Esc)</source>
         <translation>退出截屏 (Esc)</translation>
     </message>
     <message>
-        <source>Pin to screen (Ctrl + T)</source>
-        <translation>钉到屏幕上 (Ctrl + T)</translation>
+        <source>Rectangle (Ctrl+1)</source>
+        <translation>矩形 (Ctrl+1)</translation>
     </message>
     <message>
-        <source>Save to file (Ctrl + S)</source>
-        <translation>保存到文件 (Ctrl + S)</translation>
+        <source>Ellipse (Ctrl+2)</source>
+        <translation>椭圆 (Ctrl+2)</translation>
     </message>
     <message>
-        <source>Copy to clipboard (Ctrl + C)</source>
-        <translation>复制到剪切板 (Ctrl + C)</translation>
+        <source>Arrow (Ctrl+3)</source>
+        <translation>箭头 (Ctrl+3)</translation>
+    </message>
+    <message>
+        <source>Pencil (Ctrl+4) (B)</source>
+        <translation>画笔 (Ctrl+4) (B)</translation>
+    </message>
+    <message>
+        <source>Marker pen (Ctrl+5)</source>
+        <translation>记号笔 (Ctrl+5)</translation>
+    </message>
+    <message>
+        <source>Blur/Mosaic (Ctrl+6)</source>
+        <translation>模糊/马赛克 (Ctrl+6)</translation>
+    </message>
+    <message>
+        <source>Text (Ctrl+7) (T)</source>
+        <translation>文本 (Ctrl+7) (T)</translation>
+    </message>
+    <message>
+        <source>Serial (Ctrl+8) (S)</source>
+        <translation>序号 (Ctrl+8) (S)</translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation>撤销 (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Y)</source>
+        <translation>重做 (Ctrl+Y)</translation>
+    </message>
+    <message>
+        <source>Pin to screen (Ctrl+T)</source>
+        <translation>钉在屏幕上 (Ctrl+T)</translation>
+    </message>
+    <message>
+        <source>Save to file (Ctrl+S)</source>
+        <translation>保存到文件 (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard (Ctrl+C)</source>
+        <translation>复制到剪切板 (Ctrl+C)</translation>
     </message>
 </context>
 <context>

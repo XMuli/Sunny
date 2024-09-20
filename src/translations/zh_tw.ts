@@ -308,7 +308,7 @@ The birth of this project is inseparable from these open source software</source
     </message>
     <message>
         <source>Interface</source>
-        <translation>介面</translation>
+        <translation>界面</translation>
     </message>
     <message>
         <source>Recognition</source>
@@ -744,38 +744,6 @@ and specify -1 to let Sunny decide for you.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Rectangle (Ctrl + 1)</source>
-        <translation>矩形 (Ctrl + 1)</translation>
-    </message>
-    <message>
-        <source>Ellipse (Ctrl + 2)</source>
-        <translation>橢圓 (Ctrl + 2)</translation>
-    </message>
-    <message>
-        <source>Arrow (Ctrl + 3)</source>
-        <translation>箭頭 (Ctrl + 3)</translation>
-    </message>
-    <message>
-        <source>Pencil (Ctrl + 4)</source>
-        <translation>畫筆 (Ctrl + 4)</translation>
-    </message>
-    <message>
-        <source>Marker pen (Ctrl + 5)</source>
-        <translation>記號筆 (Ctrl + 5)</translation>
-    </message>
-    <message>
-        <source>Mosaic / Blur (Ctrl + 6)</source>
-        <translation>馬賽克 / 模糊 (Ctrl + 6)</translation>
-    </message>
-    <message>
-        <source>Text (Ctrl + 7)</source>
-        <translation>文本 (Ctrl + 7)</translation>
-    </message>
-    <message>
-        <source>Serial (Ctrl + 8)</source>
-        <translation>序號 (Ctrl + 8)</translation>
-    </message>
-    <message>
         <source>Scroll capture</source>
         <translation>滾動截屏</translation>
     </message>
@@ -788,28 +756,60 @@ and specify -1 to let Sunny decide for you.</source>
         <translation>提取文本</translation>
     </message>
     <message>
-        <source>Undo (Ctrl + Z)</source>
-        <translation>撤銷 (Ctrl + Z)</translation>
-    </message>
-    <message>
-        <source>Redo (Ctrl + Y)</source>
-        <translation>重做 (Ctrl + Y)</translation>
-    </message>
-    <message>
         <source>Cancel Capture (Esc)</source>
         <translation>退出截屏 (Esc)</translation>
     </message>
     <message>
-        <source>Pin to screen (Ctrl + T)</source>
-        <translation>釘到屏幕上 (Ctrl + T)</translation>
+        <source>Rectangle (Ctrl+1)</source>
+        <translation>矩形 (Ctrl+1)</translation>
     </message>
     <message>
-        <source>Save to file (Ctrl + S)</source>
-        <translation>保存到文件 (Ctrl + S)</translation>
+        <source>Ellipse (Ctrl+2)</source>
+        <translation>橢圓 (Ctrl+2)</translation>
     </message>
     <message>
-        <source>Copy to clipboard (Ctrl + C)</source>
-        <translation>複製到剪切板 (Ctrl + C)</translation>
+        <source>Arrow (Ctrl+3)</source>
+        <translation>箭頭 (Ctrl+3)</translation>
+    </message>
+    <message>
+        <source>Pencil (Ctrl+4) (B)</source>
+        <translation>畫筆 (Ctrl+4) (B)</translation>
+    </message>
+    <message>
+        <source>Marker pen (Ctrl+5)</source>
+        <translation>記號筆 (Ctrl+5)</translation>
+    </message>
+    <message>
+        <source>Blur/Mosaic (Ctrl+6)</source>
+        <translation>模糊/馬賽克c (Ctrl+6)</translation>
+    </message>
+    <message>
+        <source>Text (Ctrl+7) (T)</source>
+        <translation>文本 (Ctrl+7) (T)</translation>
+    </message>
+    <message>
+        <source>Serial (Ctrl+8) (S)</source>
+        <translation>序號 (Ctrl+8) (S)</translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation>撤銷 (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Y)</source>
+        <translation>重做 (Ctrl+Y)</translation>
+    </message>
+    <message>
+        <source>Pin to screen (Ctrl+T)</source>
+        <translation>釘在屏幕上 (Ctrl+T)</translation>
+    </message>
+    <message>
+        <source>Save to file (Ctrl+S)</source>
+        <translation>保存到文件 (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Copy to clipboard (Ctrl+C)</source>
+        <translation>複製到剪切板 (Ctrl+C)</translation>
     </message>
 </context>
 <context>

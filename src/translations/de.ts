@@ -742,38 +742,6 @@ und geben Sie -1 an, damit Sunny für Sie entscheiden kann.</translation>
         <translation type="unfinished">Form</translation>
     </message>
     <message>
-        <source>Rectangle (Ctrl + 1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ellipse (Ctrl + 2)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Arrow (Ctrl + 3)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pencil (Ctrl + 4)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Marker pen (Ctrl + 5)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mosaic / Blur (Ctrl + 6)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Text (Ctrl + 7)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Serial (Ctrl + 8)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Scroll capture</source>
         <translation type="unfinished"></translation>
     </message>
@@ -786,27 +754,59 @@ und geben Sie -1 an, damit Sunny für Sie entscheiden kann.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Undo (Ctrl + Z)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Redo (Ctrl + Y)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Cancel Capture (Esc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pin to screen (Ctrl + T)</source>
+        <source>Rectangle (Ctrl+1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Save to file (Ctrl + S)</source>
+        <source>Ellipse (Ctrl+2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Copy to clipboard (Ctrl + C)</source>
+        <source>Arrow (Ctrl+3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pencil (Ctrl+4) (B)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marker pen (Ctrl+5)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur/Mosaic (Ctrl+6)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text (Ctrl+7) (T)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Serial (Ctrl+8) (S)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Y)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin to screen (Ctrl+T)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to file (Ctrl+S)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy to clipboard (Ctrl+C)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

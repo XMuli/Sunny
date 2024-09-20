@@ -52,8 +52,8 @@
     "shortcuts": {
         "disable": false,
         "capture": "F1",
-        "delay_capture": "Print",
-        "scroll_capture": "Ctrl+F1",
+        "delay_capture": "ScrollLock",
+        "scroll_capture": "Pause",
         "extract_text_capture": "Alt+F1",
         "open_extract_text": "Ctrl+Shift+T"
     },

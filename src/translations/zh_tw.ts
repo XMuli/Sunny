@@ -854,11 +854,6 @@ and specify -1 to let Sunny decide for you.</source>
         <translation>有可用更新</translation>
     </message>
     <message>
-        <source>A new version %1 is available. Do you want to download it?
-download link: %2</source>
-        <translation>有一個新版本 %1 可用。您是否要下載？下載連結：%2</translation>
-    </message>
-    <message>
         <source>No Update</source>
         <translation>沒有更新</translation>
     </message>
@@ -877,6 +872,10 @@ download link: %2</source>
     <message>
         <source>A new version [%1] is available. Do you want to install it now?</source>
         <translation>有一個新版本 [%1] 可用。您是否要立即安裝？</translation>
+    </message>
+    <message>
+        <source>A new version %1 is available.</source>
+        <translation>有一個新版本 [%1] 可用。</translation>
     </message>
 </context>
 </TS>

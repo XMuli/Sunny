@@ -42,11 +42,6 @@ int main(int argc, char* argv[])
     COMM.loadTranslation("");
     COMM.trialVersion();
     TRAY;
-    // TRAY.onSetting();
-    // TRAY.onCapture();
-
-    OcrUI ocrUI;
-    ocrUI.show();
 
     // PinUI pinUI;
     // pinUI.show();

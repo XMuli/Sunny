@@ -108,8 +108,6 @@ void Tray::initUI()
     m_trayIcon->show();
 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
-
-
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
     connect(extractText, &QAction::triggered, &COMM, &Communication::onExtractText);
     connect(setting, &QAction::triggered, this, &Tray::onSetting);
@@ -130,7 +128,7 @@ void Tray::initUI()
     }
 
     // 1 分钟后开始自动检测新版本
-    QTimer::singleShot(1 * 2 * 1000, this, []() {
+    QTimer::singleShot(10 * 60 * 1000, this, []() {
 
         const bool b = COMM.verUpdate()->userAllowCheckUpdate();
         qDebug() << "[userAllowCheckUpdate]: " <<  (b ? "true" : "false");

@@ -2,8 +2,8 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 #pragma parseroption -p
 #define MyAppName "Sunny"
-#define MyAppVersion "2.0.0"
-#define MyAppPublisher "Zhang Wengeng"
+#define MyAppVersion "2.1.1"
+#define MyAppPublisher "Wengeng Zhang"
 #define MyAppCompany "XMuli"
 #define MyAppURL "https://sunny.xmuli.tech"
 #define MyAppExeName "Sunny.exe"                     

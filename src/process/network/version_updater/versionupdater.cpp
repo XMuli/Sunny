@@ -185,10 +185,12 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
     qDebug().noquote() << "------------->" << latestVersion << name << size << "url:" << url;
 
     if (QVersionNumber::fromString(m_localVersion) < QVersionNumber::fromString(latestVersion)) {
-        const auto& ret = QMessageBox::information(nullptr, tr("Update Available"), tr("A new version %1 is available. Do you want to download it?\ndownload link: %2").arg(latestVersion, url), QMessageBox::Ok | QMessageBox::Cancel);
-        if (ret == QMessageBox::Ok) {
+        emit COMM.sigShowSystemMessagebox(tr("Update Available"), tr("A new version %1 is available.").arg(latestVersion), 10 * 1000);
+        // QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
+        // const auto& ret = QMessageBox::information(nullptr, tr("Update Available"), tr("A new version %1 is available. Do you want to download it?\ndownload link: %2").arg(latestVersion, url), QMessageBox::Ok | QMessageBox::Cancel);
+        // if (ret == QMessageBox::Ok) {
 
-            QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
+        //     QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
 
             // if (bigFile) {
             //     QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
@@ -196,7 +198,7 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
             // } else {
             //     downLatestVersion(url);
             // }
-        }
+        // }
     } else {
         emit COMM.sigShowSystemMessagebox(tr("No Update"), tr("You are already on the latest version."), 10 * 1000);
     }

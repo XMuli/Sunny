@@ -21,8 +21,8 @@ DbAnalytics::DbAnalytics(QObject *parent) : QObject(parent) {
 void DbAnalytics::sendData(const QString& mark) {
 
 // #ifdef NO_SEND_USER_DATA
-    qDebug() << "not send user data! this is develop";
-    return;
+    // qDebug() << "not send user data! this is develop";
+    // return;
 // #endif
 
     QString urlString = "https://47.110.40.198:5000/add_data";

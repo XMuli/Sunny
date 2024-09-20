@@ -852,11 +852,6 @@ e especifique -1 para deixar Sunny decidir por você.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A new version %1 is available. Do you want to download it?
-download link: %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No Update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -874,6 +869,10 @@ download link: %2</source>
     </message>
     <message>
         <source>A new version [%1] is available. Do you want to install it now?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new version %1 is available.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

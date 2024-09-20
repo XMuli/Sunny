@@ -68,8 +68,6 @@
    </attribute>
    <addaction name="actionPrevious"/>
    <addaction name="actionNext"/>
-   <addaction name="actionOriginal_Image"/>
-   <addaction name="separator"/>
    <addaction name="actionZoom"/>
    <addaction name="actionShrink"/>
    <addaction name="actionOriginal_Size"/>
@@ -79,6 +77,7 @@
    <addaction name="separator"/>
    <addaction name="actionTranslate"/>
    <addaction name="actionExtract_Text"/>
+   <addaction name="actionOriginal_Image"/>
    <addaction name="actionSave_as"/>
   </widget>
   <action name="actionPrevious">

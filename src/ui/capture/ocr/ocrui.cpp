@@ -13,11 +13,10 @@ OcrUI::OcrUI(QWidget *parent)
 
     ui->menubar->hide();
     ui->statusbar->hide();
-    // ui->actionPrevious->setVisible(false);
-    // ui->actionNext->setVisible(false);
-    // ui->actionNext->setVisible(false);
-    // ui->actionTranslate->setVisible(false);
-    // ui->actionExtract_Text->setVisible(false);
+    ui->actionPrevious->setVisible(false);
+    ui->actionNext->setVisible(false);
+    ui->actionTranslate->setVisible(false);
+    ui->actionExtract_Text->setVisible(false);
 
     const int& width = CJ_GET("advanced.info.last_open.width").get<int>();
     const int& right = CJ_GET("advanced.info.last_open.height").get<int>();
@@ -112,7 +111,7 @@ QString OcrUI::paddleOCRJsonFormat(ordered_json &j) {
         // 添加图片的 index 和 path 信息
         int index = image["index"];
         QString path = QString::fromStdString(image["path"]);
-        result.append(QString("Index: %1\nPath: %2\n").arg(index).arg(path));
+        // result.append(QString("Index: %1\nPath: %2\n").arg(index).arg(path));
 
         std::vector<QString> lines;
         std::vector<int> last_y_positions;

@@ -74,7 +74,9 @@ void SettingUI::initUI()
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
     // setFixedWidth(760);
-    setMinimumWidth(720);
+    const auto scrn = qGuiApp->screenAt(QCursor::pos());
+    const double scal = scrn ? dpiScale(scrn) : 1;
+    setMinimumWidth(484 * scal);
     // setMinimumHeight(400);
 
     initSubGeneralUI();
@@ -118,7 +120,14 @@ void SettingUI::initSubInterfaceUI()
     // Display
     QStringList icons = {"auto", "logo", "logo_balck", "logo_white"};
     QStringList names = {tr("auto"), tr("colours"), tr("balck"), tr("white")};
-    for (int i = 0; i < icons.count(); ++i) w->cbb_tray_icon->addItem(QIcon(":/logo/" + icons.at(i) + ".svg"), names.at(i), icons.at(i));
+    QString tray_icon = CJ_GET_QSTR("interface.display.tray_icon");
+    int tray_icon_idx = 1;
+    for (int i = 0; i < icons.count(); ++i) {
+        if (tray_icon == icons.at(i)) tray_icon_idx = i;
+        w->cbb_tray_icon->addItem(QIcon(":/logo/" + icons.at(i) + ".svg"), names.at(i), icons.at(i));
+    }
+    w->cbb_tray_icon->setCurrentIndex(tray_icon_idx);
+    onTrayIconCurrentIndexChanged(tray_icon_idx);
 
     QString theme_color = CJ_GET_QSTR("interface.display.theme_color");
     w->horColorPicker->setColorPickerType(ColorPickerType::CT_horizontal);
@@ -240,6 +249,10 @@ void SettingUI::initSubShotrcutUI()
 
     w->hte_delay_capture->setEnabled(false);
     w->hte_scroll_capture->setEnabled(false);
+    // w->hte_extract_text_capture->setEnabled(false);
+    if (!isSupportOCR()) {
+        w->hte_open_extract_text->setEnabled(false);
+    }
 
     for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
         qDebug() << "it:" << it;

@@ -202,8 +202,8 @@ void addSpacerLine(QHBoxLayout *layout, const int idx, const int &length = ICON_
 void addSpacerItem(QHBoxLayout *layout, QWidget* w, const int &length = 0);    // 添加弹簧
 int countItemsformLayout(const QGridLayout* layout, const Qt::Orientation& orie, const int& idx = 0);
 double dpiScale(const QScreen* scrn = qGuiApp->primaryScreen());
-
 QSize topBarIconSize();
+bool isSupportOCR();
 
 QColor highlightColor(const double& alphaf = 1.0); // 高亮色，活动色，强调色
 QString crosshairColor(const bool enable = true);

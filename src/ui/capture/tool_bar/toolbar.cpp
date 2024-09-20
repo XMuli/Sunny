@@ -113,12 +113,9 @@ void ToolBar::initUI()
     ui_top_bar->tbTranslate->hide();
 
 #if defined(Q_OS_WIN)
-    QString filePath = qGuiApp->applicationDirPath() + "/sunny_ocr.dll";
-    QFileInfo fileInfo(filePath);
-    const bool haveOcrDll = fileInfo.exists() && fileInfo.isFile();
+    const bool& haveOcrDll = isSupportOCR();
     ui_top_bar->tbOcr->setVisible(haveOcrDll);
     ui_top_bar->widget_2->setVisible(haveOcrDll);
-
 #else
     ui_top_bar->tbOcr->hide();
     ui_top_bar->widget_2->hide();

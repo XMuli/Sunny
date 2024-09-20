@@ -466,7 +466,7 @@ void Capture::dealMouseRelease(QMouseEvent *e)
         m_pickRt = m_paintNode.node.pickedRect;
         m_actType = ActionType::AT_wait;
 
-        if (property("extract_text_capture").toBool()) {
+        if (isSupportOCR() && property("extract_text_capture").toBool()) {
             onExtractText();
             setProperty("extract_text_capture", false);
         }
@@ -480,7 +480,7 @@ void Capture::dealMouseRelease(QMouseEvent *e)
 
         m_actType = ActionType::AT_wait;
 
-        if (property("extract_text_capture").toBool()) {
+        if (isSupportOCR() && property("extract_text_capture").toBool()) {
             onExtractText();
             setProperty("extract_text_capture", false);
         }

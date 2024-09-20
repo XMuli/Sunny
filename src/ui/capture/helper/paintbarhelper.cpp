@@ -19,6 +19,7 @@
 #include <QSpacerItem>
 #include <QDateTime>
 #include <QSettings>
+#include <QFileInfo>
 #include "horspacerline.h"
 #include "verlinewithspace.h"
 #include "verspacerline.h"
@@ -209,6 +210,27 @@ double dpiScale(const QScreen *scrn)
     return scal;
 }
 
+QSize topBarIconSize()
+{
+    const auto scrn = qGuiApp->screenAt(QCursor::pos());
+    const double scal = scrn ? dpiScale(scrn) : 1;
+    const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
+    return size;
+}
+
+bool isSupportOCR()
+{
+    bool ret = false;
+
+#if defined(Q_OS_WIN)
+    QString filePath = qGuiApp->applicationDirPath() + "/sunny_ocr.dll";
+    QFileInfo fileInfo(filePath);
+    ret = fileInfo.exists() && fileInfo.isFile();
+#endif
+
+    return ret;
+}
+
 QColor highlightColor(const double& alphaf)
 {
     QColor color = QColor(CJ_GET_QSTR("interface.display.theme_color"));
@@ -340,10 +362,5 @@ int findColorIndex(const std::vector<ColorInfo> &colors, const QString &hexCode)
     return -1;  // 如果没找到则返回 -1
 }
 
-QSize topBarIconSize()
-{
-    const auto scrn = qGuiApp->screenAt(QCursor::pos());
-    const double scal = scrn ? dpiScale(scrn) : 1;
-    const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
-    return size;
-}
+
+

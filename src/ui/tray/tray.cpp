@@ -107,6 +107,7 @@ void Tray::initUI()
     onLanguageChange("");
     m_trayIcon->show();
 
+    extractText->setVisible(isSupportOCR());
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
     connect(extractText, &QAction::triggered, &COMM, &Communication::onExtractText);
@@ -210,6 +211,7 @@ void Tray::onSetting()
 
 void Tray::onRestart()
 {
+    CJ.onSyncToFile();
     const QString& path = qApp->applicationFilePath();
     QProcess::startDetached(path, QStringList());
     QCoreApplication::quit();

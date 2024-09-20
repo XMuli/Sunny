@@ -21,11 +21,11 @@ void ConfigJson::initPrepare()
     if (QFile::exists(m_jFilePath)) {   // 有旧的配置文件
 
         readFromFile();
-        auto j = CJ_GET("advanced.info.version");
-        if (j.empty()) {
+        const auto& version = CJ_GET_QSTR("about.info.version");
+        if (version.isEmpty()) {
             needDefaultConfig = true; // 配置文件为空，需要创建默认配置
         } else {
-            QVersionNumber vJson = QVersionNumber::fromString(QString::fromStdString(j.get<std::string>()));
+            QVersionNumber vJson = QVersionNumber::fromString(version);
             QVersionNumber vSoft = QVersionNumber::fromString(QString(XPROJECT_VERSION));
             if (vJson < vSoft) {
                 needDefaultConfig = true; // 配置文件版本低于当前软件版本，需要创建默认配置

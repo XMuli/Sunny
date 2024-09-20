@@ -24,7 +24,10 @@ Communication &Communication::instance()
 void Communication::loadTranslation(const QString &language)
 {
     QString temp = language;
-    if (language.isEmpty()) temp = toLocaleNameByVal(QLocale::system().name().toLower());
+    if (language.isEmpty()) {
+        temp = CJ_GET_QSTR("general.language");
+        if (temp.isEmpty()) temp = toLocaleNameByVal(QLocale::system().name().toLower());
+    }
 
     // 创建 QTranslator 对象
     static QTranslator* translator = nullptr;

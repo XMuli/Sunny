@@ -17,6 +17,7 @@
 #include <QTextCursor>
 #include <QFont>
 #include <QTextCharFormat>
+#include <QStyleFactory>
 #include "qhotkey.h"
 
 int main(int argc, char* argv[])
@@ -32,6 +33,8 @@ int main(int argc, char* argv[])
 #endif
 
 #if defined (Q_OS_LINUX)
+    if (XLINUX_DEEPIN_UOS)
+        a.setStyle(QStyleFactory::create("Fusion"));
     CJ.initPrepare();
 #endif
 

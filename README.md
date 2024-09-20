@@ -11,6 +11,7 @@ A screenshot tool, and to achieve the function of the general module encapsulati
 find ./ -type f -exec dos2unix {} \;        # 转 LF Linux
 find . -type f -exec unix2dos {} \;         # 转 CRLF windows
 
+$ rm -rf ~/.config/Sunny
 # ****************** Linux 安装 qt5.15.x 环境和编译打包 .deb ******************
 sudo apt update
 sudo apt install git cmake gcc g++ wget tar dh-make lintian devscripts dos2unix   
@@ -19,12 +20,13 @@ sudo apt install debmake libqt5*-dev    # 还是失败就安装这个带 * 的�
 # 使用 dch -i 1.5.0 或用 dch -v 1.5.0 来指定版本，使用中 debian 文件夹要在 Sunny 下，或使用参数跳过这一限制 
 
 
+
 #【编译 .deb 步骤， linux 发行版基本都是通用的; 再 Deepin20.9 上编译，Ubuntu22.04，Deepin20.9，23 都可以成功安装】 
 # 然后执行后，就打包成了 .deb 软件包
 $ dos2unix ../src/resources/cpack/tech.xmuli.sunny.desktop       // 将文件换行符修改为 Linux 格式; 
 $ cat -A      src/resources/cpack/tech.xmuli.sunny.desktop       // `$` 表示 LF(LF-换行-Unix);  `^M$`表示 （CRLF-回车换行-Windows
 mkdir bin & cd bin
-cmake ../
+cmake ../ -DCMAKE_BUILD_TYPE=Release
 make -j16
 cpack -G DEB
 
@@ -47,7 +49,7 @@ $ chmod +x linuxdeploy*.AppImage
 
 $ dos2unix src/resources/cpack/tech.xmuli.sunny.desktop
 $ mkdir build && cd build      #【是 build 文件夹，而非 bin 文件夹】
-$ cmake ..
+$ cmake ../ -DCMAKE_BUILD_TYPE=Release
 $ cmake --build . -j$(nproc)   #【注意实心点】
 $ cd ..
 

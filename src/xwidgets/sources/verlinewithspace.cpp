@@ -10,8 +10,9 @@ VerLineWithSpace::VerLineWithSpace(QWidget *parent)
     layout->setMargin(0);
     layout->setSpacing(0);
 
+    const QSize& size = topBarIconSize();
     const int space = 4;
     layout->addSpacing(space);
-    layout->addWidget(new VerSpacerLine(ICON_SIZE - 2 * ICON_PADDING));
+    layout->addWidget(new VerSpacerLine(size.height() / 2.0));
     layout->addSpacing(space);
 }

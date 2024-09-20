@@ -155,8 +155,7 @@ QButtonGroup* creatorAbsBtnsCtrl(const Qt::Orientation& orie, QPointer<AbsBtnsCt
     for (int i = 0; i < items.size(); ++i) {
         XToolButton* btn = new XToolButton();
         btn->setStyleSheet(szIconBtnCSS);
-        const double& scal = dpiScale();
-        const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
+        const QSize size = topBarIconSize();
         btn->setIconSize(size);
         btn->setFixedSize(size);
         btn->setObjectName(items.at(i));
@@ -339,4 +338,12 @@ int findColorIndex(const std::vector<ColorInfo> &colors, const QString &hexCode)
         }
     }
     return -1;  // 如果没找到则返回 -1
+}
+
+QSize topBarIconSize()
+{
+    const auto scrn = qGuiApp->screenAt(QCursor::pos());
+    const double scal = scrn ? dpiScale(scrn) : 1;
+    const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
+    return size;
 }

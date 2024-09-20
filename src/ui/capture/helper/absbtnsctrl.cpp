@@ -65,8 +65,7 @@ XToolButton *AbsBtnsCtrl::creatorXToolButton(const QString& dir, const QString& 
 {
     XToolButton* btn = new XToolButton();
     btn->setStyleSheet(szIconBtnCSS);
-    const double& scal = dpiScale();
-    const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
+    const QSize size = topBarIconSize();
     btn->setIconSize(size);
     btn->setFixedSize(size);
     btn->setObjectName(name);

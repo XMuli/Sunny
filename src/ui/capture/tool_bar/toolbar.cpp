@@ -45,9 +45,7 @@ void ToolBar::initUI()
 {
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | windowFlags());
 
-    const double& scal = dpiScale(qGuiApp->screenAt(QCursor::pos()));
-    const QSize size(ICON_SIZE * scal, ICON_SIZE * scal);
-
+    const QSize& size = topBarIconSize();
     int type = int(PaintType::PT_rectangle);
     QList<QToolButton*> childButtons = this->findChildren<QToolButton*>();  // XToolButton
     for (auto& tb : childButtons) {
@@ -81,7 +79,7 @@ void ToolBar::initUI()
     }
 
     for (auto& line : ui->topDlg->findChildren<VerLineWithSpace*>())
-        line->setFixedHeight(ICON_SIZE - 2 * ICON_PADDING);
+        line->setFixedHeight(size.height() / 2.0);
 
     const QStringList& fontSize = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16", "20", "24", "32", "40", "48", "60", "72"};
     ui_bottom_bar->cbb_font_size->addItems(fontSize);
@@ -123,6 +121,7 @@ void ToolBar::initUI()
 
 #else
     ui_top_bar->tbOcr->hide();
+    ui_top_bar->widget_2->hide();
 #endif
 
     #define CREATOR_QSHORTCUT(_keySequence, _tb) \

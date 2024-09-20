@@ -8,24 +8,15 @@
 #include <QColorDialog>
 #include <QDebug>
 #include "communication.h"
+#include "../../ui/capture/helper/paintbarhelper.h"
 
 // QSize size = QSize(14, 14), const ColorPickerType type = ColorPickerType::CT_horizontal, QWidget *parent = nullptr
 
 ColorPicker::ColorPicker(QWidget *parent)
     : QWidget(parent)
-    , m_size(QSize(24, 24))
+    , m_size()
     , m_gridLayout(new QGridLayout(this))
     , m_colorPickerType(ColorPickerType::CT_grid_horizontal)
-    , m_colorsGroup(new QButtonGroup(this))
-{
-    initUI();
-}
-
-ColorPicker::ColorPicker(QSize size, const ColorPickerType type, QWidget *parent)
-    : QWidget(parent)
-    , m_size(size)
-    , m_gridLayout(new QGridLayout(this))
-    , m_colorPickerType(type)
     , m_colorsGroup(new QButtonGroup(this))
 {
     initUI();
@@ -69,6 +60,8 @@ void ColorPicker::setColorPickerType(const ColorPickerType type)
 
 void ColorPicker::initUI()
 {
+    const double& scal = dpiScale(qGuiApp->screenAt(QCursor::pos()));
+    m_size = QSize(ICON_SIZE * scal, ICON_SIZE * scal) / 2.0;
     QStringList colors;
     if (m_colorPickerType == ColorPickerType::CT_horizontal) {
         // colors << "#387BFD" << "#8C3E94" << "#E7509E" << "#D13840"

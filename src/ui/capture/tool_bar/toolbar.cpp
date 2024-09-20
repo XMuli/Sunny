@@ -110,6 +110,36 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_serial->setProperty("type", int(PaintType::PT_serial));
     ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
 
+    #define CREATOR_QSHORTCUT(_keySequence, _tb) \
+        new QShortcut(QKeySequence(_keySequence), this, [this]() { \
+        static bool checked = false; \
+        auto& tb = _tb; \
+        if (tb->isCheckable()) { \
+            checked = !tb->isChecked(); \
+            tb->setChecked(checked); \
+        } \
+        tb->clicked(); \
+    });
+
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_1, ui_top_bar->tbRect)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_2, ui_top_bar->tbEllipse)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_3, ui_top_bar->tbArrow)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_4, ui_top_bar->tbPencil)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_5, ui_top_bar->tbMarkerPen)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_6, ui_top_bar->tbBlur)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_7, ui_top_bar->tbText)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_8, ui_top_bar->tbSerial)
+    CREATOR_QSHORTCUT(Qt::Key_B, ui_top_bar->tbPencil)
+    CREATOR_QSHORTCUT(Qt::Key_T, ui_top_bar->tbText)
+    CREATOR_QSHORTCUT(Qt::Key_S, ui_top_bar->tbSerial)
+
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_Z, ui_top_bar->tbUndo)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_Y, ui_top_bar->tbRedo)
+    CREATOR_QSHORTCUT(Qt::Key_Escape, ui_top_bar->tbQuit)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_T, ui_top_bar->tbPin)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_S, ui_top_bar->tbSave)
+    CREATOR_QSHORTCUT(Qt::CTRL + Qt::Key_C, ui_top_bar->tbCopy)
+
     connect(ui_bottom_bar->colorPickerDlg, &ColorPicker::sigPickedColor, this, &ToolBar::onPickedColor);
     connect(ui_bottom_bar->slider_blur, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);
     connect(ui_bottom_bar->slider_mosaic, &QSlider::valueChanged, this, &ToolBar::onSliderFuzzy);

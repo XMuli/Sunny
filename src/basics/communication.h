@@ -33,7 +33,8 @@ class Communication : public QObject
     Q_OBJECT
 public:
     void loadTranslation(const QString& language);
-    QString toLocaleName(const QString& language);
+    QString toLocaleNameByKey(const QString& language);
+    QString toLocaleNameByVal(const QString& locale);
     void trialVersion();
     void setAppFont(const QString& font);
     static Communication &instance(); // signle

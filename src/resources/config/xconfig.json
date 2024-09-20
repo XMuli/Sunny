@@ -1,6 +1,6 @@
 {
     "general": {
-        "language": "English",
+        "language": "",
         "font": "Microsoft YaHei,9",
         "autostart": false,
         "auto_detection_windows_rect_top_level": true

@@ -415,6 +415,9 @@ void SettingUI::onLanguageChanged(const QString &arg1)
 {
     COMM.loadTranslation(arg1);
     ui_sub_general->retranslateUi(this);
+    ui_sub_interface->retranslateUi(this);
+    ui_sub_image_recognition->retranslateUi(this);
+    ui_sub_output->retranslateUi(this);
     ui_sub_shortcut->retranslateUi(this);
     ui_sub_update->retranslateUi(this);
     ui_sub_about->retranslateUi(this);

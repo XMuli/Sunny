@@ -38,7 +38,7 @@
    <item>
     <widget class="XToolButton" name="tbRect">
      <property name="toolTip">
-      <string>Rectangle (Ctrl + 1)</string>
+      <string>Rectangle (Ctrl+1)</string>
      </property>
      <property name="text">
       <string notr="true">rectangle.svg</string>
@@ -55,7 +55,7 @@
    <item>
     <widget class="XToolButton" name="tbEllipse">
      <property name="toolTip">
-      <string>Ellipse (Ctrl + 2)</string>
+      <string>Ellipse (Ctrl+2)</string>
      </property>
      <property name="text">
       <string notr="true">ellipse.svg</string>
@@ -72,7 +72,7 @@
    <item>
     <widget class="XToolButton" name="tbArrow">
      <property name="toolTip">
-      <string>Arrow (Ctrl + 3)</string>
+      <string>Arrow (Ctrl+3)</string>
      </property>
      <property name="text">
       <string notr="true">arrow.svg</string>
@@ -89,7 +89,7 @@
    <item>
     <widget class="XToolButton" name="tbPencil">
      <property name="toolTip">
-      <string>Pencil (Ctrl + 4)</string>
+      <string>Pencil (Ctrl+4) (B)</string>
      </property>
      <property name="text">
       <string notr="true">pencil.svg</string>
@@ -106,7 +106,7 @@
    <item>
     <widget class="XToolButton" name="tbMarkerPen">
      <property name="toolTip">
-      <string>Marker pen (Ctrl + 5)</string>
+      <string>Marker pen (Ctrl+5)</string>
      </property>
      <property name="text">
       <string notr="true">marker_pen.svg</string>
@@ -123,7 +123,7 @@
    <item>
     <widget class="XToolButton" name="tbBlur">
      <property name="toolTip">
-      <string>Mosaic / Blur (Ctrl + 6)</string>
+      <string>Blur/Mosaic (Ctrl+6)</string>
      </property>
      <property name="text">
       <string notr="true">mosaic.svg</string>
@@ -140,7 +140,7 @@
    <item>
     <widget class="XToolButton" name="tbText">
      <property name="toolTip">
-      <string>Text (Ctrl + 7)</string>
+      <string>Text (Ctrl+7) (T)</string>
      </property>
      <property name="text">
       <string notr="true">text.svg</string>
@@ -157,7 +157,7 @@
    <item>
     <widget class="XToolButton" name="tbSerial">
      <property name="toolTip">
-      <string>Serial (Ctrl + 8)</string>
+      <string>Serial (Ctrl+8) (S)</string>
      </property>
      <property name="text">
       <string notr="true">serial.svg</string>
@@ -225,7 +225,7 @@
       <bool>false</bool>
      </property>
      <property name="toolTip">
-      <string>Undo (Ctrl + Z)</string>
+      <string>Undo (Ctrl+Z)</string>
      </property>
      <property name="text">
       <string notr="true">undo.svg</string>
@@ -242,7 +242,7 @@
       <bool>false</bool>
      </property>
      <property name="toolTip">
-      <string>Redo (Ctrl + Y)</string>
+      <string>Redo (Ctrl+Y)</string>
      </property>
      <property name="text">
       <string notr="true">redo.svg</string>
@@ -273,7 +273,7 @@
    <item>
     <widget class="XToolButton" name="tbPin">
      <property name="toolTip">
-      <string>Pin to screen (Ctrl + T)</string>
+      <string>Pin to screen (Ctrl+T)</string>
      </property>
      <property name="text">
       <string notr="true">pin.svg</string>
@@ -287,7 +287,7 @@
    <item>
     <widget class="XToolButton" name="tbSave">
      <property name="toolTip">
-      <string>Save to file (Ctrl + S)</string>
+      <string>Save to file (Ctrl+S)</string>
      </property>
      <property name="text">
       <string notr="true">save.svg</string>
@@ -301,7 +301,7 @@
    <item>
     <widget class="XToolButton" name="tbCopy">
      <property name="toolTip">
-      <string>Copy to clipboard (Ctrl + C)</string>
+      <string>Copy to clipboard (Ctrl+C)</string>
      </property>
      <property name="text">
       <string notr="true">copy.svg</string>

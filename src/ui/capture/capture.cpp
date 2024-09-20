@@ -368,6 +368,7 @@ void Capture::onBottomBarOther(const BottomBarOtherData &da)
     if (da.type == PaintType::PT_fluzzy) {
         m_paintNode.fuzzyBlur = da.fuzzyBlur;
         m_paintNode.fuzzyMosaic = da.fuzzyMosaic;
+        updateLastShapeItem();
     } else if (da.type == PaintType::PT_text) {
 
         m_paintNode.fontPt = da.fontPt;
@@ -1001,7 +1002,7 @@ void Capture::setDrawSunnyBorder()
 
 void Capture::setDrawCrosshair()
 {
-    const auto& pt = QCursor::pos();
+    const auto& pt = mapFromGlobal(QCursor::pos());
     if (!m_crosshairItem) {
         m_crosshairItem  = new QGraphicsPathItem();
         m_crosshairItem->setZValue(m_garyItem->zValue() + 2);               // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
@@ -1018,10 +1019,11 @@ void Capture::setDrawCrosshair()
     m_crosshairItem->setPen(QPen(color, width));
 
     QPainterPath path;
-    path.moveTo(m_vdRect.left(), pt.y());
-    path.lineTo(m_vdRect.right(), pt.y()); // 水平线
-    path.moveTo(pt.x(), m_vdRect.top());
-    path.lineTo(pt.x(), m_vdRect.bottom()); // 垂直线
+    const auto& rt(rect());
+    path.moveTo(rt.left(), pt.y());
+    path.lineTo(rt.right(), pt.y()); // 水平线
+    path.moveTo(pt.x(), rt.top());
+    path.lineTo(pt.x(), rt.bottom()); // 垂直线
     m_crosshairItem->setPath(path);
 }
 

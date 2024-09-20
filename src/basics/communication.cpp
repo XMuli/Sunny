@@ -23,7 +23,8 @@ Communication &Communication::instance()
 
 void Communication::loadTranslation(const QString &language)
 {
-    QString temp = language.isEmpty() ? CJ_GET_QSTR("general.language") : language; /*language.isEmpty() ? QLocale::system().name().toLower() : language;*/
+    QString temp = language;
+    if (language.isEmpty()) temp = toLocaleNameByVal(QLocale::system().name().toLower());
 
     // 创建 QTranslator 对象
     static QTranslator* translator = nullptr;
@@ -33,20 +34,34 @@ void Communication::loadTranslation(const QString &language)
     qmDir = QString("/usr/local/%1/translations/").arg(XPROJECT_NAME);
 #endif
 
-    const QString& qmName = QString("%1.qm").arg(toLocaleName(temp));
+    const QString& qmName = QString("%1.qm").arg(toLocaleNameByKey(temp));
     const QString& qmPath = qmDir + qmName;
     qDebug() << "loadTranslation qmPath:" << qmPath;
     if (translator->load(qmPath)) {  // 加载翻译文件
         qApp->installTranslator(translator);
         emit COMM.sigLanguageChange(qmName);
+        CJ_SET("general.language", temp.toStdString());
     }
 }
 
-QString Communication::toLocaleName(const QString &language)
+QString Communication::toLocaleNameByKey(const QString &language)
 {
     const auto& map = languageMap();
     auto it = map.find(language);
-    return it != map.cend() ? it->second : "";
+    return it != map.cend() ? it->second : "en_us";
+}
+
+QString Communication::toLocaleNameByVal(const QString &locale)
+{
+    const auto& map = languageMap();
+    // 遍历 map 查找 value 对应的 key
+    for (const auto& pair : map)
+    {
+        if (pair.second == locale)
+            return pair.first; // 返回对应的 key
+    }
+
+    return "English"; // 如果没有找到对应的 value，返回空字符串
 }
 
 void Communication::trialVersion()

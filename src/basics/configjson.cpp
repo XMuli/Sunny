@@ -1,4 +1,4 @@
-#include "configjson.h"
+﻿#include "configjson.h"
 #include "systeminfo.h"
 #include <Qt>
 #include <QFile>

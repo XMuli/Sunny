@@ -1,4 +1,4 @@
-#include "shortcutlineedit.h"
+﻿#include "shortcutlineedit.h"
 #include <QFocusEvent>
 #include <QDebug>
 #include <qapplication.h>

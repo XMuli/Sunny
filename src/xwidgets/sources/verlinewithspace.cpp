@@ -1,4 +1,4 @@
-#include "verlinewithspace.h"
+﻿#include "verlinewithspace.h"
 #include <QHBoxLayout>
 #include "verspacerline.h"
 #include "../../ui/capture/helper/paintbarhelper.h"

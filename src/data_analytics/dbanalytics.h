@@ -1,4 +1,4 @@
-#ifndef DBANALYTICS_H
+﻿#ifndef DBANALYTICS_H
 #define DBANALYTICS_H
 
 #include <QObject>

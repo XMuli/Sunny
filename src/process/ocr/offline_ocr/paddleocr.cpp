@@ -1,4 +1,4 @@
-#include "paddleocr.h"
+﻿#include "paddleocr.h"
 #include <QDebug>
 #include <QFileInfo>
 

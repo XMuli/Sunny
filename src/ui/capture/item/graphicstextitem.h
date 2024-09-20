@@ -1,4 +1,4 @@
-#ifndef GRAPHICSTEXTITEM_H
+﻿#ifndef GRAPHICSTEXTITEM_H
 #define GRAPHICSTEXTITEM_H
 
 #include <QGraphicsItem>

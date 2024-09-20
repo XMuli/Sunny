@@ -1,4 +1,4 @@
-#include "zgraphicsview.h"
+﻿#include "zgraphicsview.h"
 #include <QPoint>
 
 ZGraphicsView::ZGraphicsView(QWidget *parent)

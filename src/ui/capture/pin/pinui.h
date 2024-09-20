@@ -1,4 +1,4 @@
-#ifndef PINUI_H
+﻿#ifndef PINUI_H
 #define PINUI_H
 
 #include <QWidget>

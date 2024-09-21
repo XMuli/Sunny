@@ -144,7 +144,6 @@ set(src_files
     ui/setting/sub_update.ui
     ui/setting/sub_about.ui
 
-
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片
 )

@@ -12,6 +12,7 @@
 #include <QTransform>
 #include <QDateTime>
 #include <QStandardPaths>
+#include <QElapsedTimer>
 
 // 定义输出内存内容的函数
 void printMemory(const char *data, size_t size)
@@ -266,8 +267,20 @@ void ImageView::loadImageOCR(QString imageFile)
     char** argv = args.data();
 
     printArgvHex(argc, argv);
+
+    QElapsedTimer timer;
+    // 开始计时
+    timer.start();
+    qDebug() << "Starting OCR...";
+
     ordered_json j = paddleOCR.ocrTextArgs(argc, argv);
 #endif
+
+    // 打印时间
+    qint64 elapsedTime = timer.elapsed();  // 以毫秒为单位, 将毫秒转换为秒和毫秒
+    qint64 seconds = elapsedTime / 1000;
+    qint64 milliseconds = elapsedTime % 1000;
+    qDebug() << "OCR process finished in:" << seconds << "s" << milliseconds << "ms";
 
     QString imageName = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
     QFileInfo fileInfo(imageFile);

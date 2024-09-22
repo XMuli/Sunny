@@ -277,7 +277,7 @@ void NetworkOCR::dealBaiDuOcrRequest(QNetworkReply *reply)
 
     if (dataHead.at(0) == "200") {
         const OcrData& ocrTextData = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).value<OcrData>();
-        emit COMM.sigOCRTextGenerateFinsh(response, ocrTextData);
+        // emit COMM.sigOCRTextGenerateFinsh(response, ocrTextData);
     } else {
         qWarning() << replyErrorShowText(dataHead);
     }
@@ -320,7 +320,7 @@ void NetworkOCR::dealBaiDuImgTranslateRequest(QNetworkReply *reply)
                 const auto& path = dir + QString("BaiDu_%1_%2.png").arg(XPROJECT_NAME).arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
                 image.save(path);
 
-                emit COMM.sigOCRImageGenerateFinsh(image.size(), path);
+                // emit COMM.sigOCRImageGenerateFinsh(image.size(), path);
                 qDebug() << "OCR image size:" << image.size() << "path:" << path;
             } else {
                 qDebug() << "Failed to load image.";
@@ -331,7 +331,7 @@ void NetworkOCR::dealBaiDuImgTranslateRequest(QNetworkReply *reply)
             //            qDebug() << "decodedData:" << decodedData;
 
         } else {
-            emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
+            // emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
         }
 
     } else {
@@ -385,7 +385,7 @@ void NetworkOCR::dealYouDaoImgTranslateRequest(QNetworkReply *reply)
                 const auto& path = dir + QString("OCR_%1_%2.png").arg(XPROJECT_NAME).arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
                 image.save(path);
 
-                emit COMM.sigOCRImageGenerateFinsh(size, path);
+                // emit COMM.sigOCRImageGenerateFinsh(size, path);
                 qDebug() << "OCR image size:" << size << "path:" << path;
             } else {
                 qDebug() << "Failed to load image.";
@@ -397,7 +397,7 @@ void NetworkOCR::dealYouDaoImgTranslateRequest(QNetworkReply *reply)
 
         } else {
             qDebug() << "QString::fromStdString(j.dump()):" << QString::fromStdString(j.dump());
-            emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
+            // emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
         }
 
     } else {

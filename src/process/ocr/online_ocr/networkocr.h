@@ -15,6 +15,7 @@
 #include "configjson.h"
 #include "../../ui/capture/helper/paintbarhelper.h"
 
+
 // youdao API: https://ai.youdao.com/DOCSIRMA/html/trans/api/tpfy/index.html
 // 在线测试图片的 base64: https://tool.jisuapi.com/base642pic.html
 

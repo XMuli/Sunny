@@ -86,6 +86,13 @@ set(xwidgets_files
     xwidgets/sources/shortcutlineedit.cpp
 )
 
+set(tripartite_files
+    ../tripartite/include/qt_aes/qaesencryption.h
+    ../tripartite/include/qt_aes/qaesencryption.cpp
+    # ../tripartite/include/easyloggingpp/easylogging++.h
+    # ../tripartite/include/easyloggingpp/easylogging++.cc
+)
+
 set(src_files
     main.cpp
 
@@ -249,7 +256,7 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${xwidgets_files} ${basics_files})
+add_executable(${project_name} ${src_files} ${tripartite_files} ${xwidgets_files} ${basics_files})
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名

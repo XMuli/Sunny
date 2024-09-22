@@ -21,7 +21,7 @@ public:
 private:
     void initUI();
     void updateZoomLabel();
-    void loadImageOCR(QString imageFile);
+    void loadImageOCR(QString imageFile, const bool& useGpu = false);
     QString replaceLastTwoSlashesSubstring(QString imageFile);
     void switchPixmap(const bool& showOrigin);
     void creatInputOutputDir();

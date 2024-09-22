@@ -5,7 +5,7 @@
 
 PaddleOCR::PaddleOCR(QObject *parent)
     : QObject{parent}
-    , m_hDll(qApp->applicationDirPath() + "/sunny_ocr.dll")
+    , m_hDll(qApp->applicationDirPath() + "/sunny_ocr_gpu.dll")
     , m_ocrFun(nullptr)
     , m_freePtrFun(nullptr)
 {

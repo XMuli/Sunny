@@ -221,7 +221,7 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
 
-void ImageView::loadImageOCR(QString imageFile)
+void ImageView::loadImageOCR(QString imageFile, const bool &useGpu)
 {
     setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
     // imageFileOutput =  "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/output1";
@@ -249,6 +249,7 @@ void ImageView::loadImageOCR(QString imageFile)
     commandList << "--rec_model_dir=" + tDir + "ch_PP-OCRv4_rec_infer";
     commandList << "--image_dir=" + imageFile;
     commandList << "--output=" + imageFileOutput;
+    commandList << QString("--use_gpu=") + (useGpu ? "true" : "false");
     // commandList << "--rec_batch_num=1";
     // commandList << "--cpu_threads=1";
 

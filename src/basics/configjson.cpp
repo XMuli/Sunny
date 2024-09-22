@@ -12,6 +12,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QVersionNumber>
+#include "qaesencryption.h"
 
 // first time init  xconfig.json write to linux "~/.config/Sunny"
 void ConfigJson::initPrepare()
@@ -163,6 +164,32 @@ ordered_json ConfigJson::getKeyValue(const QString &key)
     }
 
     return *currentObj;
+}
+
+std::string ConfigJson::encryptString(const QString &input)
+{
+    if (input.isEmpty()) return std::string();
+
+    QAESEncryption encryption(QAESEncryption::AES_256, QAESEncryption::CBC);
+    QByteArray hashKey = QCryptographicHash::hash(m_key.toLocal8Bit(), QCryptographicHash::Sha256);
+    QByteArray hashIV = QCryptographicHash::hash(m_iv.toLocal8Bit(), QCryptographicHash::Md5);
+    QByteArray encodeText = encryption.encode(input.toLocal8Bit(), hashKey, hashIV);
+
+    return QString(encodeText.toBase64()).toStdString(); // 保存为 base64 的加密
+}
+
+QString ConfigJson::decryptString(const std::string&input)
+{
+    if (input.empty()) return QString();
+
+    QByteArray byte = QByteArray::fromBase64(QString::fromStdString(input).toUtf8());
+    QAESEncryption encryption(QAESEncryption::AES_256, QAESEncryption::CBC);
+    QByteArray hashKey = QCryptographicHash::hash(m_key.toLocal8Bit(), QCryptographicHash::Sha256);
+    QByteArray hashIV = QCryptographicHash::hash(m_iv.toLocal8Bit(), QCryptographicHash::Md5);
+    QByteArray decodeText = encryption.decode(byte, hashKey, hashIV);
+    QString decodedString = QString(encryption.removePadding(decodeText));
+
+    return decodedString;
 }
 
 void ConfigJson::createDefaultConfigInLinux()

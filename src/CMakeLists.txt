@@ -46,6 +46,10 @@ set(basics_files
     process/network/version_updater/versionupdater.cpp
     process/ocr/offline_ocr/paddleocr.h
     process/ocr/offline_ocr/paddleocr.cpp
+    process/ocr/online_ocr/networkocr.h
+    process/ocr/online_ocr/networkocr.cpp
+    process/ocr/online_ocr/authv3util.h
+    process/ocr/online_ocr/authv3util.cpp
 
     data_analytics/dbanalytics.h
     data_analytics/dbanalytics.cpp

@@ -46,6 +46,10 @@ public:
     void setKeyValue(const QString& key, const ordered_json& val); // 设置多层键值对
     ordered_json getKeyValue(const QString& key);    // 获取多层键值对
 
+    // 加密解密 API-Key
+    std::string encryptString(const QString& input);
+    QString decryptString(const std::string& input);
+
 private:
     void createDefaultConfigInLinux();
     explicit ConfigJson(QObject *parent = nullptr);

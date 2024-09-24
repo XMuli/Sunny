@@ -197,7 +197,6 @@ std::map<QString, QString> transListYoudao(const bool source)
     return map;
 }
 
-
 QString findKeyByValue(const std::map<QString, QString> map, const QString &value)
 {
     for (const auto& pair : map) {

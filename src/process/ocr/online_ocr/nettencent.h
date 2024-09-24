@@ -18,8 +18,8 @@ public:
     enum class TYPE {
         T_tencent_tmt,             // Tencent Machine Translation 机器翻译(图片翻译)，这里当作 OCR + 已经翻译好的翻译
         T_baidu_cloud_ocr,         // Baidu OCR
-        T_baidu_cloud_pix_trans    // Baidu Picture translation
-
+        T_baidu_cloud_pix_trans,   // Baidu Picture translation
+        T_paddle_ocr
         // T_baidu_get_token          // Baidu Token by key-
     };
     Q_ENUM(TYPE)

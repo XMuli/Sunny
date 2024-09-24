@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QLabel>
 #include "../../process/ocr/offline_ocr/paddleocr.h"
+#include "../../process/ocr/online_ocr/nettencent.h"
 #include "json.hpp"
 using ordered_json = nlohmann::ordered_json;
 
@@ -21,7 +22,7 @@ public:
 private:
     void initUI();
     void updateZoomLabel();
-    void loadImageOCR(QString imageFile, const bool& useGpu = false);
+    void loadImageOCR(QString path, const NetTencent::TYPE type = NetTencent::TYPE::T_tencent_tmt);
     QString replaceLastTwoSlashesSubstring(QString imageFile);
     void switchPixmap(const bool& showOrigin);
     void creatInputOutputDir();
@@ -58,6 +59,7 @@ private:
     bool           m_showOrigin;    // 识别后绿框和原图切换
     QLabel*        m_labZoom;
     QTimer*        m_timerLabZoom;
+    NetTencent     m_netTencent;
 };
 
 #endif // IMAGEVIEW_H

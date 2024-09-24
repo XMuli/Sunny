@@ -176,6 +176,7 @@ QSize topBarIconSize()
 
 bool isSupportOCR()
 {
+    return true;
     bool ret = false;
 
 #if defined(Q_OS_WIN)

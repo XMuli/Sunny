@@ -62,13 +62,14 @@ NetTencent::NetTencent(QObject *parent)
 
 void NetTencent::request(const QString &path, const TYPE &type)
 {
-
     if (type == TYPE::T_tencent_tmt) {
         reqTencentTmt(path);
     } else if (type == TYPE::T_baidu_cloud_ocr) {
         reqBaiduCloudOcr(path);
     } else if (type == TYPE::T_baidu_cloud_pix_trans) {
         reqBaiduCloudPixTrans(path);
+    } else if (type == TYPE::T_paddle_ocr) {
+        return;
     }
 }
 

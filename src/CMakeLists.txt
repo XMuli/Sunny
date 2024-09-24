@@ -46,17 +46,18 @@ set(basics_files
     process/network/version_updater/versionupdater.cpp
     process/ocr/offline_ocr/paddleocr.h
     process/ocr/offline_ocr/paddleocr.cpp
-    process/ocr/online_ocr/networkocr.h
-    process/ocr/online_ocr/networkocr.cpp
-    process/ocr/online_ocr/authv3util.h
-    process/ocr/online_ocr/authv3util.cpp
+    process/ocr/online_ocr/nettencent.h
+    process/ocr/online_ocr/nettencent.cpp
+    process/ocr/online_ocr/helper/helper.h
+    process/ocr/online_ocr/helper/helper.cpp
+    process/ocr/online_ocr/helper/authv3util.h
+    process/ocr/online_ocr/helper/authv3util.cpp
 
     data_analytics/dbanalytics.h
     data_analytics/dbanalytics.cpp
 
     "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur/imagefilter.h"
     "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur/imagefilter.cpp"
-
 )
 
 set(xwidgets_files
@@ -147,13 +148,15 @@ set(src_files
     ui/setting/settingui.h
     ui/setting/settingui.cpp
     ui/setting/settingui.ui
-    ui/setting/sub_general.ui
-    ui/setting/sub_interface.ui
-    ui/setting/sub_image_recognition.ui
-    ui/setting/sub_output.ui
-    ui/setting/sub_shortcut.ui
-    ui/setting/sub_update.ui
-    ui/setting/sub_about.ui
+    ui/setting/sub_page/sub_general.ui
+    ui/setting/sub_page/sub_interface.ui
+    ui/setting/sub_page/sub_image_recognition.ui
+    ui/setting/sub_page/sub_output.ui
+    ui/setting/sub_page/sub_shortcut.ui
+    ui/setting/sub_page/sub_update.ui
+    ui/setting/sub_page/sub_about.ui
+    ui/setting/sub_recognition/sub_extract_text.ui
+    ui/setting/sub_recognition/sub_image_translate.ui
 
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片

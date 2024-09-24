@@ -1,0 +1,58 @@
+﻿#ifndef NETTENCENT_H
+#define NETTENCENT_H
+
+#include <QObject>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QNetworkAccessManager>
+#include <QPointer>
+#include <QEventLoop>
+#include "json.hpp"
+using json = nlohmann::json;
+
+class NetTencent : public QObject
+{
+    Q_OBJECT
+public:
+
+    enum class TYPE {
+        T_tencent_tmt,             // Tencent Machine Translation 机器翻译(图片翻译)，这里当作 OCR + 已经翻译好的翻译
+        T_baidu_cloud_ocr,         // Baidu OCR
+        T_baidu_cloud_pix_trans    // Baidu Picture translation
+
+        // T_baidu_get_token          // Baidu Token by key-
+    };
+    Q_ENUM(TYPE)
+
+    explicit NetTencent(QObject *parent = nullptr);
+    virtual ~NetTencent() = default;
+
+    void request(const QString& path, const TYPE& type);      // send pix Translate Request
+
+    void reqTencentTmt(const QString &path);                 // send pix Translate Request
+    void onReqTencentTmt(QNetworkReply *reply);
+
+    void reqBaiduCloudOcr(const QString& path);
+    void onReqBaiduCloudOcr(QNetworkReply *reply);
+
+    void reqBaiduCloudPixTrans(const QString& path);
+    void onReqBaiduCloudPixTrans(QNetworkReply *reply);
+
+private:
+    // base
+    const QStringList rawHeader(const QNetworkReply* reply) const;                                 // 解析头部
+    const QString replyErrorShowText(const QStringList& dataHead);
+    QString base64FromFileContent(const QString& path, bool urlencoded = false);     // T_tencent_tmt + T_baidu_cloud_ocr
+
+    // baidu
+    void getBaiduTokens();
+    const bool validityBaiDuKey(const QString &id, const QString &secret) const;     // 校验 BaiDu key 的有效性
+
+private slots:
+    void onRequestFinished(QNetworkReply* reply);
+
+private:
+    QPointer<QNetworkAccessManager>      m_netMgn;
+};
+
+#endif // NETTENCENT_H

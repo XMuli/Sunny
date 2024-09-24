@@ -1,13 +1,15 @@
 ﻿#include "settingui.h"
 #include "ui/setting/ui_settingui.h"
 #include "ui_settingui.h"
-#include "ui_sub_general.h"
-#include "ui_sub_image_recognition.h"
-#include "ui_sub_interface.h"
-#include "ui_sub_output.h"
-#include "ui_sub_shortcut.h"
-#include "ui_sub_update.h"
-#include "ui_sub_about.h"
+#include "./sub_page/ui_sub_general.h"
+#include "./sub_page/ui_sub_image_recognition.h"
+#include "./sub_page/ui_sub_interface.h"
+#include "./sub_page/ui_sub_output.h"
+#include "./sub_page/ui_sub_shortcut.h"
+#include "./sub_page/ui_sub_update.h"
+#include "./sub_page/ui_sub_about.h"
+#include "./sub_recognition/ui_sub_extract_text.h"
+#include "./sub_recognition/ui_sub_image_translate.h"
 #include <QDir>
 #include <QUrl>
 #include <QFontDialog>
@@ -27,6 +29,7 @@
 #include "communication.h"
 #include "configjson.h"
 #include "../capture/helper/paintbarhelper.h"
+#include "../../process/ocr/online_ocr/helper/helper.h"
 
 SettingUI::SettingUI(QWidget *parent)
     : QWidget(parent)
@@ -38,7 +41,8 @@ SettingUI::SettingUI(QWidget *parent)
     , ui_sub_shortcut(new Ui::SubShortcut)
     , ui_sub_update(new Ui::SubUpdate)
     , ui_sub_about(new Ui::SubAbout)
-
+    , ui_sub_extract_text(new Ui::SubExtractText)
+    , ui_sub_image_translate(new Ui::SubImageTranslate)
 {
     ui->setupUi(this);
 
@@ -55,6 +59,9 @@ SettingUI::~SettingUI()
     delete ui_sub_shortcut;
     delete ui_sub_update;
     delete ui_sub_about;
+
+    delete ui_sub_extract_text;
+    delete ui_sub_image_translate;
 }
 
 void SettingUI::initUI()
@@ -73,21 +80,27 @@ void SettingUI::initUI()
     ui_sub_shortcut->setupUi(ui->shortcutDlg);
     ui_sub_update->setupUi(ui->updateDlg);
     ui_sub_about->setupUi(ui->aboutDlg);
+
+    ui_sub_extract_text->setupUi(ui_sub_image_recognition->extractTextDlg);
+    ui_sub_image_translate->setupUi(ui_sub_image_recognition->imgTransDlg);
     // setFixedWidth(760);
-    const auto scrn = qGuiApp->screenAt(QCursor::pos());
-    const double scal = scrn ? dpiScale(scrn) : 1;
-    setMinimumWidth(484 * scal);
+    // const auto scrn = qGuiApp->screenAt(QCursor::pos());
+    // const double scal = scrn ? dpiScale(scrn) : 1;
+    setMinimumWidth(800);
     // setMinimumHeight(400);
 
     initSubGeneralUI();
     initSubInterfaceUI();
-    initSubimageRecognitionDlgUI();
+    initSubimageRecognitionUI();
     initSubOutputUI();
     initSubShotrcutUI();
     initSubUpdateUI();
     initSubAboutUI();
 
-    ui->tabWidget->tabBar()->setTabVisible(2, false);  // 仅隐藏标签页
+    initSubExtractTextUI();
+    initSubImageTranslateUI();
+
+    // ui->tabWidget->tabBar()->setTabVisible(2, false);  // 仅隐藏标签页
     ui_sub_shortcut->resetDlg->hide();
 
     on_tabWidget_currentChanged(0);
@@ -175,7 +188,7 @@ void SettingUI::initSubInterfaceUI()
     connect(w->cb_show_usage_tips, &QCheckBox::toggled, this, &SettingUI::onShowUsageTips);
 }
 
-void SettingUI::initSubimageRecognitionDlgUI()
+void SettingUI::initSubimageRecognitionUI()
 {
 
 }
@@ -380,6 +393,48 @@ void SettingUI::hideAllTabWidget()
     ui->aboutDlg->hide();
 }
 
+void SettingUI::initSubExtractTextUI()
+{
+    QStringList test = {tr("Tencent TMT"), tr("Baidu Cloud"), tr("Offline Local")};
+    QStringList list = {"tencent_tmt", "baidu_cloud", "offline_ocr"};  // svg 名称必须和这个保持一致
+
+    auto& w = ui_sub_extract_text;
+    for (int i = 0; i < test.size(); i++) {
+        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(list.at(i)));
+        w->cbbExtractText->addItem(icon, test.at(i), list.at(i));
+    }
+
+    connect(w->cbbExtractText,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbExtractTextCurrentIndexChanged);
+}
+
+void SettingUI::initSubImageTranslateUI()
+{
+    QStringList test = {tr("Tencent TMT"), tr("Baidu Cloud"), tr("Youdao Cloud")};
+    QStringList list = {"tencent_tmt", "baidu_cloud", "youdao_cloud"};  // svg 名称必须和这个保持一致
+
+    auto& w = ui_sub_image_translate;
+    for (int i = 0; i < test.size(); i++) {
+        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(list.at(i)));
+        w->cbbImgTrans->addItem(icon, test.at(i), list.at(i));
+    }
+
+    for (const auto& it : transListTenent(true)) w->cbb_source_tenent->addItem(it.second, it.first);
+    for (const auto& it : transListTenent(false)) w->cbb_target_tenent->addItem(it.second, it.first);
+    for (const auto& it : transListBaidu(true)) w->cbb_source_baidu->addItem(it.second, it.first);
+    for (const auto& it : transListBaidu(false)) w->cbb_target_baidu->addItem(it.second, it.first);
+    for (const auto& it : transListYoudao(true)) w->cbb_source_youdao->addItem(it.second, it.first);
+    for (const auto& it : transListYoudao(false)) w->cbb_target_youdao->addItem(it.second, it.first);
+    w->cbb_source_tenent->setCurrentText(findKeyByValue(transListTenent(true), "auto"));
+    w->cbb_source_baidu->setCurrentText(findKeyByValue(transListBaidu(true), "auto"));
+    w->cbb_source_youdao->setCurrentText(findKeyByValue(transListYoudao(true), "auto"));
+
+    w->cbb_target_tenent->setCurrentText(findKeyByValue(transListTenent(false), "zh"));
+    w->cbb_target_baidu->setCurrentText(findKeyByValue(transListBaidu(false), "zh"));
+    w->cbb_target_youdao->setCurrentText(findKeyByValue(transListYoudao(false), "zh-CHS"));
+
+    connect(w->cbbImgTrans,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
+}
+
 void SettingUI::updateSubOutputUI()
 {
     // 控件之间互相实时预览，需要先断开连接，刷新界面即可
@@ -549,6 +604,23 @@ void SettingUI::onUppercaseHex(bool checked)
 void SettingUI::onShowUsageTips(bool checked)
 {
     CJ_SET("interface.magnifier.show_usage_tips", checked);
+}
+
+void SettingUI::onCbExtractTextCurrentIndexChanged(int index)
+{
+    qDebug() << "index:" << index;
+    auto& w = ui_sub_extract_text;
+    w->gbAccount->setTitle(w->cbbExtractText->currentText() + tr(" Account"));
+    w->gbAccount->setDisabled(index == w->cbbExtractText->count() - 1);
+}
+
+void SettingUI::onCbImgTransCurrentIndexChanged(int index)
+{
+    qDebug() << "index:" << index;
+    auto& w = ui_sub_image_translate;
+    w->gbAccount->setTitle(w->cbbImgTrans->currentText() + tr(" Account"));
+    // w->gbAccount->setDisabled(index == w->cbbImgTrans->count() - 1);
+    w->stackedWidget->setCurrentIndex(index);
 }
 
 
@@ -828,6 +900,4 @@ void SettingUI::on_tabWidget_currentChanged(int index)
 //
     });
 }
-
-
 

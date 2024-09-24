@@ -44,7 +44,8 @@ int main(int argc, char* argv[])
 
     COMM.loadTranslation("");
     COMM.trialVersion();
-    TRAY;
+    // TRAY;
+    TRAY.onSetting();
 
     // PinUI pinUI;
     // pinUI.show();

@@ -15,6 +15,9 @@ class SubOutput;
 class SubShortcut;
 class SubUpdate;
 class SubAbout;
+
+class SubExtractText;
+class SubImageTranslate;
 }
 
 class SettingUI : public QWidget
@@ -44,6 +47,10 @@ private slots:
     void onNoSharp(bool checked);
     void onUppercaseHex(bool checked);
     void onShowUsageTips(bool checked);
+
+    // sub_image_recognition.ui: sub_extract_text.ui + sub_image_translate.ui
+    void onCbExtractTextCurrentIndexChanged(int index);
+    void onCbImgTransCurrentIndexChanged(int index);
 
     //sub_output.ui
     void onImageQualityValueChanged(int arg1);
@@ -82,12 +89,15 @@ private:
     void initUI();
     void initSubGeneralUI();
     void initSubInterfaceUI();
-    void initSubimageRecognitionDlgUI();
+    void initSubimageRecognitionUI();
     void initSubOutputUI();
     void initSubShotrcutUI();
     void initSubUpdateUI();
     void initSubAboutUI();
     void hideAllTabWidget();
+
+    void initSubExtractTextUI();
+    void initSubImageTranslateUI();
 
     void updateSubOutputUI();      // 刷新互动关联的的 UI 控件
 
@@ -107,6 +117,9 @@ private:
     Ui::SubShortcut*          ui_sub_shortcut;
     Ui::SubUpdate*            ui_sub_update;
     Ui::SubAbout*             ui_sub_about;
+
+    Ui::SubExtractText*       ui_sub_extract_text;
+    Ui::SubImageTranslate*    ui_sub_image_translate;
 };
 
 #endif // SETTINGUI_H

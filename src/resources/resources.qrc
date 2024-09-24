@@ -94,5 +94,10 @@
         <file>licenses/tripartite/stackblur_BSD-2-Clause_LICENSE.txt</file>
         <file>licenses/tripartite/toojpeg_zlib_LICENSE.txt</file>
         <file>images/update/download.svg</file>
+        <file>images/image_recognition/baidu_cloud.svg</file>
+        <file>images/image_recognition/key.svg</file>
+        <file>images/image_recognition/offline_ocr.svg</file>
+        <file>images/image_recognition/tencent_tmt.svg</file>
+        <file>images/image_recognition/youdao_cloud.svg</file>
     </qresource>
 </RCC>

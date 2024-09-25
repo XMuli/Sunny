@@ -108,7 +108,7 @@ void OcrUI::onEditEnable(bool enable)
 
 void OcrUI::onOcrFinished(const QString &text, const QString &path)
 {
-    // ui->textEdit->clear();
+    // setLeftPixmap(path);
     ui->textEdit->setText(text);
 }
 

@@ -20,7 +20,6 @@ public:
         T_baidu_cloud_ocr,         // Baidu OCR
         T_baidu_cloud_pix_trans,   // Baidu Picture translation
         T_paddle_ocr
-        // T_baidu_get_token          // Baidu Token by key-
     };
     Q_ENUM(TYPE)
 

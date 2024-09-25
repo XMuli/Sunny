@@ -63,6 +63,7 @@ NetTencent::NetTencent(QObject *parent)
 
 void NetTencent::request(const QString &path, const TYPE &type)
 {
+    setProperty("img_path", path);
     if (type == TYPE::T_tencent_tmt) {
         reqTencentTmt(path);
     } else if (type == TYPE::T_baidu_cloud_ocr) {
@@ -167,7 +168,73 @@ void NetTencent::reqTencentTmt(const QString &path)
 
 void NetTencent::onReqTencentTmt(QNetworkReply *reply)
 {
-    qDebug().noquote() << "Response:" << reply->readAll();
+    const QStringList& dataHead = rawHeader(reply);
+    QByteArray response = reply->readAll();
+    qDebug().noquote() << "onReqTencentTmt reply -> Content:" << response;
+    if (response.isEmpty()) {
+        qWarning() << "reply->readAll() is empty!  retrn;!!!";
+        return;
+    }
+
+    if (dataHead.at(0) == "200") {
+        json j;
+        try { j = json::parse(response.toStdString());
+        } catch (const std::exception& e) {
+            qDebug() << "Failed to parse JSON:" << e.what(); return;
+        }
+
+        const QString& text = QString::fromStdString(j.dump());    // qDebug().noquote() << "------>text:" << text;
+        const bool& bValid = !j.empty() && j.contains("Response") && j["Response"].contains("ImageRecord")
+                             && j["Response"]["ImageRecord"].contains("Value") && j["Response"]["ImageRecord"]["Value"].size() > 0;
+
+        if (!bValid) {
+            return;
+            // if (!j.empty() && j.contains("error_code")) {
+            //     const int& error_code = j["error_code"];
+            //     return;
+
+                // if (error_code == 17) {   // 17 每天请求量超限额
+                //     static int nCount = 0;
+                //     if (nCount < 4) {  // 所有的线路全部失效的时候结束，不再尝试
+                //         channel++;
+                //         setProperty("baidu_ocr_ohannel", QVariant::fromValue<BaiduOcrChannel>(channel));
+                //         const QString& path = property("baidu_ocr_path").toString();
+                //         if (!path.isEmpty()) reqBaiduCloudOcr(path);
+                //         nCount++;
+                //     } else {
+                //         nCount = 0;
+                //         qDebug() << "All baidu ocr channel is failed! Open api daily request limit reached.";
+                //     }
+
+                //     return;
+                // }
+            // }
+        } else {
+
+            QString ret;
+            for (const auto& it : j["Response"]["ImageRecord"]["Value"]) {
+                std::string words = it["SourceText"];
+                QString text = QString::fromStdString(words);
+
+                int left = it["X"];
+                int top = it["Y"];
+                int right = left + it["W"].get<int>();
+                int bottom = top + it["H"].get<int>();
+                static int lastBottom = bottom;
+                const int range = 5; //CJ_GET("advanced.customize_ui_parameters.ocr_bottom_align_rang").get<int>();
+                if (qAbs(bottom - lastBottom) <= range) ret += (text + "\t");
+                else ret += ("\n" + text + "\t");
+
+                lastBottom = bottom;
+            }
+
+            // qDebug() << "ret:" << ret << property("img_path").toString();
+            emit COMM.sigOcrFinished(ret, property("img_path").toString());
+
+        }
+    } else {
+        qWarning() << replyErrorShowText(dataHead);
+    }
 }
 
 void NetTencent::getBaiduTokens()
@@ -227,7 +294,6 @@ void NetTencent::reqBaiduCloudOcr(const QString &path)
     if (property("baidu_get_token").toString().isEmpty()) getBaiduTokens(); // 若是为空，则执行一次
     const QString token = property("baidu_get_token").toString();
     if (token.isEmpty()) return;
-    setProperty("baidu_ocr_path", path);
 
     // 从文件中读取图像数据并进行base64编码
     BaiduOcrChannel channel = property("baidu_ocr_ohannel").value<BaiduOcrChannel>(); // 没有数值存储进去，恰好缺省数值是 0; // const QVariant valueDef = QVariant::fromValue<BaiduOcrChannel>(BaiduOcrChannel::BOC_high_precision_location);
@@ -282,7 +348,7 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
                     if (nCount < 4) {  // 所有的线路全部失效的时候结束，不再尝试
                         channel++;
                         setProperty("baidu_ocr_ohannel", QVariant::fromValue<BaiduOcrChannel>(channel));
-                        const QString& path = property("baidu_ocr_path").toString();
+                        const QString& path = property("img_path").toString();
                         if (!path.isEmpty()) reqBaiduCloudOcr(path);
                         nCount++;
                     } else {
@@ -320,8 +386,8 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
                 }
             }
 
-            qDebug() << "ret:" << ret << property("baidu_ocr_path").toString();
-            emit COMM.sigOcrFinished(ret, property("baidu_ocr_path").toString());
+            // qDebug() << "ret:" << ret << property("img_path").toString();
+            emit COMM.sigOcrFinished(ret, property("img_path").toString());
 
         }
         // emit COMM.sigOCRTextGenerateFinsh(response, channel);

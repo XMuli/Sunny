@@ -26,6 +26,24 @@ BaiduOcrChannel operator++(BaiduOcrChannel& channel, int)
     return old;
 }
 
+std::map<QString, QString> ListExtractText()
+{
+    // svg 名称必须和这个 fitst 保持一致
+    static std::map<QString, QString> map = {{"tencent_cloud", QObject::tr("Tencent Cloud")},
+                                             {"baidu_cloud", QObject::tr("Baidu Cloud")},
+                                             {"offline_ocr", QObject::tr("Offline Local")}};
+    return map;
+}
+
+std::map<QString, QString> ListImageTranslate()
+{
+    // svg 名称必须和这个 fitst 保持一致
+    static std::map<QString, QString> map = {{"tencent_cloud", QObject::tr("Tencent Cloud")},
+                                             {"baidu_cloud", QObject::tr("Baidu Cloud")},
+                                             {"youdao_cloud", QObject::tr("Youdao Cloud")}};
+    return map;
+}
+
 // https://cloud.tencent.com/document/api/551/17232
 std::map<QString, QString> transListTenent(const bool source)
 {
@@ -200,8 +218,13 @@ std::map<QString, QString> transListYoudao(const bool source)
 QString findKeyByValue(const std::map<QString, QString> map, const QString &value)
 {
     for (const auto& pair : map) {
+        // qDebug() << "------>" << pair.first << pair.second;
         if (pair.first == value)
             return pair.second;
     }
     return QString();  // 如果未找到，返回空字符串
 }
+
+
+
+

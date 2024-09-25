@@ -107,7 +107,7 @@
           <number>0</number>
          </property>
          <item row="0" column="1">
-          <widget class="QLineEdit" name="lineEdit"/>
+          <widget class="QLineEdit" name="leID"/>
          </item>
          <item row="0" column="0">
           <widget class="QLabel" name="label_3">
@@ -117,7 +117,7 @@
           </widget>
          </item>
          <item row="1" column="1">
-          <widget class="QLineEdit" name="lineEdit_2"/>
+          <widget class="QLineEdit" name="leKey"/>
          </item>
          <item row="1" column="0">
           <widget class="QLabel" name="label_2">

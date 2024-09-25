@@ -97,7 +97,7 @@
         <file>images/image_recognition/baidu_cloud.svg</file>
         <file>images/image_recognition/key.svg</file>
         <file>images/image_recognition/offline_ocr.svg</file>
-        <file>images/image_recognition/tencent_tmt.svg</file>
+        <file>images/image_recognition/tencent_cloud.svg</file>
         <file>images/image_recognition/youdao_cloud.svg</file>
     </qresource>
 </RCC>

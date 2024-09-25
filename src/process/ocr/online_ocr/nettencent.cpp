@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QStandardPaths>
 #include "communication.h"
+#include "configjson.h"
 #include "helper/helper.h"
 
 
@@ -82,8 +83,8 @@ void NetTencent::reqTencentTmt(const QString &path)
     // QString SECRET_KEY = ""
     // 主账号
     json para;
-    QString SECRET_ID = "";
-    QString SECRET_KEY = "";
+    QString SECRET_ID = CJ_GET_QSTR("recognition.extract_text.account.tencent_cloud.id"); //"";
+    QString SECRET_KEY = CJ_GET_QSTR("recognition.extract_text.account.tencent_cloud.key");//"";
 
     QString service = "tmt";
     QString host = "tmt.tencentcloudapi.com";
@@ -239,8 +240,8 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
 
 void NetTencent::getBaiduTokens()
 {
-    const QString client_id = "";               //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.api_key"));
-    const QString client_secret = "";   //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.secret_key"));
+    const QString client_id = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.id"); //"";               //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.api_key"));
+    const QString client_secret = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.key"); //"";   //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.secret_key"));
 
     if (!validityBaiDuKey(client_id, client_secret)) return;
 

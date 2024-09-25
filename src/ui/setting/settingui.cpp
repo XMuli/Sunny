@@ -31,6 +31,10 @@
 #include "../capture/helper/paintbarhelper.h"
 #include "../../process/ocr/online_ocr/helper/helper.h"
 
+// #define STR_ACCOUNT(_cloud, _account_type) QString("recognition.extract_text.account.%1.%2").arg(_cloud).arg(_account_type)
+#define STR_EXTRACT_TEXT_ACCOUNT(_cloud, _account_type) "recognition.extract_text.account." _cloud "." _account_type
+
+
 SettingUI::SettingUI(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::SettingUI)
@@ -395,27 +399,26 @@ void SettingUI::hideAllTabWidget()
 
 void SettingUI::initSubExtractTextUI()
 {
-    QStringList test = {tr("Tencent TMT"), tr("Baidu Cloud"), tr("Offline Local")};
-    QStringList list = {"tencent_tmt", "baidu_cloud", "offline_ocr"};  // svg 名称必须和这个保持一致
-
     auto& w = ui_sub_extract_text;
-    for (int i = 0; i < test.size(); i++) {
-        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(list.at(i)));
-        w->cbbExtractText->addItem(icon, test.at(i), list.at(i));
+    auto& w_cbb = w->cbbExtractText;
+    for (const auto& it : ListExtractText()) {
+        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(it.first));
+        w_cbb->addItem(icon, it.second, it.first);
     }
 
-    connect(w->cbbExtractText,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbExtractTextCurrentIndexChanged);
+    w_cbb->setCurrentText(findKeyByValue(ListExtractText(), CJ_GET_QSTR("recognition.extract_text.use_engine")));
+    onCbExtractTextCurrentIndexChanged(w_cbb->currentIndex());
+    connect(w_cbb,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbExtractTextCurrentIndexChanged);
 }
 
 void SettingUI::initSubImageTranslateUI()
 {
-    QStringList test = {tr("Tencent TMT"), tr("Baidu Cloud"), tr("Youdao Cloud")};
-    QStringList list = {"tencent_tmt", "baidu_cloud", "youdao_cloud"};  // svg 名称必须和这个保持一致
-
     auto& w = ui_sub_image_translate;
-    for (int i = 0; i < test.size(); i++) {
-        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(list.at(i)));
-        w->cbbImgTrans->addItem(icon, test.at(i), list.at(i));
+    auto& w_cbb = w->cbbImgTrans;
+
+    for (const auto& it : ListImageTranslate()) {
+        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(it.first));
+        w_cbb->addItem(icon, it.second, it.first);
     }
 
     for (const auto& it : transListTenent(true)) w->cbb_source_tenent->addItem(it.second, it.first);
@@ -432,7 +435,8 @@ void SettingUI::initSubImageTranslateUI()
     w->cbb_target_baidu->setCurrentText(findKeyByValue(transListBaidu(false), "zh"));
     w->cbb_target_youdao->setCurrentText(findKeyByValue(transListYoudao(false), "zh-CHS"));
 
-    connect(w->cbbImgTrans,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
+    w_cbb->setCurrentText(findKeyByValue(ListImageTranslate(), CJ_GET_QSTR("recognition.image_translate.use_engine")));
+    connect(w_cbb,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
 }
 
 void SettingUI::updateSubOutputUI()
@@ -610,8 +614,25 @@ void SettingUI::onCbExtractTextCurrentIndexChanged(int index)
 {
     qDebug() << "index:" << index;
     auto& w = ui_sub_extract_text;
-    w->gbAccount->setTitle(w->cbbExtractText->currentText() + tr(" Account"));
-    w->gbAccount->setDisabled(index == w->cbbExtractText->count() - 1);
+    auto& w_cbb = w->cbbExtractText;
+    w->gbAccount->setTitle(w_cbb->currentText() + tr(" Account"));
+    const QString data = w_cbb->currentData().toString();
+    w->gbAccount->setDisabled(data == "offline_ocr");
+
+    QString id = "";
+    QString key = "";
+    if (data == "tencent_cloud") {
+        id = CJ_GET_QSTR(STR_EXTRACT_TEXT_ACCOUNT("tencent_cloud", "id"));
+        key = CJ_GET_QSTR(STR_EXTRACT_TEXT_ACCOUNT("tencent_cloud", "key"));
+    } else if (data == "baidu_cloud") {
+        id = CJ_GET_QSTR(STR_EXTRACT_TEXT_ACCOUNT("baidu_cloud", "id"));
+        key = CJ_GET_QSTR(STR_EXTRACT_TEXT_ACCOUNT("baidu_cloud", "key"));
+    }
+
+    w->leID->setText(id);
+    w->leKey->setText(key);
+
+    CJ_SET("recognition.extract_text.use_engine", data.toStdString());
 }
 
 void SettingUI::onCbImgTransCurrentIndexChanged(int index)
@@ -619,8 +640,8 @@ void SettingUI::onCbImgTransCurrentIndexChanged(int index)
     qDebug() << "index:" << index;
     auto& w = ui_sub_image_translate;
     w->gbAccount->setTitle(w->cbbImgTrans->currentText() + tr(" Account"));
-    // w->gbAccount->setDisabled(index == w->cbbImgTrans->count() - 1);
     w->stackedWidget->setCurrentIndex(index);
+    CJ_SET("recognition.image_translate.use_engine", w->cbbImgTrans->currentData().toString().toStdString());
 }
 
 
@@ -900,4 +921,5 @@ void SettingUI::on_tabWidget_currentChanged(int index)
 //
     });
 }
+
 

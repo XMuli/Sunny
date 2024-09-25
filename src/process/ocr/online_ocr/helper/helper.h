@@ -25,6 +25,8 @@ struct Trans_Tenent
     Trans_Tenent() {}
 };
 
+std::map<QString, QString> ListExtractText();
+std::map<QString, QString> ListImageTranslate();
 
 // 输出对应的支持语言清单
 std::map<QString, QString> transListTenent(const bool source);

@@ -28,6 +28,43 @@
             "show_usage_tips": true
         }
     },
+    "recognition": {
+        "extract_text": {
+            "use_engine": "baidu_cloud",
+            "baseline_range": "5",
+            "account": {
+                "tencent_cloud": {
+                    "id": "",
+                    "key": ""
+                },
+                "baidu_cloud": {
+                    "id": "",
+                    "key": ""
+                }
+            }
+        },
+        "image_translate": {
+            "use_engine": "tencent_cloud",
+            "tencent_cloud": {
+                "id": "",
+                "key": "",
+                "souce_language": "",
+                "target_language": ""
+            },
+            "baidu_cloud": {
+                "id": "",
+                "key": "",
+                "souce_language": "",
+                "target_language": ""
+            },
+            "youdao_cloud": {
+                "id": "",
+                "key": "",
+                "souce_language": "",
+                "target_language": ""
+            }
+        }
+    },
     "pin": {
         "opacity": 100,
         "maximum_size": 10000

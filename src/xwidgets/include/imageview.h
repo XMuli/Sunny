@@ -22,7 +22,7 @@ public:
 private:
     void initUI();
     void updateZoomLabel();
-    void loadImageOCR(QString path, const NetTencent::TYPE type = NetTencent::TYPE::T_tencent_tmt);
+    void loadImageOCR(QString path, const NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr);
     QString replaceLastTwoSlashesSubstring(QString imageFile);
     void switchPixmap(const bool& showOrigin);
     void creatInputOutputDir();

@@ -27,6 +27,8 @@ private slots:
     void onPaddleOCRFinish(ordered_json j);
     void onEditEnable(bool enable);
 
+    void onOcrFinished(const QString& text, const QString& path); // OCR Text 保存成功
+
 private:
     QString paddleOCRJsonFormat(ordered_json& j);
 

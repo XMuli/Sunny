@@ -1,4 +1,5 @@
 ﻿#include "ocrui.h"
+#include "communication.h"
 #include "ui_ocrui.h"
 #include <QShortcut>
 #include <QDebug>
@@ -45,6 +46,8 @@ OcrUI::OcrUI(QWidget *parent)
     connect(ui->actionOriginal_Size, &QAction::triggered, ui->Image, &ImageView::onPresetImage);
     connect(ui->actionEdit, &QAction::triggered, this, &OcrUI::onEditEnable);
     connect(ui->actionSave_as, &QAction::triggered, ui->Image, &ImageView::onSaveAsImage);
+
+    connect(&COMM, &Communication::sigOcrFinished, this, &OcrUI::onOcrFinished);
     // move(left, right);
 }
 
@@ -101,6 +104,12 @@ void OcrUI::onPaddleOCRFinish(ordered_json j)
 void OcrUI::onEditEnable(bool enable)
 {
     ui->textEdit->setReadOnly(!enable);
+}
+
+void OcrUI::onOcrFinished(const QString &text, const QString &path)
+{
+    // ui->textEdit->clear();
+    ui->textEdit->setText(text);
 }
 
 QString OcrUI::paddleOCRJsonFormat(ordered_json &j) {

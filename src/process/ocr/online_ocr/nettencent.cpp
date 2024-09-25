@@ -23,6 +23,7 @@
 #include <QImage>
 #include <QDir>
 #include <QStandardPaths>
+#include "communication.h"
 #include "helper/helper.h"
 
 
@@ -55,7 +56,7 @@ NetTencent::NetTencent(QObject *parent)
 {
     connect(m_netMgn, &QNetworkAccessManager::finished, this, &NetTencent::onRequestFinished);
 
-    request(":/images/test/20240813_161730.png", TYPE::T_baidu_cloud_ocr);
+    // request(":/images/test/20240813_161730.png", TYPE::T_baidu_cloud_ocr);
     // request(":/images/test/20240813_161730.png", TYPE::T_baidu_cloud_pix_trans);
     // request(":/images/test/20240813_161730.png", TYPE::T_tencent_tmt);
 }
@@ -286,7 +287,7 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
                         nCount++;
                     } else {
                         nCount = 0;
-                        qDebug() << "all baidu ocr channel is failed!";
+                        qDebug() << "All baidu ocr channel is failed! Open api daily request limit reached.";
                     }
 
                     return;
@@ -294,6 +295,34 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
             }
         } else {
             setProperty("baidu_ocr_ohannel", QVariant::fromValue<BaiduOcrChannel>(channel));
+
+            // 遍历 "words_result" 数组并将 "words" 按照 "location" 字段的坐标插入
+            QString ret;
+            for (const auto& item : j["words_result"]) {
+                std::string words = item["words"];
+                QString text = QString::fromStdString(words);
+
+                const bool& withLocation = (channel == BaiduOcrChannel::BOC_high_precision_location || channel == BaiduOcrChannel::BOC_standard_location);
+                if (withLocation) {
+                    json location = item["location"];
+                    int left = location["left"];
+                    int top = location["top"];
+                    int right = left + location["width"].get<int>();
+                    int bottom = top + location["height"].get<int>();
+                    static int lastBottom = bottom;
+                    const int range = 5; //CJ_GET("advanced.customize_ui_parameters.ocr_bottom_align_rang").get<int>();
+                    if (qAbs(bottom - lastBottom) <= range) ret += (text + "\t");
+                    else ret += ("\n" + text + "\t");
+
+                    lastBottom = bottom;
+                } else {
+                    ret += (text + "\n");
+                }
+            }
+
+            qDebug() << "ret:" << ret << property("baidu_ocr_path").toString();
+            emit COMM.sigOcrFinished(ret, property("baidu_ocr_path").toString());
+
         }
         // emit COMM.sigOCRTextGenerateFinsh(response, channel);
     } else {

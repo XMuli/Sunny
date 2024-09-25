@@ -40,6 +40,7 @@ Capture::Capture(QWidget *parent)
     , m_view(new ZGraphicsView(this))
     , m_scene(new QGraphicsScene(this))
     , m_garyItem(nullptr)
+    , m_imgTransItem(new QGraphicsPixmapItem())
     , m_borderItem(nullptr)
     , m_crosshairItem(nullptr)
     , m_item(nullptr)
@@ -58,6 +59,13 @@ Capture::Capture(QWidget *parent)
     initConnect();
     setGrayCoverPixmap();
     setColorLensVisible();
+
+    // 图片翻译显示一张图片在上面, 要在 setGrayCoverPixmap() 初始化后再初始化，因为 z 序原因
+    // m_imgTransItem  = new QGraphicsPixmapItem();
+    m_scene->addItem(m_imgTransItem);
+    m_imgTransItem->setZValue(m_garyItem->zValue() + 3);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
+    m_imgTransItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
+    m_imgTransItem->setVisible(false);
 
     // m_view->setMouseTracking(m_actType == ActionType::AT_picking_detection_windows_rect);
 }
@@ -289,7 +297,7 @@ void Capture::onTopBar(const TopBarData &date)
     } else {
 
         if (type == PaintType::PT_scroll_capture) onScrollCapture();
-        else if (type == PaintType::PT_img_translate) ;
+        else if (type == PaintType::PT_img_translate) onImgTrans();
         else if (type == PaintType::PT_extract_text) onExtractText();
         else if (type == PaintType::PT_undo) onUndo();
         else if (type == PaintType::PT_redo) onRedo();
@@ -385,6 +393,13 @@ void Capture::onBottomBarOther(const BottomBarOtherData &da)
         text->setTextCharFormat(m_paintNode.textStyles);
         text->setTextColor(m_paintNode.pen.color());
     }
+}
+
+void Capture::onImgTransFinshed(const QString &path)
+{
+    m_imgTransItem->setPixmap(path);
+    m_imgTransItem->setVisible(!path.isEmpty());
+    m_imgTransItem->setPos(m_pickRt.topLeft());
 }
 
 // 鼠标响应左键，中按，右键
@@ -909,6 +924,8 @@ void Capture::initConnect()
     connect(this, &Capture::sigAutoDisableUndoAndRedo, m_bar, &ToolBar::onAutoDisableUndoAndRedo);
     connect(this, &Capture::sigBottomBarUIChanged, m_bar, &ToolBar::onBottomBarUIChanged);
     connect(this, &Capture::sigFontPtChanged, m_bar, &ToolBar::onFontPtChanged);
+
+    connect(&COMM, &Communication::sigImgTransFinshed, this, &Capture::onImgTransFinshed);
 }
 
 void Capture::setWindowsSize()
@@ -990,6 +1007,20 @@ void Capture::setGrayCoverPixmap() // 设计为: 在仅在初始化时候被调�
     setDrawSunnyBorder();
 }
 
+void Capture::setImgTransPixmap()
+{
+    static QRectF staRt(-1, -1, 0, 0);
+    if (staRt == m_pickRt || !m_pickRt.isValid()) return;
+    staRt = m_pickRt;
+
+    if (m_imgTransItem) {
+        m_imgTransItem->setPixmap(QPixmap("")); // 设置为空路径以移除所有绘制的内容
+    } else {
+        m_imgTransItem->setPixmap(QPixmap());
+    }
+
+}
+
 void Capture::setDrawSunnyBorder()
 {
     if (m_pickRt.isEmpty()) return;
@@ -1014,7 +1045,7 @@ void Capture::setDrawCrosshair()
     const auto& pt = mapFromGlobal(QCursor::pos());
     if (!m_crosshairItem) {
         m_crosshairItem  = new QGraphicsPathItem();
-        m_crosshairItem->setZValue(m_garyItem->zValue() + 2);               // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
+        m_crosshairItem->setZValue(m_borderItem->zValue() + 1);               // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
         m_crosshairItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
         m_crosshairItem->setBrush(Qt::NoBrush);
         m_scene->addItem(m_crosshairItem);
@@ -1072,6 +1103,33 @@ void Capture::onScrollCapture()
 #endif
 
     // close();
+}
+
+
+void Capture::onImgTrans()
+{
+    if (m_borderItem) m_borderItem->hide();
+    if (m_colorLens) m_colorLens->hide();
+    if (m_bar) m_bar->hide();
+    m_view->update();
+    QApplication::processEvents(); // 处理所有挂起的事件, 会处理所有挂起的事件，包括 hide() 和 update() 的效果
+
+    const auto& rt = m_pickRt.toRect();
+    if (!rt.isValid()) return;
+    QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
+    const QString& path = property("cacheDirIn").toString() + "/" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss") + ".png";
+    bool ok = pix.save(path);
+    if (!ok) return;
+
+    // 发送对应图片翻译的请求
+    NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr;
+    QString engine = CJ_GET_QSTR("recognition.image_translate.use_engine");
+    if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
+    else if (engine == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_pix_trans;
+    else if (engine == "youdao_cloud") type = NetTencent::TYPE::T_youdao_cloud_pix_trans;
+    if (engine.isEmpty()) return;
+
+    m_netTencent.requestAPI(path, type, NetTencent::RECOGNITION::R_img_trans);
 }
 
 

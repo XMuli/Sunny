@@ -36,6 +36,7 @@ public:
 
     void requestAPI(const QString& path, const TYPE& type, const RECOGNITION& recognition = RECOGNITION::R_img_trans);      // send pix Translate Request
 
+private:
     void reqTencentCloudTMT(const QString &path);                 // send pix Translate Request
     void onReqTencentTmt(QNetworkReply *reply);
 

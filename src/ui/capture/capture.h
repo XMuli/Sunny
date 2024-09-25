@@ -24,6 +24,7 @@
 #include "./tool_bar/toolbar.h"
 #include "./colorlens/colorlens.h"
 #include "./helper/capturehelper.h"
+#include "../../process/ocr/online_ocr/nettencent.h"
 #include "communication.h"
 #include "windowsrect.h" // 引用位置在 Qt 库之后，避免 x11 库冲突
 
@@ -63,6 +64,8 @@ private slots:
     void onBottomBar(const BottomBarData& da);
     void onBottomBarOther(const BottomBarOtherData& da);
 
+    void onImgTransFinshed(const QString& path);   // 图片翻译为图片保存成功
+
 private:
     void dealMouseButton(QMouseEvent *e);
     void dealMousePress(QMouseEvent *e);
@@ -85,11 +88,13 @@ private:
     void initConnect();
     void setWindowsSize();
     void setGrayCoverPixmap();
+    void setImgTransPixmap();
     void setDrawSunnyBorder();
     void setDrawCrosshair();
     void setAutoDisableUndoAndRedo();
 
     void onScrollCapture();   // 滚动
+    void onImgTrans();        // 图片翻译
     void onExtractText();     // OCR
     void onUndo();
     void onRedo();
@@ -126,6 +131,7 @@ private:
     ZGraphicsView*                m_view;
     QGraphicsScene*               m_scene;
     QGraphicsPathItem*            m_garyItem;
+    QGraphicsPixmapItem*          m_imgTransItem;      // 专门用来显示一张图片的
     QGraphicsPathItem*            m_borderItem;
     QGraphicsPathItem*            m_crosshairItem;
     QAbstractGraphicsShapeItem*   m_item;               // press-创建新的 item； move-更改其尺寸和大小； release-添加进 scene
@@ -146,6 +152,7 @@ private:
     PaintNode                     m_paintNode;          // 当前绘画元素
     std::vector<PaintNode>        m_undo;               // 撤销-图案元素
     std::vector<PaintNode>        m_redo;               // 重做-图案元素
+    NetTencent                    m_netTencent;
     void hideBorderItem();
 };
 

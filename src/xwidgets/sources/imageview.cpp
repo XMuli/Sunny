@@ -309,7 +309,7 @@ void ImageView::loadImageOCR(QString path)
 
     NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr;
     QString engine;
-    const bool use_xtract_text = false;
+    const bool use_xtract_text = true;
     if (use_xtract_text) { // 走 OCR 提取文字
         engine = CJ_GET_QSTR("recognition.extract_text.use_engine");
         if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
@@ -320,14 +320,14 @@ void ImageView::loadImageOCR(QString path)
         analysisExtractText(type, imgOutput, NetTencent::RECOGNITION::R_extract_text, path);
 
     } else {   // 走 图片翻译，获取图片
-        engine = CJ_GET_QSTR("recognition.image_translate.use_engine");
-        if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
-        else if (engine == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_pix_trans;
-        else if (engine == "youdao_cloud") type = NetTencent::TYPE::T_youdao_cloud_pix_trans;
-        if (engine.isEmpty()) return;
+        // engine = CJ_GET_QSTR("recognition.image_translate.use_engine");
+        // if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
+        // else if (engine == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_pix_trans;
+        // else if (engine == "youdao_cloud") type = NetTencent::TYPE::T_youdao_cloud_pix_trans;
+        // if (engine.isEmpty()) return;
 
-        setPixmap(QPixmap(path), false);
-        m_netTencent.requestAPI(path, type, NetTencent::RECOGNITION::R_img_trans);
+        // setPixmap(QPixmap(path), false);
+        // m_netTencent.requestAPI(path, type, NetTencent::RECOGNITION::R_img_trans);
     }
 }
 

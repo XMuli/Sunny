@@ -16,19 +16,27 @@ class NetTencent : public QObject
 public:
 
     enum class TYPE {
-        T_tencent_tmt,             // Tencent Machine Translation 机器翻译(图片翻译)，这里当作 OCR + 已经翻译好的翻译
+        T_tencent_cloud_pix_trans,             // Tencent Machine Translation 机器翻译(图片翻译)，这里当作 OCR + 已经翻译好的翻译
         T_baidu_cloud_ocr,         // Baidu OCR
         T_baidu_cloud_pix_trans,   // Baidu Picture translation
+        T_youdao_cloud_pix_trans,  // Youdao Picture translation
         T_paddle_ocr
     };
     Q_ENUM(TYPE)
 
+    enum class RECOGNITION {
+        R_extract_text,         // 提取文字 OCR
+        R_img_trans            // 机器翻译(图片翻译)
+        // R_only_trans            // 仅存粹的语言翻译
+    };
+    Q_ENUM(RECOGNITION)
+
     explicit NetTencent(QObject *parent = nullptr);
     virtual ~NetTencent() = default;
 
-    void request(const QString& path, const TYPE& type);      // send pix Translate Request
+    void requestAPI(const QString& path, const TYPE& type, const RECOGNITION& recognition = RECOGNITION::R_img_trans);      // send pix Translate Request
 
-    void reqTencentTmt(const QString &path);                 // send pix Translate Request
+    void reqTencentCloudTMT(const QString &path);                 // send pix Translate Request
     void onReqTencentTmt(QNetworkReply *reply);
 
     void reqBaiduCloudOcr(const QString& path);
@@ -41,7 +49,7 @@ private:
     // base
     const QStringList rawHeader(const QNetworkReply* reply) const;                                 // 解析头部
     const QString replyErrorShowText(const QStringList& dataHead);
-    QString base64FromFileContent(const QString& path, bool urlencoded = false);     // T_tencent_tmt + T_baidu_cloud_ocr
+    QString base64FromFileContent(const QString& path, bool urlencoded = false);     // T_tencent_cloud_pix_trans + T_baidu_cloud_ocr
 
     // baidu
     void getBaiduTokens();

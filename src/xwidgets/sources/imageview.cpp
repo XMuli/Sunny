@@ -223,71 +223,59 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
 
-void ImageView::loadImageOCR(QString path)
+void ImageView::analysisExtractText(NetTencent::TYPE type, const QString imgOutput, NetTencent::RECOGNITION recog, QString path)
 {
-    if (path.isEmpty()) return;
-
-    const QString imgOutput = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/output").arg(XPROJECT_NAME); // "C:/Users/Venn/AppData/Local/XMuli/Sunny/cache/Sunny/ocr/output"
-    QDir dir(imgOutput);
-    if (!dir.exists()) dir.mkpath(imgOutput); // 创建目录及其父目录
-    qDebug() << "image path:" << path << "imgOutput:" << imgOutput;
-
-    NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr;
-
-    const auto& engin_extract_text = CJ_GET_QSTR("recognition.extract_text.use_engine");
-    if (engin_extract_text == "tencent_cloud") type = NetTencent::TYPE::T_tencent_tmt;
-    else if (engin_extract_text == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_ocr;
-    else if (engin_extract_text == "offline_ocr") type = NetTencent::TYPE::T_paddle_ocr;
-
     if (type != NetTencent::TYPE::T_paddle_ocr) {
         setPixmap(QPixmap(path), false);
-        m_netTencent.request(path, type);
+        m_netTencent.requestAPI(path, type, recog);
+
     } else {
 
         setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
         static PaddleOCR paddleOCR;
-        #if 0
-            ordered_json j = paddleOCR.ocrText(path);
-        #else
-            // 尝试命令行方式调用，可以修改指定文 检测和识别的件夹
-            // QString command = "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/ppocr.exe --det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs中文/中文1.jpg";
-            // QStringList commandList = command.split(" ");
+#if 0
+                ordered_json j = paddleOCR.ocrText(path);
+#else
 
-            QStringList commandList;
-            // commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
-            // commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
+        // 尝试命令行方式调用，可以修改指定文 检测和识别的件夹
+        // QString command = "D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/ppocr.exe --det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer --rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer --image_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/imgs中文/中文1.jpg";
+        // QStringList commandList = command.split(" ");
 
-            const bool& useGpu = false;
-            auto& tDir = qGuiApp->applicationDirPath() + "/infer/";
-            commandList << "--det_model_dir=" + tDir + "ch_PP-OCRv4_det_infer";
-            commandList << "--rec_model_dir=" + tDir + "ch_PP-OCRv4_rec_infer";
-            commandList << "--image_dir=" + path;
-            commandList << "--output=" + imgOutput;
-            commandList << QString("--use_gpu=") + (useGpu ? "true" : "false");
-            // commandList << "--rec_batch_num=1";
-            // commandList << "--cpu_threads=1";
+        QStringList commandList;
+        // commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
+        // commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
 
-            std::vector<std::string> stringList;
-            std::vector<char*> args;
+        const bool& useGpu = false;
+        auto& tDir = qGuiApp->applicationDirPath() + "/infer/";
+        commandList << "--det_model_dir=" + tDir + "ch_PP-OCRv4_det_infer";
+        commandList << "--rec_model_dir=" + tDir + "ch_PP-OCRv4_rec_infer";
+        commandList << "--image_dir=" + path;
+        commandList << "--output=" + imgOutput;
+        commandList << QString("--use_gpu=") + (useGpu ? "true" : "false");
+        // commandList << "--rec_batch_num=1";
+        // commandList << "--cpu_threads=1";
 
-            for (const QString& str : commandList) {
-                std::string ansiStr = str.toLocal8Bit().constData();  // 此处需要传递 ANSI 编码格式 (即toLocal8Bit)
-                stringList.push_back(ansiStr);  // 将std::string存入vector
-                args.push_back(stringList.back().data());  // 获取std::string的数据指针
-            }
+        std::vector<std::string> stringList;
+        std::vector<char*> args;
 
-            int argc = args.size();
-            char** argv = args.data();
+        for (const QString& str : commandList) {
+            std::string ansiStr = str.toLocal8Bit().constData();  // 此处需要传递 ANSI 编码格式 (即toLocal8Bit)
+            stringList.push_back(ansiStr);  // 将std::string存入vector
+            args.push_back(stringList.back().data());  // 获取std::string的数据指针
+        }
 
-            printArgvHex(argc, argv);
+        int argc = args.size();
+        char** argv = args.data();
 
-            QElapsedTimer timer;
-            // 开始计时
-            timer.start();
-            qDebug() << "Starting OCR...";
+        printArgvHex(argc, argv);
 
-            ordered_json j = paddleOCR.ocrTextArgs(argc, argv);
-        #endif
+        QElapsedTimer timer;
+        // 开始计时
+        timer.start();
+        qDebug() << "Starting OCR...";
+
+        ordered_json j = paddleOCR.ocrTextArgs(argc, argv);
+#endif
 
         // 打印时间
         qint64 elapsedTime = timer.elapsed();  // 以毫秒为单位, 将毫秒转换为秒和毫秒
@@ -308,7 +296,39 @@ void ImageView::loadImageOCR(QString path)
         switchPixmap(j.empty());
         m_showOrigin = j.empty();
     }
+}
 
+void ImageView::loadImageOCR(QString path)
+{
+    if (path.isEmpty()) return;
+
+    const QString imgOutput = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/output").arg(XPROJECT_NAME); // "C:/Users/Venn/AppData/Local/XMuli/Sunny/cache/Sunny/ocr/output"
+    QDir dir(imgOutput);
+    if (!dir.exists()) dir.mkpath(imgOutput); // 创建目录及其父目录
+    qDebug() << "image path:" << path << "imgOutput:" << imgOutput;
+
+    NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr;
+    QString engine;
+    const bool use_xtract_text = false;
+    if (use_xtract_text) { // 走 OCR 提取文字
+        engine = CJ_GET_QSTR("recognition.extract_text.use_engine");
+        if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
+        else if (engine == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_ocr;
+        else if (engine == "offline_ocr") type = NetTencent::TYPE::T_paddle_ocr;
+        if (engine.isEmpty()) return;
+
+        analysisExtractText(type, imgOutput, NetTencent::RECOGNITION::R_extract_text, path);
+
+    } else {   // 走 图片翻译，获取图片
+        engine = CJ_GET_QSTR("recognition.image_translate.use_engine");
+        if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
+        else if (engine == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_pix_trans;
+        else if (engine == "youdao_cloud") type = NetTencent::TYPE::T_youdao_cloud_pix_trans;
+        if (engine.isEmpty()) return;
+
+        setPixmap(QPixmap(path), false);
+        m_netTencent.requestAPI(path, type, NetTencent::RECOGNITION::R_img_trans);
+    }
 }
 
 

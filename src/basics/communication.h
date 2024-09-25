@@ -53,8 +53,8 @@ signals:
     void sigLanguageChange(const QString qmFile);
     void sigShowSystemMessagebox(const QString &title, const QString &msg, const int& msecs = 10*1000); // 系统消息通知
 
-    void sigOcrFinished(const QString& text, const QString& path);                                                     // OCR Text 保存成功
-    // void sigOCRImageGenerateFinsh(const QSize& size, const QString& path);                    // OCR 图片保存成功
+    void sigOcrFinished(const QString& text, const QString& path);   // 提取文本保存成功 OCR
+    void sigImgTransFinshed(const QString& path);                    // 图片翻译为图片保存成功
 
 private:
     void init();

@@ -59,24 +59,34 @@ NetTencent::NetTencent(QObject *parent)
 
     // request(":/images/test/20240813_161730.png", TYPE::T_baidu_cloud_ocr);
     // request(":/images/test/20240813_161730.png", TYPE::T_baidu_cloud_pix_trans);
-    // request(":/images/test/20240813_161730.png", TYPE::T_tencent_tmt);
+    // request(":/images/test/20240813_161730.png", TYPE::T_tencent_cloud_pix_trans);
 }
 
-void NetTencent::request(const QString &path, const TYPE &type)
+void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNITION& recognition)
 {
+    qDebug() << "[requestAPI] path" << path << "type:" << type << "recognition:" << recognition;
     setProperty("img_path", path);
-    if (type == TYPE::T_tencent_tmt) {
-        reqTencentTmt(path);
-    } else if (type == TYPE::T_baidu_cloud_ocr) {
-        reqBaiduCloudOcr(path);
-    } else if (type == TYPE::T_baidu_cloud_pix_trans) {
-        reqBaiduCloudPixTrans(path);
-    } else if (type == TYPE::T_paddle_ocr) {
-        return;
+
+    if (recognition == RECOGNITION::R_extract_text) {
+        if (type == TYPE::T_tencent_cloud_pix_trans) {
+            reqTencentCloudTMT(path);
+        } else if (type == TYPE::T_baidu_cloud_ocr) {
+            reqBaiduCloudOcr(path);
+        } else if (type == TYPE::T_paddle_ocr) {
+            return;
+        }
+    } else if (recognition == RECOGNITION::R_img_trans) {
+        if (type == TYPE::T_tencent_cloud_pix_trans) {
+            reqTencentCloudTMT(path);
+        } else if (type == TYPE::T_baidu_cloud_pix_trans) {
+            reqBaiduCloudPixTrans(path);
+        } else if (type == TYPE::T_youdao_cloud_pix_trans) {
+            // return;
+        }
     }
 }
 
-void NetTencent::reqTencentTmt(const QString &path)
+void NetTencent::reqTencentCloudTMT(const QString &path)
 {
     // 子账号
     // QString SECRET_ID  = ""
@@ -162,7 +172,7 @@ void NetTencent::reqTencentTmt(const QString &path)
     request.setRawHeader("X-TC-Timestamp", requestTimestamp.toUtf8());
     request.setRawHeader("X-TC-Version", version.toUtf8());
     request.setRawHeader("X-TC-Region", region.toUtf8());
-    request.setAttribute(QNetworkRequest::User, int(TYPE::T_tencent_tmt));
+    request.setAttribute(QNetworkRequest::User, int(TYPE::T_tencent_cloud_pix_trans));
 
     m_netMgn->post(request, payload.toUtf8());
 }
@@ -475,10 +485,10 @@ void NetTencent::onReqBaiduCloudPixTrans(QNetworkReply *reply)
                     qDebug() << "Failed to create directory: " << dir;
                 }
 
-                const auto& path = dir + QString("BaiDu_%1_%2.png").arg("Sunny").arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
+                const auto& path = dir + QString("%1_baidu_%2.png").arg(XPROJECT_NAME).arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
                 image.save(path);
 
-                // emit COMM.sigOCRImageGenerateFinsh(image.size(), path);
+                emit COMM.sigImgTransFinshed(path);
                 qDebug() << "OCR image size:" << image.size() << "path:" << path;
             } else {
                 qDebug() << "Failed to load image.";
@@ -489,7 +499,7 @@ void NetTencent::onReqBaiduCloudPixTrans(QNetworkReply *reply)
             //            qDebug() << "decodedData:" << decodedData;
 
         } else {
-            // emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
+            // emit COMM.sigImgTransFinshed(QString::fromStdString(j.dump()));   // 返回具体的错误码
         }
 
     } else {
@@ -568,7 +578,7 @@ void NetTencent::onRequestFinished(QNetworkReply *reply)
         const TYPE& type = static_cast<TYPE>(reply->request().attribute(QNetworkRequest::User, -1).toInt());
         qDebug() << "onRequestFinished type:" << QMetaEnum::fromType<NetTencent::TYPE>().valueToKey(int(type)) << (int)type;
 
-        if (type == TYPE::T_tencent_tmt) {
+        if (type == TYPE::T_tencent_cloud_pix_trans) {
             onReqTencentTmt(reply);
         } else if (type == TYPE::T_baidu_cloud_ocr) {
             onReqBaiduCloudOcr(reply);

@@ -60,6 +60,7 @@ private:
     QLabel*        m_labZoom;
     QTimer*        m_timerLabZoom;
     NetTencent     m_netTencent;
+    void analysisExtractText(NetTencent::TYPE type, const QString imgOutput, NetTencent::RECOGNITION recog, QString path);
 };
 
 #endif // IMAGEVIEW_H

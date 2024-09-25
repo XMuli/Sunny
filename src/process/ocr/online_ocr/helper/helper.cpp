@@ -246,8 +246,8 @@ QString findKeyByValue(const std::vector<std::pair<QString, QString>> vec, const
 {
     for (const auto &pair : vec) {
         // qDebug() << "------>" << pair.first << pair.second;
-        if (pair.second == value)  // 根据值查找对应的键
-            return pair.first;
+        if (pair.first == value)  // 根据值查找对应的键
+            return pair.second;
     }
     return QString();  // 如果未找到，返回空字符串
 }

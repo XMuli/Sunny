@@ -52,6 +52,13 @@ private slots:
     void onCbExtractTextCurrentIndexChanged(int index);
     void onCbImgTransCurrentIndexChanged(int index);
 
+    void on_img_trans_source_tenent_currentIndexChanged(int index);
+    void on_img_trans_target_tenent_currentIndexChanged(int index);
+    void on_img_trans_source_baidu_currentIndexChanged(int index);
+    void on_img_trans_target_baidu_currentIndexChanged(int index);
+    void on_img_trans_source_youdao_currentIndexChanged(int index);
+    void on_img_trans_target_youdao_currentIndexChanged(int index);
+
     //sub_output.ui
     void onImageQualityValueChanged(int arg1);
     void onLineEditManualSaveFileName(const QString &arg1);
@@ -83,7 +90,6 @@ private slots:
     void onLicensesRelease();
     // tabWidget
     void on_tabWidget_currentChanged(int index);
-
 
 private:
     void initUI();

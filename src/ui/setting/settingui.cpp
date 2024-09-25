@@ -441,19 +441,27 @@ void SettingUI::initSubImageTranslateUI()
     for (const auto& it : transYoudaoTargetList) w->cbb_target_youdao->addItem(it.second, it.first);
 
     // 设置当前选中的项
-    w->cbb_source_tenent->setCurrentText(findKeyByValue(transTenentSourceList, "auto"));
-    w->cbb_source_baidu->setCurrentText(findKeyByValue(transBaiduSourceList, "auto"));
-    w->cbb_source_youdao->setCurrentText(findKeyByValue(transYoudaoSourceList, "auto"));
+    w->cbb_source_tenent->setCurrentText(findKeyByValue(transTenentSourceList, CJ_GET_QSTR("recognition.image_translate.tencent_cloud.souce_language")));
+    w->cbb_source_baidu->setCurrentText(findKeyByValue(transBaiduSourceList, CJ_GET_QSTR("recognition.image_translate.baidu_cloud.souce_language")));
+    w->cbb_source_youdao->setCurrentText(findKeyByValue(transYoudaoSourceList, CJ_GET_QSTR("recognition.image_translate.youdao_cloud.souce_language")));
 
-    w->cbb_target_tenent->setCurrentText(findKeyByValue(transTenentTargetList, "zh"));
-    w->cbb_target_baidu->setCurrentText(findKeyByValue(transBaiduTargetList, "zh"));
-    w->cbb_target_youdao->setCurrentText(findKeyByValue(transYoudaoTargetList, "zh-CHS"));
+    w->cbb_target_tenent->setCurrentText(findKeyByValue(transTenentTargetList, CJ_GET_QSTR("recognition.image_translate.tencent_cloud.target_language")));
+    w->cbb_target_baidu->setCurrentText(findKeyByValue(transBaiduTargetList, CJ_GET_QSTR("recognition.image_translate.baidu_cloud.target_language")));
+    w->cbb_target_youdao->setCurrentText(findKeyByValue(transYoudaoTargetList, CJ_GET_QSTR("recognition.image_translate.youdao_cloud.target_language")));
 
     // 设置 imageTranslate 当前选中的项
     w_cbb->setCurrentText(findKeyByValue(imageTranslateList, CJ_GET_QSTR("recognition.image_translate.use_engine")));
 
+    onCbImgTransCurrentIndexChanged(w_cbb->currentIndex());
     // 连接信号和槽
     connect(w_cbb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
+
+    connect(w->cbb_source_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_source_tenent_currentIndexChanged);
+    connect(w->cbb_target_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_target_tenent_currentIndexChanged);
+    connect(w->cbb_source_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_source_baidu_currentIndexChanged);
+    connect(w->cbb_target_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_target_baidu_currentIndexChanged);
+    connect(w->cbb_source_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_source_youdao_currentIndexChanged);
+    connect(w->cbb_target_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_target_youdao_currentIndexChanged);
 }
 
 
@@ -657,9 +665,49 @@ void SettingUI::onCbImgTransCurrentIndexChanged(int index)
 {
     qDebug() << "index:" << index;
     auto& w = ui_sub_image_translate;
-    w->gbAccount->setTitle(w->cbbImgTrans->currentText() + tr(" Account"));
+    auto& w_cbb = w->cbbImgTrans;
+    w->gbAccount->setTitle(w_cbb->currentText() + tr(" Account"));
+    const QString data = w_cbb->currentData().toString();
+
+    // 账号密码改变
+    QString id = "";
+    QString key = "";
+    #define STR_IMG_TRANS_ACCOUNT(_cloud, _account_type) "recognition.image_translate." _cloud "." _account_type
+    if (data == "tencent_cloud") {
+        id = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("tencent_cloud", "id"));
+        key = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("tencent_cloud", "key"));
+    } else if (data == "baidu_cloud") {
+        id = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("baidu_cloud", "id"));
+        key = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("baidu_cloud", "key"));
+    } else if (data == "youdao_cloud") {
+        id = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("youdao_cloud", "id"));
+        key = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("youdao_cloud", "key"));
+    }
+
+    w->leID->setText(id);
+    w->leKey->setText(key);
+
+    // 底部的语言切换
     w->stackedWidget->setCurrentIndex(index);
-    CJ_SET("recognition.image_translate.use_engine", w->cbbImgTrans->currentData().toString().toStdString());
+    // 缓存 ListImageTranslate 和各个 transList 函数的结果
+    const auto imageTranslateList = ListImageTranslate();
+    const auto transTenentSourceList = transListTenent(true);
+    const auto transTenentTargetList = transListTenent(false);
+    const auto transBaiduSourceList = transListBaidu(true);
+    const auto transBaiduTargetList = transListBaidu(false);
+    const auto transYoudaoSourceList = transListYoudao(true);
+    const auto transYoudaoTargetList = transListYoudao(false);
+
+    // 设置当前选中的项
+    w->cbb_source_tenent->setCurrentText(findKeyByValue(transTenentSourceList, CJ_GET_QSTR("recognition.image_translate.tencent_cloud.souce_language")));
+    w->cbb_source_baidu->setCurrentText(findKeyByValue(transBaiduSourceList, CJ_GET_QSTR("recognition.image_translate.baidu_cloud.souce_language")));
+    w->cbb_source_youdao->setCurrentText(findKeyByValue(transYoudaoSourceList, CJ_GET_QSTR("recognition.image_translate.youdao_cloud.souce_language")));
+
+    w->cbb_target_tenent->setCurrentText(findKeyByValue(transTenentTargetList, CJ_GET_QSTR("recognition.image_translate.tencent_cloud.target_language")));
+    w->cbb_target_baidu->setCurrentText(findKeyByValue(transBaiduTargetList, CJ_GET_QSTR("recognition.image_translate.baidu_cloud.target_language")));
+    w->cbb_target_youdao->setCurrentText(findKeyByValue(transYoudaoTargetList, CJ_GET_QSTR("recognition.image_translate.youdao_cloud.target_language")));
+
+    CJ_SET("recognition.image_translate.use_engine", data.toStdString());
 }
 
 
@@ -940,4 +988,40 @@ void SettingUI::on_tabWidget_currentChanged(int index)
     });
 }
 
+
+
+void SettingUI::on_img_trans_source_tenent_currentIndexChanged(int index)
+{
+    CJ_SET("recognition.image_translate.tencent_cloud.souce_language", ui_sub_image_translate->cbb_source_tenent->currentData().toString().toStdString());
+}
+
+
+void SettingUI::on_img_trans_target_tenent_currentIndexChanged(int index)
+{
+    CJ_SET("recognition.image_translate.tencent_cloud.target_language", ui_sub_image_translate->cbb_target_tenent->currentData().toString().toStdString());
+}
+
+
+void SettingUI::on_img_trans_source_baidu_currentIndexChanged(int index)
+{
+    CJ_SET("recognition.image_translate.baidu_cloud.souce_language", ui_sub_image_translate->cbb_source_baidu->currentData().toString().toStdString());
+}
+
+
+void SettingUI::on_img_trans_target_baidu_currentIndexChanged(int index)
+{
+    CJ_SET("recognition.image_translate.baidu_cloud.target_language", ui_sub_image_translate->cbb_target_baidu->currentData().toString().toStdString());
+}
+
+
+void SettingUI::on_img_trans_source_youdao_currentIndexChanged(int index)
+{
+    CJ_SET("recognition.image_translate.youdao_cloud.souce_language", ui_sub_image_translate->cbb_source_youdao->currentData().toString().toStdString());
+}
+
+
+void SettingUI::on_img_trans_target_youdao_currentIndexChanged(int index)
+{
+    CJ_SET("recognition.image_translate.youdao_cloud.target_language", ui_sub_image_translate->cbb_target_youdao->currentData().toString().toStdString());
+}
 

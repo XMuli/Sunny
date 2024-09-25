@@ -48,20 +48,20 @@
             "tencent_cloud": {
                 "id": "",
                 "key": "",
-                "souce_language": "",
-                "target_language": ""
+                "souce_language": "auto",
+                "target_language": "zh"
             },
             "baidu_cloud": {
                 "id": "",
                 "key": "",
-                "souce_language": "",
-                "target_language": ""
+                "souce_language": "auto",
+                "target_language": "zh"
             },
             "youdao_cloud": {
                 "id": "",
                 "key": "",
-                "souce_language": "",
-                "target_language": ""
+                "souce_language": "auto",
+                "target_language": "zh-CHS"
             }
         }
     },

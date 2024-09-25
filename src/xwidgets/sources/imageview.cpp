@@ -1,4 +1,5 @@
 ﻿#include "imageview.h"
+#include "configjson.h"
 #include <QMenu>
 #include <QContextMenuEvent>
 #include <QStyleOption>
@@ -222,7 +223,7 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
 
-void ImageView::loadImageOCR(QString path, const NetTencent::TYPE type)
+void ImageView::loadImageOCR(QString path)
 {
     if (path.isEmpty()) return;
 
@@ -230,6 +231,13 @@ void ImageView::loadImageOCR(QString path, const NetTencent::TYPE type)
     QDir dir(imgOutput);
     if (!dir.exists()) dir.mkpath(imgOutput); // 创建目录及其父目录
     qDebug() << "image path:" << path << "imgOutput:" << imgOutput;
+
+    NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr;
+
+    const auto& engin_extract_text = CJ_GET_QSTR("recognition.extract_text.use_engine");
+    if (engin_extract_text == "tencent_cloud") type = NetTencent::TYPE::T_tencent_tmt;
+    else if (engin_extract_text == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_ocr;
+    else if (engin_extract_text == "offline_ocr") type = NetTencent::TYPE::T_paddle_ocr;
 
     if (type != NetTencent::TYPE::T_paddle_ocr) {
         setPixmap(QPixmap(path), false);

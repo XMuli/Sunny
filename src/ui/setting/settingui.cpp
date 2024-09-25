@@ -401,12 +401,13 @@ void SettingUI::initSubExtractTextUI()
 {
     auto& w = ui_sub_extract_text;
     auto& w_cbb = w->cbbExtractText;
-    for (const auto& it : ListExtractText()) {
+    const auto list = ListExtractText();
+    for (const auto& it : list) {
         QIcon icon(QString(":/images/image_recognition/%1.svg").arg(it.first));
         w_cbb->addItem(icon, it.second, it.first);
     }
 
-    w_cbb->setCurrentText(findKeyByValue(ListExtractText(), CJ_GET_QSTR("recognition.extract_text.use_engine")));
+    w_cbb->setCurrentText(findKeyByValue(list, CJ_GET_QSTR("recognition.extract_text.use_engine")));
     onCbExtractTextCurrentIndexChanged(w_cbb->currentIndex());
     connect(w_cbb,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbExtractTextCurrentIndexChanged);
 }
@@ -416,28 +417,45 @@ void SettingUI::initSubImageTranslateUI()
     auto& w = ui_sub_image_translate;
     auto& w_cbb = w->cbbImgTrans;
 
-    for (const auto& it : ListImageTranslate()) {
+    // 缓存 ListImageTranslate 和各个 transList 函数的结果
+    const auto imageTranslateList = ListImageTranslate();
+    const auto transTenentSourceList = transListTenent(true);
+    const auto transTenentTargetList = transListTenent(false);
+    const auto transBaiduSourceList = transListBaidu(true);
+    const auto transBaiduTargetList = transListBaidu(false);
+    const auto transYoudaoSourceList = transListYoudao(true);
+    const auto transYoudaoTargetList = transListYoudao(false);
+
+    // 添加 imageTranslate 项目到组合框
+    for (const auto& it : imageTranslateList) {
         QIcon icon(QString(":/images/image_recognition/%1.svg").arg(it.first));
         w_cbb->addItem(icon, it.second, it.first);
     }
 
-    for (const auto& it : transListTenent(true)) w->cbb_source_tenent->addItem(it.second, it.first);
-    for (const auto& it : transListTenent(false)) w->cbb_target_tenent->addItem(it.second, it.first);
-    for (const auto& it : transListBaidu(true)) w->cbb_source_baidu->addItem(it.second, it.first);
-    for (const auto& it : transListBaidu(false)) w->cbb_target_baidu->addItem(it.second, it.first);
-    for (const auto& it : transListYoudao(true)) w->cbb_source_youdao->addItem(it.second, it.first);
-    for (const auto& it : transListYoudao(false)) w->cbb_target_youdao->addItem(it.second, it.first);
-    w->cbb_source_tenent->setCurrentText(findKeyByValue(transListTenent(true), "auto"));
-    w->cbb_source_baidu->setCurrentText(findKeyByValue(transListBaidu(true), "auto"));
-    w->cbb_source_youdao->setCurrentText(findKeyByValue(transListYoudao(true), "auto"));
+    // 添加 Tenent、Baidu、Youdao 的源语言和目标语言项
+    for (const auto& it : transTenentSourceList) w->cbb_source_tenent->addItem(it.second, it.first);
+    for (const auto& it : transTenentTargetList) w->cbb_target_tenent->addItem(it.second, it.first);
+    for (const auto& it : transBaiduSourceList) w->cbb_source_baidu->addItem(it.second, it.first);
+    for (const auto& it : transBaiduTargetList) w->cbb_target_baidu->addItem(it.second, it.first);
+    for (const auto& it : transYoudaoSourceList) w->cbb_source_youdao->addItem(it.second, it.first);
+    for (const auto& it : transYoudaoTargetList) w->cbb_target_youdao->addItem(it.second, it.first);
 
-    w->cbb_target_tenent->setCurrentText(findKeyByValue(transListTenent(false), "zh"));
-    w->cbb_target_baidu->setCurrentText(findKeyByValue(transListBaidu(false), "zh"));
-    w->cbb_target_youdao->setCurrentText(findKeyByValue(transListYoudao(false), "zh-CHS"));
+    // 设置当前选中的项
+    w->cbb_source_tenent->setCurrentText(findKeyByValue(transTenentSourceList, "auto"));
+    w->cbb_source_baidu->setCurrentText(findKeyByValue(transBaiduSourceList, "auto"));
+    w->cbb_source_youdao->setCurrentText(findKeyByValue(transYoudaoSourceList, "auto"));
 
-    w_cbb->setCurrentText(findKeyByValue(ListImageTranslate(), CJ_GET_QSTR("recognition.image_translate.use_engine")));
-    connect(w_cbb,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
+    w->cbb_target_tenent->setCurrentText(findKeyByValue(transTenentTargetList, "zh"));
+    w->cbb_target_baidu->setCurrentText(findKeyByValue(transBaiduTargetList, "zh"));
+    w->cbb_target_youdao->setCurrentText(findKeyByValue(transYoudaoTargetList, "zh-CHS"));
+
+    // 设置 imageTranslate 当前选中的项
+    w_cbb->setCurrentText(findKeyByValue(imageTranslateList, CJ_GET_QSTR("recognition.image_translate.use_engine")));
+
+    // 连接信号和槽
+    connect(w_cbb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
 }
+
 
 void SettingUI::updateSubOutputUI()
 {

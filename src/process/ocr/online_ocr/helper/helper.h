@@ -2,6 +2,7 @@
 #define HELPER_H
 
 #include <map>
+#include <vector>
 #include <QObject>
 #include <QVector>
 
@@ -25,14 +26,14 @@ struct Trans_Tenent
     Trans_Tenent() {}
 };
 
-std::map<QString, QString> ListExtractText();
-std::map<QString, QString> ListImageTranslate();
+std::vector<std::pair<QString, QString>> ListExtractText();
+std::vector<std::pair<QString, QString>> ListImageTranslate();
 
 // 输出对应的支持语言清单
-std::map<QString, QString> transListTenent(const bool source);
-std::map<QString, QString> transListBaidu(const bool source);
-std::map<QString, QString> transListYoudao(const bool source);
-QString findKeyByValue(const std::map<QString, QString> map, const QString& value);
+std::vector<std::pair<QString, QString> > transListTenent(const bool source);
+std::vector<std::pair<QString, QString> > transListBaidu(const bool source);
+std::vector<std::pair<QString, QString> > transListYoudao(const bool source);
+QString findKeyByValue(const std::vector<std::pair<QString, QString>> vec, const QString &value);
 
 
 #endif // HELPER_H

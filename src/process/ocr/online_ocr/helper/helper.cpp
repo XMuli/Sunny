@@ -26,85 +26,106 @@ BaiduOcrChannel operator++(BaiduOcrChannel& channel, int)
     return old;
 }
 
-std::map<QString, QString> ListExtractText()
+
+std::vector<std::pair<QString, QString> > ListExtractText()
 {
-    // svg 名称必须和这个 fitst 保持一致
-    static std::map<QString, QString> map = {{"tencent_cloud", QObject::tr("Tencent Cloud")},
-                                             {"baidu_cloud", QObject::tr("Baidu Cloud")},
-                                             {"offline_ocr", QObject::tr("Offline Local")}};
-    return map;
+    // svg 名称必须和这个 first 保持一致
+    static std::vector<std::pair<QString, QString>> vec = {
+        {"tencent_cloud", QObject::tr("Tencent Cloud")},
+        {"baidu_cloud", QObject::tr("Baidu Cloud")},
+        {"offline_ocr", QObject::tr("Offline Local")}
+    };
+    return vec;
 }
 
-std::map<QString, QString> ListImageTranslate()
+std::vector<std::pair<QString, QString> > ListImageTranslate()
 {
-    // svg 名称必须和这个 fitst 保持一致
-    static std::map<QString, QString> map = {{"tencent_cloud", QObject::tr("Tencent Cloud")},
-                                             {"baidu_cloud", QObject::tr("Baidu Cloud")},
-                                             {"youdao_cloud", QObject::tr("Youdao Cloud")}};
-    return map;
+    // svg 名称必须和这个 first 保持一致
+    static std::vector<std::pair<QString, QString>> vec = {
+        {"tencent_cloud", QObject::tr("Tencent Cloud")},
+        {"baidu_cloud", QObject::tr("Baidu Cloud")},
+        {"youdao_cloud", QObject::tr("Youdao Cloud")}
+    };
+    return vec;
 }
+
 
 // https://cloud.tencent.com/document/api/551/17232
-std::map<QString, QString> transListTenent(const bool source)
+std::vector<std::pair<QString, QString> > transListTenent(const bool source)
 {
-    static std::map<QString, QString> map = {{"zh", QObject::tr("Simplified Chinese")},       // 简体中文
-                                             {"zh-TW", QObject::tr("Traditional Chinese")},   // 繁体中文
-                                             {"en", QObject::tr("English")},                  // 英语
-                                             {"ja", QObject::tr("Japanese")},                 // 日语
-                                             {"ko", QObject::tr("Korean")},                   // 韩语
-                                             {"ru", QObject::tr("Russian")},                  // 俄语
-                                             {"fr", QObject::tr("French")},                   // 法语
-                                             {"de", QObject::tr("German")},                   // 德语
-                                             {"it", QObject::tr("Italian")},                  // 意大利语
-                                             {"es", QObject::tr("Spanish")},                  // 西班牙语
-                                             {"pt", QObject::tr("Portuguese")},               // 葡萄牙语
-                                             {"ms", QObject::tr("Malay")},                    // 马来西亚语
-                                             {"th", QObject::tr("Thai")},                     // 泰语
-                                             {"vi", QObject::tr("Vietnamese")}};              // 越南语
+    static std::vector<std::pair<QString, QString>> vec = {
+        {"zh", QObject::tr("Simplified Chinese")},       // 简体中文
+        {"zh-TW", QObject::tr("Traditional Chinese")},   // 繁体中文
+        {"en", QObject::tr("English")},                  // 英语
+        {"ja", QObject::tr("Japanese")},                 // 日语
+        {"ko", QObject::tr("Korean")},                   // 韩语
+        {"ru", QObject::tr("Russian")},                  // 俄语
+        {"fr", QObject::tr("French")},                   // 法语
+        {"de", QObject::tr("German")},                   // 德语
+        {"it", QObject::tr("Italian")},                  // 意大利语
+        {"es", QObject::tr("Spanish")},                  // 西班牙语
+        {"pt", QObject::tr("Portuguese")},               // 葡萄牙语
+        {"ms", QObject::tr("Malay")},                    // 马来西亚语
+        {"th", QObject::tr("Thai")},                     // 泰语
+        {"vi", QObject::tr("Vietnamese")}                // 越南语
+    };
 
-    if (source) map.insert({"auto", QObject::tr("Auto-detect")});   // 自动识别（识别为一种语言）
-    else map.erase("auto");
+    if (source) {  // 检查是否已经有 "auto"，如果没有就插入
+        auto it = std::find_if(vec.begin(), vec.end(), [](const std::pair<QString, QString>& p) { return p.first == "auto"; });
+        if (it == vec.end()) vec.insert(vec.begin(), {"auto", QObject::tr("Auto detect")});   // 自动识别（识别为一种语言） 插入在第一个位置
+    } else {
+        auto it = std::find_if(vec.begin(), vec.end(), [](const std::pair<QString, QString>& p) { return p.first == "auto"; });
+        if (it != vec.end())  vec.erase(it);  // 删除找到的 "auto" 项
+    }
 
-    return map;
+    return vec;
 }
 
 // https://cloud.baidu.com/doc/MT/s/mki483xpu
-std::map<QString, QString> transListBaidu(const bool source)
+std::vector<std::pair<QString, QString> > transListBaidu(const bool source)
 {
-    static std::map<QString, QString> map = {{"en", QObject::tr("English")},                  // 英语
-                                             {"zh", QObject::tr("Simplified Chinese")},       // 简体中文
-                                             {"jp", QObject::tr("Japanese")},                 // 日语
-                                             {"kor", QObject::tr("Korean")},                  // 韩语
-                                             {"pt", QObject::tr("Portuguese")},               // 葡萄牙语
-                                             {"fra", QObject::tr("French")},                  // 法语
-                                             {"de", QObject::tr("German")},                   // 德语
-                                             {"it", QObject::tr("Italian")},                  // 意大利语
-                                             {"spa", QObject::tr("Spanish")},                 // 西班牙语
-                                             {"ru", QObject::tr("Russian")},                  // 俄语
-                                             {"nl", QObject::tr("Dutch")},                    // 荷兰语 +  ： 基于 Tenent 对比，比它多的语言
-                                             {"may", QObject::tr("Malay")},                   // 马来语 +
-                                             {"dan", QObject::tr("Danish")},                  // 丹麦语 +
-                                             {"swe", QObject::tr("Swedish")},                 // 瑞典语 +
-                                             {"id", QObject::tr("Indonesian")},               // 印尼语 +
-                                             {"pl", QObject::tr("Polish")},                   // 波兰语 +
-                                             {"rom", QObject::tr("Romanian")},                // 罗马尼亚语 +
-                                             {"tr", QObject::tr("Turkish")},                  // 土耳其语 +
-                                             {"el", QObject::tr("Greek")},                    // 希腊语 +
-                                             {"hu", QObject::tr("Hungarian")}};               // 匈牙利语 +
-                                             // {"zh-TW", QObject::tr("Traditional Chinese")},   // 繁体中文 -   ： 基于 Tenent 对比，比它少的语言
-                                             // {"ms", QObject::tr("Malay")},                    // 马来西亚语 -
-                                             // {"th", QObject::tr("Thai")},                     // 泰语 -
-                                             // {"vi", QObject::tr("Vietnamese")}};              // 越南语 -
+    static std::vector<std::pair<QString, QString>> vec = {
+        {"en", QObject::tr("English")},                  // 英语
+        {"zh", QObject::tr("Simplified Chinese")},       // 简体中文
+        {"jp", QObject::tr("Japanese")},                 // 日语
+        {"kor", QObject::tr("Korean")},                  // 韩语
+        {"pt", QObject::tr("Portuguese")},               // 葡萄牙语
+        {"fra", QObject::tr("French")},                  // 法语
+        {"de", QObject::tr("German")},                   // 德语
+        {"it", QObject::tr("Italian")},                  // 意大利语
+        {"spa", QObject::tr("Spanish")},                 // 西班牙语
+        {"ru", QObject::tr("Russian")},                  // 俄语
+        {"nl", QObject::tr("Dutch")},                    // 荷兰语 +  ： 基于 Tenent 对比，比它多的语言
+        {"may", QObject::tr("Malay")},                   // 马来语 +
+        {"dan", QObject::tr("Danish")},                  // 丹麦语 +
+        {"swe", QObject::tr("Swedish")},                 // 瑞典语 +
+        {"id", QObject::tr("Indonesian")},               // 印尼语 +
+        {"pl", QObject::tr("Polish")},                   // 波兰语 +
+        {"rom", QObject::tr("Romanian")},                // 罗马尼亚语 +
+        {"tr", QObject::tr("Turkish")},                  // 土耳其语 +
+        {"el", QObject::tr("Greek")},                    // 希腊语 +
+        {"hu", QObject::tr("Hungarian")}                 // 匈牙利语 +
+        // {"zh-TW", QObject::tr("Traditional Chinese")},   // 繁体中文 -   ： 基于 Tenent 对比，比它少的语言
+        // {"ms", QObject::tr("Malay")},                    // 马来西亚语 -
+        // {"th", QObject::tr("Thai")},                     // 泰语 -
+        // {"vi", QObject::tr("Vietnamese")}};              // 越南语 -
+    };
 
-    if (source) map.insert({"auto", QObject::tr("Auto detect")});   // 自动识别（识别为一种语言）
-    else map.erase("auto");
-    return map;
+    if (source) {  // 检查是否已经有 "auto"，如果没有就插入
+        auto it = std::find_if(vec.begin(), vec.end(), [](const std::pair<QString, QString>& p) { return p.first == "auto"; });
+        if (it == vec.end()) vec.insert(vec.begin(), {"auto", QObject::tr("Auto detect")});   // 自动识别（识别为一种语言） 插入在第一个位置
+    } else {
+        auto it = std::find_if(vec.begin(), vec.end(), [](const std::pair<QString, QString>& p) { return p.first == "auto"; });
+        if (it != vec.end())  vec.erase(it);  // 删除找到的 "auto" 项
+    }
+
+    return vec;
 }
 
 // https://ai.youdao.com/DOCSIRMA/html/trans/api/tpfy/index.html
-std::map<QString, QString> transListYoudao(const bool source)
+std::vector<std::pair<QString, QString> > transListYoudao(const bool source)
 {
-    static std::map<QString, QString> map = {
+    static std::vector<std::pair<QString, QString>> vec = {
         {"ar", QObject::tr("Arabic")},                      // 阿拉伯语
         {"de", QObject::tr("German")},                      // 德语
         {"en", QObject::tr("English")},                     // 英语
@@ -210,21 +231,24 @@ std::map<QString, QString> transListYoudao(const bool source)
         {"zu", QObject::tr("Zulu")},                        // 祖鲁语
     };
 
-    if (source) map.insert({"auto", QObject::tr("Auto detect")});   // 自动识别（识别为一种语言）
-    else map.erase("auto");
-    return map;
+    if (source) {  // 检查是否已经有 "auto"，如果没有就插入
+        auto it = std::find_if(vec.begin(), vec.end(), [](const std::pair<QString, QString>& p) { return p.first == "auto"; });
+        if (it == vec.end()) vec.insert(vec.begin(), {"auto", QObject::tr("Auto detect")});   // 自动识别（识别为一种语言） 插入在第一个位置
+    } else {
+        auto it = std::find_if(vec.begin(), vec.end(), [](const std::pair<QString, QString>& p) { return p.first == "auto"; });
+        if (it != vec.end())  vec.erase(it);  // 删除找到的 "auto" 项
+    }
+
+    return vec;
 }
 
-QString findKeyByValue(const std::map<QString, QString> map, const QString &value)
+QString findKeyByValue(const std::vector<std::pair<QString, QString>> vec, const QString &value)
 {
-    for (const auto& pair : map) {
+    for (const auto &pair : vec) {
         // qDebug() << "------>" << pair.first << pair.second;
-        if (pair.first == value)
-            return pair.second;
+        if (pair.second == value)  // 根据值查找对应的键
+            return pair.first;
     }
     return QString();  // 如果未找到，返回空字符串
 }
-
-
-
 

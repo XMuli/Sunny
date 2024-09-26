@@ -59,10 +59,10 @@ OcrUI::~OcrUI()
 }
 
 
-void OcrUI::setLeftPixmap(const QPixmap &pix)
+void OcrUI::setLeftPixmap(const QPixmap &pix, const bool extractText)
 {
     if (pix.isNull()) return;
-    ui->Image->setPixmap(pix, true);
+    ui->Image->setPixmap(pix, extractText);
 }
 
 void OcrUI::setRightText(const QString &text)
@@ -108,7 +108,7 @@ void OcrUI::onEditEnable(bool enable)
 
 void OcrUI::onOcrFinished(const QString &text, const QString &path)
 {
-    // setLeftPixmap(path);  // 若是解开回死循环无限请求
+    setLeftPixmap(path, false);  // fix: true 则解开回死循环无限请求
     ui->textEdit->setText(text);
 }
 

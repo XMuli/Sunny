@@ -18,7 +18,7 @@ public:
     explicit OcrUI(QWidget *parent = nullptr);
     ~OcrUI();
 
-    void setLeftPixmap(const QPixmap& pix);
+    void setLeftPixmap(const QPixmap& pix, const bool extractText);
     void setRightText(const QString& text);
     void appendRightText(const QString& text);
 

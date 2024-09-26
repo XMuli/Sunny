@@ -127,7 +127,7 @@ void Communication::extractTextLoadImage(const QPixmap &pix)
 {
     if (pix.isNull() || !m_ocrUI) return;
 
-    m_ocrUI->setLeftPixmap(pix);
+    m_ocrUI->setLeftPixmap(pix, true);
     m_ocrUI->setRightText("");
 }
 

@@ -1,5 +1,7 @@
 #include "helper.h"
 #include <QDebug>
+#include <QDir>
+#include <QStandardPaths>
 
 // 使枚举支持自增操作(前缀自增运算符 ++channel)
 BaiduOcrChannel& operator++(BaiduOcrChannel& channel)
@@ -252,3 +254,51 @@ QString findKeyByValue(const std::vector<std::pair<QString, QString>> vec, const
     return QString();  // 如果未找到，返回空字符串
 }
 
+/*!
+ * dir_in_img_original:      "C:/Users/Venn/AppData/Local/XMuli/Sunny/cache/Sunny/image/in_img_original"
+ * dir_out_img_extract_text: "C:/Users/Venn/AppData/Local/XMuli/Sunny/cache/Sunny/image/out_img_extract_text"
+ * dir_out_img_translate:    "C:/Users/Venn/AppData/Local/XMuli/Sunny/cache/Sunny/image/out_img_translate"
+*/
+QString getCacheFolder(const ImgCacheDir type)
+{
+    QString temp = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/image/").arg(XPROJECT_NAME);
+    QString dir;
+    QDir qdir;
+
+    if (type == ImgCacheDir::ICD_all) {
+        dir = temp + "in_img_original";
+        qdir.setPath(dir);
+        if (!qdir.exists()) qdir.mkpath(dir); // 创建目录及其父目录
+        qDebug() << "dir_in_img_original:" << dir;
+
+        dir = temp + "out_img_extract_text";
+        qdir.setPath(dir);
+        if (!qdir.exists()) qdir.mkpath(dir); // 创建目录及其父目录
+        qDebug() << "dir_out_img_extract_text:" << dir;
+
+        dir = temp + "out_img_translate";
+        qdir.setPath(dir);
+        if (!qdir.exists()) qdir.mkpath(dir); // 创建目录及其父目录
+        qDebug() << "dir_out_img_translate:" << dir;
+
+        return temp;  // 返回基础路径
+
+    } else {
+
+        if (type == ImgCacheDir::ICD_in_img_original) {
+            dir = temp + "in_img_original";
+            qDebug() << "dir_in_img_original:" << dir;
+        } else if (type == ImgCacheDir::ICD_out_img_extract_text) {
+            dir = temp + "out_img_extract_text";
+            qDebug() << "dir_out_img_extract_text:" << dir;
+        } else if (type == ImgCacheDir::ICD_out_img_translate) {
+            dir = temp + "out_img_translate";
+            qDebug() << "dir_out_img_translate:" << dir;
+        }
+
+        qdir.setPath(dir);
+        if (!qdir.exists()) qdir.mkpath(dir); // 创建目录及其父目录
+
+        return dir;
+    }
+}

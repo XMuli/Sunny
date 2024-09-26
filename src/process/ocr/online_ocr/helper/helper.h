@@ -26,6 +26,17 @@ struct Trans_Tenent
     Trans_Tenent() {}
 };
 
+enum class ImgCacheDir
+{
+    ICD_in_img_original,       // 原始图片的路径
+    ICD_out_img_extract_text,  // 提取文字后保存的路径
+    ICD_out_img_translate,     // 图片翻译后保存的路径
+    ICD_all                    // 创建上面所有的三个路径
+};
+Q_DECLARE_METATYPE(ImgCacheDir)                     // 可以被 QVariant 类型存储
+
+QString getCacheFolder(const ImgCacheDir type);  // 确保和验证文件路径是存在的
+
 std::vector<std::pair<QString, QString>> ListExtractText();
 std::vector<std::pair<QString, QString>> ListImageTranslate();
 

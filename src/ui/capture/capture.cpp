@@ -29,6 +29,7 @@
 #include <QGraphicsProxyWidget>
 #include "configjson.h"
 #include "item/axesitem.h"
+#include "helper.h"
 #include "item/customgraphicsshapeitem.h"
 #include "item/graphicstextitem.h"
 #include "pin/pinwidget.h"
@@ -1117,7 +1118,7 @@ void Capture::onImgTrans()
     const auto& rt = m_pickRt.toRect();
     if (!rt.isValid()) return;
     QPixmap pix =  m_mainScrn->grabWindow(this->winId(), rt.x(), rt.y(), rt.width(), rt.height());
-    const QString& path = property("cacheDirIn").toString() + "/" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss") + ".png";
+    const QString& path = getCacheFolder(ImgCacheDir::ICD_out_img_translate) + "/" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss") + ".png";
     bool ok = pix.save(path);
     if (!ok) return;
 

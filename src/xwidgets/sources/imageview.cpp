@@ -14,6 +14,7 @@
 #include <QDateTime>
 #include <QStandardPaths>
 #include <QElapsedTimer>
+#include "helper.h"
 
 // 定义输出内存内容的函数
 void printMemory(const char *data, size_t size)
@@ -191,7 +192,7 @@ void ImageView::setPixmap(const QPixmap &newPix, const bool extractText)
     m_pix = newPix;
 
     if (extractText) {
-        const QString& path = property("cacheDirIn").toString() + "/" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss") + ".png";
+        const QString& path = getCacheFolder(ImgCacheDir::ICD_in_img_original) + "/" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss") + ".png";
         bool ok = m_pix.save(path);
         setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
         update();
@@ -208,7 +209,8 @@ void ImageView::initUI()
     m_labZoom->raise();
     m_labZoom->hide();
     m_labZoom->move(10, 10);
-    creatInputOutputDir();
+    // creatInputOutputDir();
+    getCacheFolder(ImgCacheDir::ICD_all);
     setAcceptDrops(true);  // 启用拖放功能
     setPixmap(QPixmap(":/images/ocr/select_image.svg"), false);
     connect(m_timerLabZoom, &QTimer::timeout, [this]() { m_labZoom->hide();});
@@ -373,22 +375,22 @@ void ImageView::switchPixmap(const bool &showOrigin)
     update();
 }
 
-void ImageView::creatInputOutputDir()
-{
-    QString temp = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/").arg(XPROJECT_NAME);
-    QString dirIn = temp + "in";
-    QString dirOutput = temp + "output";
+// void ImageView::creatInputOutputDir()
+// {
+//     QString temp = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QString("/%1/ocr/").arg(XPROJECT_NAME);
+//     QString dirIn = temp + "in";
+//     QString dirOutput = temp + "output";
 
-    QDir qdir(dirIn);
-    if (!qdir.exists()) qdir.mkpath(dirIn); // 创建目录及其父目录
+//     QDir qdir(dirIn);
+//     if (!qdir.exists()) qdir.mkpath(dirIn); // 创建目录及其父目录
 
-    qdir.setPath(dirOutput);
-    if (!qdir.exists()) qdir.mkpath(dirOutput); // 创建目录及其父目录
-    qDebug() << "dirIn:" << dirIn << "dirOutput:" << dirOutput;
+//     qdir.setPath(dirOutput);
+//     if (!qdir.exists()) qdir.mkpath(dirOutput); // 创建目录及其父目录
+//     qDebug() << "dirIn:" << dirIn << "dirOutput:" << dirOutput;
 
-    setProperty("cacheDirIn", dirIn);
-    setProperty("cacheDirOutput", dirOutput);
-}
+//     setProperty("cacheDirIn", dirIn);
+//     setProperty("cacheDirOutput", dirOutput);
+// }
 
 void ImageView::onLoadImage(void)
 {

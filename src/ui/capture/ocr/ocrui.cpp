@@ -108,7 +108,7 @@ void OcrUI::onEditEnable(bool enable)
 
 void OcrUI::onOcrFinished(const QString &text, const QString &path)
 {
-    // setLeftPixmap(path);
+    // setLeftPixmap(path);  // 若是解开回死循环无限请求
     ui->textEdit->setText(text);
 }
 

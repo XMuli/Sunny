@@ -23,6 +23,7 @@
 #include <QImage>
 #include <QDir>
 #include <QStandardPaths>
+#include <QPainter>
 #include "communication.h"
 #include "configjson.h"
 #include "helper/helper.h"
@@ -69,7 +70,7 @@ void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNI
 
     if (recognition == RECOGNITION::R_extract_text) {
         if (type == TYPE::T_tencent_cloud_pix_trans) {
-            reqTencentCloudTMT(path);
+            reqTencentCloudTMT(path, RECOGNITION::R_extract_text);
         } else if (type == TYPE::T_baidu_cloud_ocr) {
             reqBaiduCloudOcr(path);
         } else if (type == TYPE::T_paddle_ocr) {
@@ -77,7 +78,7 @@ void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNI
         }
     } else if (recognition == RECOGNITION::R_img_trans) {
         if (type == TYPE::T_tencent_cloud_pix_trans) {
-            reqTencentCloudTMT(path);
+            reqTencentCloudTMT(path, RECOGNITION::R_img_trans);
         } else if (type == TYPE::T_baidu_cloud_pix_trans) {
             reqBaiduCloudPixTrans(path);
         } else if (type == TYPE::T_youdao_cloud_pix_trans) {
@@ -86,7 +87,7 @@ void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNI
     }
 }
 
-void NetTencent::reqTencentCloudTMT(const QString &path)
+void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &recognition)
 {
     // 子账号
     // QString SECRET_ID  = ""
@@ -172,7 +173,7 @@ void NetTencent::reqTencentCloudTMT(const QString &path)
     request.setRawHeader("X-TC-Timestamp", requestTimestamp.toUtf8());
     request.setRawHeader("X-TC-Version", version.toUtf8());
     request.setRawHeader("X-TC-Region", region.toUtf8());
-    request.setAttribute(QNetworkRequest::User, int(TYPE::T_tencent_cloud_pix_trans));
+    request.setAttribute(QNetworkRequest::User, QVariant::fromValue(recognition));
 
     m_netMgn->post(request, payload.toUtf8());
 }
@@ -222,25 +223,78 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
             // }
         } else {
 
-            QString ret;
-            for (const auto& it : j["Response"]["ImageRecord"]["Value"]) {
-                std::string words = it["SourceText"];
-                QString text = QString::fromStdString(words);
 
+            // Load the original image
+            QString imgPath = property("img_path").toString();
+            QImage imageA(imgPath);  // 原始图片
+            QImage imageB = imageA.copy(); // 复制一份作为 imageB
+
+            // Prepare to draw rectangles and text
+            QPainter painterA(&imageA);
+            QPainter painterB(&imageB);
+            painterA.setPen(QPen(Qt::green, 2));
+            painterB.setPen(QPen(Qt::black, 2));
+
+            QFont font = painterB.font();
+            font.setPointSize(12); // Adjust font size as needed
+            painterB.setFont(font);
+            painterB.setBrush(Qt::white); // No filling for rectangle
+
+            QString ret;
+            static const int range = 5; // CJ_GET("advanced.customize_ui_parameters.ocr_bottom_align_rang").get<int>();
+            int lastBottom = -1;
+
+            for (const auto& it : j["Response"]["ImageRecord"]["Value"]) {
+                std::string sourceText = it["SourceText"];
+                std::string targetText = it["TargetText"];
+                QString textSource = QString::fromStdString(sourceText);
+                QString textTarget = QString::fromStdString(targetText);
+
+                // Coordinates for rectangle
                 int left = it["X"];
                 int top = it["Y"];
                 int right = left + it["W"].get<int>();
                 int bottom = top + it["H"].get<int>();
-                static int lastBottom = bottom;
-                const int range = 5; //CJ_GET("advanced.customize_ui_parameters.ocr_bottom_align_rang").get<int>();
-                if (qAbs(bottom - lastBottom) <= range) ret += (text + "\t");
-                else ret += ("\n" + text + "\t");
+
+                // Draw green rectangle on image A
+                QRect rect(left, top, right - left, bottom - top);
+
+                painterA.drawRect(rect);
+
+                // Draw green rectangle and target text on image B
+                painterB.setPen(Qt::NoPen);
+                painterB.setBrush(Qt::white);
+                painterB.drawRect(rect);
+                painterB.setPen(QPen(Qt::black, 2));
+                painterB.setBrush(Qt::NoBrush);
+                painterB.drawText(rect, Qt::AlignCenter, textTarget);
+
+                // Handling text arrangement (ret for debugging/logging purposes)
+                if (qAbs(bottom - lastBottom) <= range) {
+                    ret += (textSource + "\t");
+                } else {
+                    ret += ("\n" + textSource + "\t");
+                }
 
                 lastBottom = bottom;
             }
 
-            // qDebug() << "ret:" << ret << property("img_path").toString();
-            emit COMM.sigOcrFinished(ret, property("img_path").toString());
+            painterA.end();
+            painterB.end();
+
+            // Save the images
+            QString imagePathA = imgPath.left(imgPath.lastIndexOf(".")) + "_a.png";
+            QString imagePathB = imgPath.left(imgPath.lastIndexOf(".")) + "_b.png";
+            qDebug() << "---->imagePathA:" << imagePathA << "imagePathB:" << imagePathB;
+            imageA.save(imagePathA);
+            imageB.save(imagePathB);
+
+            RECOGNITION recog = reply->request().attribute(QNetworkRequest::User).value<RECOGNITION>();
+
+            if (recog == RECOGNITION::R_extract_text)
+                emit COMM.sigOcrFinished(ret, imagePathA);
+            else if (recog == RECOGNITION::R_img_trans)
+                emit COMM.sigImgTransFinshed(imagePathB);
 
         }
     } else {
@@ -578,7 +632,7 @@ void NetTencent::onRequestFinished(QNetworkReply *reply)
         const TYPE& type = static_cast<TYPE>(reply->request().attribute(QNetworkRequest::User, -1).toInt());
         qDebug() << "onRequestFinished type:" << QMetaEnum::fromType<NetTencent::TYPE>().valueToKey(int(type)) << (int)type;
 
-        if (type == TYPE::T_tencent_cloud_pix_trans) {
+        if (type == TYPE::T_tencent_cloud_ocr || type == TYPE::T_tencent_cloud_pix_trans) {
             onReqTencentTmt(reply);
         } else if (type == TYPE::T_baidu_cloud_ocr) {
             onReqBaiduCloudOcr(reply);

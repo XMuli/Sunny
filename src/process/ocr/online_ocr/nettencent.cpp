@@ -26,7 +26,8 @@
 #include <QPainter>
 #include "communication.h"
 #include "configjson.h"
-#include "helper/helper.h"
+#include "helper.h"
+#include "helper/authv3util.h"
 
 
 
@@ -173,7 +174,8 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
     request.setRawHeader("X-TC-Timestamp", requestTimestamp.toUtf8());
     request.setRawHeader("X-TC-Version", version.toUtf8());
     request.setRawHeader("X-TC-Region", region.toUtf8());
-    request.setAttribute(QNetworkRequest::User, QVariant::fromValue(recognition));
+    request.setAttribute(QNetworkRequest::User, QVariant::fromValue(TYPE::T_tencent_cloud_pix_trans));
+    request.setAttribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1), QVariant::fromValue(recognition));
 
     m_netMgn->post(request, payload.toUtf8());
 }
@@ -289,7 +291,7 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
             imageA.save(imagePathA);
             imageB.save(imagePathB);
 
-            RECOGNITION recog = reply->request().attribute(QNetworkRequest::User).value<RECOGNITION>();
+            RECOGNITION recog = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).value<RECOGNITION>();
 
             if (recog == RECOGNITION::R_extract_text)
                 emit COMM.sigOcrFinished(ret, imagePathA);
@@ -373,7 +375,7 @@ void NetTencent::reqBaiduCloudOcr(const QString &path)
     QByteArray postData = "image=" + QUrl::toPercentEncoding(base64FromFileContent(path)) + "&detect_direction=false&vertexes_location=false&paragraph=false&probability=false";
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
     request.setRawHeader("Accept", "application/json");
-    request.setAttribute(QNetworkRequest::User, int(TYPE::T_baidu_cloud_ocr));
+    request.setAttribute(QNetworkRequest::User, QVariant::fromValue(TYPE::T_baidu_cloud_ocr));
     request.setAttribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1), QVariant::fromValue<BaiduOcrChannel>(channel));   // 当前 发送的请求线路
 
     QNetworkReply *reply = m_netMgn->post(request, postData);
@@ -499,8 +501,7 @@ void NetTencent::reqBaiduCloudPixTrans(const QString &path)
     }
 
     QNetworkRequest request(url);
-    request.setAttribute(QNetworkRequest::User, int(TYPE::T_baidu_cloud_pix_trans));
-    // request.setAttribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1), QVariant::fromValue<ImgTranslateData>(data));   // 当前 发送的请求线路
+    request.setAttribute(QNetworkRequest::User, QVariant::fromValue(TYPE::T_baidu_cloud_pix_trans));
 
     m_netMgn->post(request, multiPart);
 }
@@ -558,6 +559,118 @@ void NetTencent::onReqBaiduCloudPixTrans(QNetworkReply *reply)
 
     } else {
         qDebug() << replyErrorShowText(dataHead);
+    }
+}
+
+void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
+{
+    QString base64DataUtf8 = base64FromFileContent(path);
+
+    // 构造POST请求
+    QNetworkRequest request(QUrl("https://openapi.youdao.com/ocrtransapi"));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
+    request.setAttribute(QNetworkRequest::User, int(TYPE::T_youdao_cloud_pix_trans));
+
+    QUrlQuery postData;
+    postData.addQueryItem("q", QUrl::toPercentEncoding(base64DataUtf8)); // fix 【重要】: 是 Qt 框架中用于将字符串转换为百分号编码（percent encoding）格式的函数。这个编码方式也称为 URL 编码或 URI 编码。它将字符串中的特殊字符以 % 符号后跟两位十六进制数字的形式进行编码，
+    postData.addQueryItem("from", "auto");
+    postData.addQueryItem("to", "zh-CHS");
+    postData.addQueryItem("render", "1");  // 是否需要服务端返回渲染的图片，0-否； 1-是
+    postData.addQueryItem("type", "1");
+
+    // 您的 YouDao 应用 ID / 应用密钥
+    QString APP_KEY = ""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.app_id"));
+    QString APP_SECRET = ""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.secret_key"));
+
+    // 创建 QMap 并添加参数
+    QMap<QString, QString> params;
+    params["appKey"] = APP_KEY;
+    params["salt"] = QUuid::createUuid().toString();
+    params["curtime"] = QString::number(QDateTime::currentSecsSinceEpoch());
+    params["signType"] = "v3";
+    params["q"] = base64DataUtf8;
+
+    // 添加身份验证参数
+    AuthV3Util::addAuthParams(APP_KEY, APP_SECRET, params);
+
+    for (const QString &key : params.keys()) {
+        if (key != "q")
+            postData.addQueryItem(key, params[key]);
+
+        // static int i = 1;
+        // qDebug().noquote() << "i:" << i++ << "key:" << key << params[key];
+    }
+
+    QNetworkReply *reply = m_netMgn->post(request, postData.toString(QUrl::FullyEncoded).toUtf8());
+    // QEventLoop loop;
+    // connect(reply, SIGNAL(finished()), &loop, SLOT(quit()));
+    // loop.exec();
+    // qDebug() << "【发送时候的 c】 sendYouDaoImgTranslateRequest reply:" << reply;
+}
+
+void NetTencent::onReqYoudaoCloudPixTrans(QNetworkReply *reply)
+{
+    const QStringList& dataHead = rawHeader(reply);
+    QByteArray response = reply->readAll();
+    //    qDebug().noquote() << " dealYouDaoImgTranslateRequest reply -> Content:" << response;
+    if (response.isEmpty()) {
+        qWarning()<<"reply->readAll() is empty!  retrn;!!!";
+        return;
+    }
+
+    // 解析 JSON 数据
+    json j;
+    try {
+        j = json::parse(response.toStdString());
+    } catch (const std::exception& e) {
+        qDebug() << "Failed to parse JSON:" << e.what();
+        return;
+    }
+
+    if (dataHead.at(0) == "200") {
+        if (j.contains("errorCode") && j["errorCode"] == "0" && j.contains("render_image") && j.contains("image_size")) {
+            QString render_image = QString::fromStdString(j["render_image"].dump());
+            QString image_size = QString::fromStdString(j["image_size"].dump());
+            QString tImageSize = image_size.mid(1, image_size.size() - 2);
+            const auto& lists = tImageSize.split(',');
+
+            QSize size(-1, -1);
+            if (lists.count() == 2) {
+                size.setWidth(lists.at(1).toInt());
+                size.setHeight(lists.at(0).toInt());
+            }
+
+            QByteArray byteArray = QByteArray::fromBase64(render_image.toUtf8());
+
+            // 将图像数据加载到QImage
+            QImage image;
+            if (image.loadFromData(byteArray)) {
+                const QString dir = QStandardPaths::standardLocations(QStandardPaths::CacheLocation).first() + "/ocr/";
+                QDir directory(dir);
+                if (!directory.exists() && !directory.mkpath(dir)) {
+                    qDebug() << "Failed to create directory: " << dir;
+                }
+
+                const auto& path = dir + QString("OCR_%1_%2.png").arg(XPROJECT_NAME).arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
+                image.save(path);
+
+                // emit COMM.sigOCRImageGenerateFinsh(size, path);
+                qDebug() << "OCR image size:" << size << "path:" << path;
+            } else {
+                qDebug() << "Failed to load image.";
+            }
+
+            //            // 反向 URL 解码数据以查看 +
+            //            QString decodedData = QUrl::fromPercentEncoding(responseData);
+            //            qDebug() << "decodedData:" << decodedData;
+
+        } else {
+            qDebug() << "QString::fromStdString(j.dump()):" << QString::fromStdString(j.dump());
+            // emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
+        }
+
+    } else {
+        qWarning() << replyErrorShowText(dataHead);
     }
 }
 
@@ -629,15 +742,17 @@ void NetTencent::onRequestFinished(QNetworkReply *reply)
     // if (head.count() >= 2) qDebug() << "head:" << head << "  head.at(0):" << head.at(0) << "  head.at(1):" << head.at(1);
 
     if (reply->error() == QNetworkReply::NoError) {
-        const TYPE& type = static_cast<TYPE>(reply->request().attribute(QNetworkRequest::User, -1).toInt());
+        const TYPE& type = reply->request().attribute(QNetworkRequest::User).value<TYPE>();
         qDebug() << "onRequestFinished type:" << QMetaEnum::fromType<NetTencent::TYPE>().valueToKey(int(type)) << (int)type;
 
-        if (type == TYPE::T_tencent_cloud_ocr || type == TYPE::T_tencent_cloud_pix_trans) {
+        if (type == TYPE::T_tencent_cloud_pix_trans) {
             onReqTencentTmt(reply);
         } else if (type == TYPE::T_baidu_cloud_ocr) {
             onReqBaiduCloudOcr(reply);
         } else if (type == TYPE::T_baidu_cloud_pix_trans) {
             onReqBaiduCloudPixTrans(reply);
+        } else if (type == TYPE::T_youdao_cloud_pix_trans) {
+            onReqYoudaoCloudPixTrans(reply);
         } else {
             qDebug() << "***************** TYPE::RT_empty not match resp type! If you forget to set request->setAttribute(QNetworkRequest::User, nType);, it will look like this*****************";
         }

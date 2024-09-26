@@ -35,7 +35,8 @@ enum class ImgCacheDir
 };
 Q_DECLARE_METATYPE(ImgCacheDir)                     // 可以被 QVariant 类型存储
 
-QString getCacheFolder(const ImgCacheDir type);  // 确保和验证文件路径是存在的
+QString getCacheFolder(const ImgCacheDir type);    // 确保和验证文件路径是存在的
+QString getImgOrigFileName(const QString& path);   // 传入原始图片带路径，返回出来
 
 std::vector<std::pair<QString, QString>> ListExtractText();
 std::vector<std::pair<QString, QString>> ListImageTranslate();

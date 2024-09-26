@@ -16,7 +16,7 @@ class NetTencent : public QObject
 public:
 
     enum class TYPE {
-        T_tencent_cloud_ocr,
+        // T_tencent_cloud_ocr,
         T_tencent_cloud_pix_trans,             // Tencent Machine Translation 机器翻译(图片翻译)，这里当作 OCR + 已经翻译好的翻译
         T_baidu_cloud_ocr,         // Baidu OCR
         T_baidu_cloud_pix_trans,   // Baidu Picture translation
@@ -46,6 +46,9 @@ private:
 
     void reqBaiduCloudPixTrans(const QString& path);
     void onReqBaiduCloudPixTrans(QNetworkReply *reply);
+
+    void reqYoudaoCloudPixTrans(const QString& path);
+    void onReqYoudaoCloudPixTrans(QNetworkReply *reply);
 
 private:
     // base

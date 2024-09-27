@@ -1,4 +1,4 @@
-#include "helper.h"
+﻿#include "helper.h"
 #include <QDebug>
 #include <QDir>
 #include <QStandardPaths>

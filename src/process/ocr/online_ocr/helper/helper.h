@@ -1,4 +1,4 @@
-#ifndef HELPER_H
+﻿#ifndef HELPER_H
 #define HELPER_H
 
 #include <map>

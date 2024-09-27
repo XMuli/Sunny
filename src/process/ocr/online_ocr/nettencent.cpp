@@ -734,7 +734,7 @@ const bool NetTencent::validityBaiDuKey(const QString &id, const QString &secret
 {
     if (id.isEmpty() || secret.isEmpty()) {
         const QString title(tr("Warning"));
-        const QString msg(tr("Your BaiDu [APIKey Or SecretKey] is empty, please check and re-enter it!"));
+        const QString msg(tr("Your Baidu Yun API Secret [ID Or Key] is empty, please check and re-enter it!"));
 
         qDebug() << title + msg;
         //        QMessageBox::warning(nullptr, title, msg); // 暂时屏蔽

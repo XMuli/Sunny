@@ -47,8 +47,8 @@ public:
     ordered_json getKeyValue(const QString& key);    // 获取多层键值对
 
     // 加密解密 API-Key
-    std::string encryptString(const QString& input);
-    QString decryptString(const std::string& input);
+    std::string encryptString(const QString& input);  // 加密
+    QString decryptString(const std::string& input);  // 解密
 
 private:
     void createDefaultConfigInLinux();

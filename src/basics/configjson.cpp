@@ -207,8 +207,8 @@ void ConfigJson::createDefaultConfigInLinux()
 ConfigJson::ConfigJson(QObject *parent)
     : QObject(parent)
     , m_j()
-    , m_key("key-s%Prup7BWa6Wn%pB")
-    , m_iv("IV-Q#3VZjPbmS!wZfZL")
+    , m_key("f%AvG3Wp3jBKsLub")
+    , m_iv("34Hc2&TXf%FzTZGY")
     , m_jFilePath("")
 {
     QString xconfigDir = qApp->applicationDirPath();

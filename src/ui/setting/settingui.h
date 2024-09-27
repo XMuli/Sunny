@@ -52,6 +52,12 @@ private slots:
     void onCbExtractTextCurrentIndexChanged(int index);
     void onCbImgTransCurrentIndexChanged(int index);
 
+    void onExtractTextLeID(const QString &arg1);
+    void onExtractTextLeKey(const QString &arg1);
+
+    void onImgTransTextLeID(const QString &arg1);
+    void onImgTransTextLeKey(const QString &arg1);
+
     void onCbbImgTransSourceTenent(int index);
     void onCbbImgTransTargetTenent(int index);
     void onCbbImgTransSourceBaidu(int index);
@@ -101,6 +107,7 @@ private:
     void initSubUpdateUI();
     void initSubAboutUI();
     void hideAllTabWidget();
+    void updateI18nAllQCombobox();
 
     void initSubExtractTextUI();
     void initSubImageTranslateUI();

@@ -397,6 +397,21 @@ void SettingUI::hideAllTabWidget()
     ui->aboutDlg->hide();
 }
 
+void SettingUI::updateI18nAllQCombobox()
+{
+    auto& w_cbb = ui_sub_extract_text->cbbExtractText;
+    w_cbb->clear();
+    const auto list = ListExtractText();
+    for (const auto& it : list) {
+        QIcon icon(QString(":/images/image_recognition/%1.svg").arg(it.first));
+        w_cbb->addItem(icon, it.second, it.first);
+    }
+
+    w_cbb->setCurrentText(findKeyByValue(list, CJ_GET_QSTR("recognition.extract_text.use_engine")));
+    // onCbExtractTextCurrentIndexChanged(w_cbb->currentIndex());
+
+}
+
 void SettingUI::initSubExtractTextUI()
 {
     auto& w = ui_sub_extract_text;
@@ -409,7 +424,10 @@ void SettingUI::initSubExtractTextUI()
 
     w_cbb->setCurrentText(findKeyByValue(list, CJ_GET_QSTR("recognition.extract_text.use_engine")));
     onCbExtractTextCurrentIndexChanged(w_cbb->currentIndex());
+
     connect(w_cbb,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbExtractTextCurrentIndexChanged);
+    connect(w->leID, &QLineEdit::textChanged, this, &SettingUI::onExtractTextLeID);
+    connect(w->leKey, &QLineEdit::textChanged, this, &SettingUI::onExtractTextLeKey);
 }
 
 void SettingUI::initSubImageTranslateUI()
@@ -456,6 +474,8 @@ void SettingUI::initSubImageTranslateUI()
     // 连接信号和槽
     connect(w_cbb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
 
+    connect(w->leID, &QLineEdit::textChanged, this, &SettingUI::onImgTransTextLeID);
+    connect(w->leKey, &QLineEdit::textChanged, this, &SettingUI::onImgTransTextLeKey);
     connect(w->cbb_source_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceTenent);
     connect(w->cbb_target_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransTargetTenent);
     connect(w->cbb_source_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceBaidu);
@@ -513,6 +533,9 @@ void SettingUI::closeEvent(QCloseEvent *e)
 void SettingUI::onLanguageChanged(const QString &arg1)
 {
     COMM.loadTranslation(arg1);
+    ui_sub_extract_text->retranslateUi(this);
+    ui_sub_image_translate->retranslateUi(this);
+
     ui_sub_general->retranslateUi(this);
     ui_sub_interface->retranslateUi(this);
     ui_sub_image_recognition->retranslateUi(this);
@@ -526,6 +549,7 @@ void SettingUI::onLanguageChanged(const QString &arg1)
     ui_sub_about->labProject->setText(QString("%1").arg(QString(XPROJECT_NAME).toUpper()));
     ui_sub_about->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
     ui_sub_about->labVersion->setText(tr("Version %1 (%2) - %3 %4").arg(XPROJECT_VERSION).arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
+    // updateI18nAllQCombobox();
     setWindowTitle(tr("%1 Setting").arg(XPROJECT_NAME));
 
     CJ_SET("general.language", arg1.toStdString());
@@ -655,8 +679,8 @@ void SettingUI::onCbExtractTextCurrentIndexChanged(int index)
         key = CJ_GET_QSTR(STR_EXTRACT_TEXT_ACCOUNT("baidu_cloud", "key"));
     }
 
-    w->leID->setText(id);
-    w->leKey->setText(key);
+    w->leID->setText(CJ.decryptString(id.toStdString()));
+    w->leKey->setText(CJ.decryptString(key.toStdString()));
 
     CJ_SET("recognition.extract_text.use_engine", data.toStdString());
 }
@@ -684,8 +708,8 @@ void SettingUI::onCbImgTransCurrentIndexChanged(int index)
         key = CJ_GET_QSTR(STR_IMG_TRANS_ACCOUNT("youdao_cloud", "key"));
     }
 
-    w->leID->setText(id);
-    w->leKey->setText(key);
+    w->leID->setText(CJ.decryptString(id.toStdString()));
+    w->leKey->setText(CJ.decryptString(key.toStdString()));
 
     // 底部的语言切换
     w->stackedWidget->setCurrentIndex(index);
@@ -708,6 +732,54 @@ void SettingUI::onCbImgTransCurrentIndexChanged(int index)
     w->cbb_target_youdao->setCurrentText(findKeyByValue(transYoudaoTargetList, CJ_GET_QSTR("recognition.image_translate.youdao_cloud.target_language")));
 
     CJ_SET("recognition.image_translate.use_engine", data.toStdString());
+}
+
+void SettingUI::onExtractTextLeID(const QString &arg1)
+{
+    const QString data = ui_sub_extract_text->cbbExtractText->currentData().toString();
+    if (data == "tencent_cloud") {
+        CJ_SET("recognition.extract_text.account.tencent_cloud.id", CJ.encryptString(arg1));
+    } else if (data == "baidu_cloud") {
+        CJ_SET("recognition.extract_text.account.baidu_cloud.id", CJ.encryptString(arg1));
+    } else if (data == "offline_ocr") {
+        // nothing
+    }
+}
+
+void SettingUI::onExtractTextLeKey(const QString &arg1)
+{
+    const QString data = ui_sub_extract_text->cbbExtractText->currentData().toString();
+    if (data == "tencent_cloud") {
+        CJ_SET("recognition.extract_text.account.tencent_cloud.key", CJ.encryptString(arg1));
+    } else if (data == "baidu_cloud") {
+        CJ_SET("recognition.extract_text.account.baidu_cloud.key", CJ.encryptString(arg1));
+    } else if (data == "offline_ocr") {
+        // nothing
+    }
+}
+
+void SettingUI::onImgTransTextLeID(const QString &arg1)
+{
+    const QString data = ui_sub_extract_text->cbbExtractText->currentData().toString();
+    if (data == "tencent_cloud") {
+        CJ_SET("recognition.image_translate.tencent_cloud.id", CJ.encryptString(arg1));
+    } else if (data == "baidu_cloud") {
+        CJ_SET("recognition.image_translate.baidu_cloud.id", CJ.encryptString(arg1));
+    } else if (data == "youdao_cloud") {
+        CJ_SET("recognition.image_translate.youdao_cloud.id", CJ.encryptString(arg1));
+    }
+}
+
+void SettingUI::onImgTransTextLeKey(const QString &arg1)
+{
+    const QString data = ui_sub_extract_text->cbbExtractText->currentData().toString();
+    if (data == "tencent_cloud") {
+        CJ_SET("recognition.image_translate.tencent_cloud.key", CJ.encryptString(arg1));
+    } else if (data == "baidu_cloud") {
+        CJ_SET("recognition.image_translate.baidu_cloud.key", CJ.encryptString(arg1));
+    } else if (data == "youdao_cloud") {
+        CJ_SET("recognition.image_translate.youdao_cloud.key", CJ.encryptString(arg1));
+    }
 }
 
 

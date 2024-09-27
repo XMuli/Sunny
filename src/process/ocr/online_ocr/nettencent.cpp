@@ -90,13 +90,31 @@ void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNI
 
 void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &recognition)
 {
-    // 子账号
-    // QString SECRET_ID  = ""
-    // QString SECRET_KEY = ""
-    // 主账号
+    // Tencent 主账号 → 加密后
+    // "id": ""  → ""
+    // "key": ""     → ""
+    // Baidu 账号 → 加密后
+    // "id": ""              → ""
+    // "key": ""     → ""
+    // Youdao 账号 → 加密后
+    // "id": ""                      → ""
+    // "key": ""     → ""
+
+    // qDebug() << "tencent:";
+    // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
+    // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
+    // qDebug() << "baidu:";
+    // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
+    // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
+    // qDebug() << "youdao:";
+    // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
+    // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
+
+
     json para;
-    QString SECRET_ID = CJ_GET_QSTR("recognition.extract_text.account.tencent_cloud.id"); //"";
-    QString SECRET_KEY = CJ_GET_QSTR("recognition.extract_text.account.tencent_cloud.key");//"";
+    QString SECRET_ID = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.id"));
+    QString SECRET_KEY = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.key"));
+
 
     QString service = "tmt";
     QString host = "tmt.tencentcloudapi.com";
@@ -308,13 +326,16 @@ void NetTencent::getBaiduTokens(const RECOGNITION &recognition)
 {
     QString client_id;
     QString client_secret;
+    // Baidu 账号 → 加密后
+    // "id": ""
+    // "key": ""
     if (recognition == RECOGNITION::R_extract_text) {
-        client_id = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.id");       //"";               //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.api_key"));
-        client_secret = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.key");  //"";   //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.secret_key"));
+        client_id = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.baidu_cloud.id"));
+        client_secret = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.baidu_cloud.key"));
 
     } else if (recognition == RECOGNITION::R_img_trans) {
-        client_id = CJ_GET_QSTR("recognition.image_translate.baidu_cloud.id");
-        client_secret = CJ_GET_QSTR("recognition.image_translate.baidu_cloud.key");
+        client_id = CJ.decryptString(CJ_GET_STR("recognition.image_translate.baidu_cloud.id"));
+        client_secret = CJ.decryptString(CJ_GET_STR("recognition.image_translate.baidu_cloud.key"));
     }
 
     if (!validityBaiDuKey(client_id, client_secret)) return;
@@ -572,23 +593,24 @@ void NetTencent::onReqBaiduCloudPixTrans(QNetworkReply *reply)
 
 void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
 {
-    QString base64DataUtf8 = base64FromFileContent(path);
-
     // 构造POST请求
     QNetworkRequest request(QUrl("https://openapi.youdao.com/ocrtransapi"));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
     request.setAttribute(QNetworkRequest::User, QVariant::fromValue(TYPE::T_youdao_cloud_pix_trans));
 
     QUrlQuery postData;
+    QString base64DataUtf8 = base64FromFileContent(path);
     postData.addQueryItem("q", QUrl::toPercentEncoding(base64DataUtf8)); // fix 【重要】: 是 Qt 框架中用于将字符串转换为百分号编码（percent encoding）格式的函数。这个编码方式也称为 URL 编码或 URI 编码。它将字符串中的特殊字符以 % 符号后跟两位十六进制数字的形式进行编码，
     postData.addQueryItem("from", CJ_GET_QSTR("recognition.image_translate.youdao_cloud.souce_language"));
     postData.addQueryItem("to", CJ_GET_QSTR("recognition.image_translate.youdao_cloud.target_language"));
     postData.addQueryItem("render", "1");  // 是否需要服务端返回渲染的图片，0-否； 1-是
     postData.addQueryItem("type", "1");
 
-    // 您的 YouDao 应用 ID / 应用密钥
-    QString APP_KEY = CJ_GET_QSTR("recognition.image_translate.youdao_cloud.id"); //""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.app_id"));
-    QString APP_SECRET = CJ_GET_QSTR("recognition.image_translate.youdao_cloud.key"); //""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.secret_key"));
+    // Youdao 账号 → 加密后
+    // "id": ""
+    // "key": ""
+    QString APP_KEY = CJ.decryptString(CJ_GET_STR("recognition.image_translate.youdao_cloud.id"));
+    QString APP_SECRET = CJ.decryptString(CJ_GET_STR("recognition.image_translate.youdao_cloud.key"));
 
     // 创建 QMap 并添加参数
     QMap<QString, QString> params;

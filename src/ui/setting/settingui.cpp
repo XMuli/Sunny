@@ -456,12 +456,12 @@ void SettingUI::initSubImageTranslateUI()
     // 连接信号和槽
     connect(w_cbb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
 
-    connect(w->cbb_source_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_source_tenent_currentIndexChanged);
-    connect(w->cbb_target_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_target_tenent_currentIndexChanged);
-    connect(w->cbb_source_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_source_baidu_currentIndexChanged);
-    connect(w->cbb_target_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_target_baidu_currentIndexChanged);
-    connect(w->cbb_source_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_source_youdao_currentIndexChanged);
-    connect(w->cbb_target_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::on_img_trans_target_youdao_currentIndexChanged);
+    connect(w->cbb_source_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceTenent);
+    connect(w->cbb_target_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransTargetTenent);
+    connect(w->cbb_source_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceBaidu);
+    connect(w->cbb_target_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransTargetBaidu);
+    connect(w->cbb_source_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceYoudao);
+    connect(w->cbb_target_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransTargetYoudao);
 }
 
 
@@ -990,37 +990,37 @@ void SettingUI::on_tabWidget_currentChanged(int index)
 
 
 
-void SettingUI::on_img_trans_source_tenent_currentIndexChanged(int index)
+void SettingUI::onCbbImgTransSourceTenent(int index)
 {
     CJ_SET("recognition.image_translate.tencent_cloud.souce_language", ui_sub_image_translate->cbb_source_tenent->currentData().toString().toStdString());
 }
 
 
-void SettingUI::on_img_trans_target_tenent_currentIndexChanged(int index)
+void SettingUI::onCbbImgTransTargetTenent(int index)
 {
     CJ_SET("recognition.image_translate.tencent_cloud.target_language", ui_sub_image_translate->cbb_target_tenent->currentData().toString().toStdString());
 }
 
 
-void SettingUI::on_img_trans_source_baidu_currentIndexChanged(int index)
+void SettingUI::onCbbImgTransSourceBaidu(int index)
 {
     CJ_SET("recognition.image_translate.baidu_cloud.souce_language", ui_sub_image_translate->cbb_source_baidu->currentData().toString().toStdString());
 }
 
 
-void SettingUI::on_img_trans_target_baidu_currentIndexChanged(int index)
+void SettingUI::onCbbImgTransTargetBaidu(int index)
 {
     CJ_SET("recognition.image_translate.baidu_cloud.target_language", ui_sub_image_translate->cbb_target_baidu->currentData().toString().toStdString());
 }
 
 
-void SettingUI::on_img_trans_source_youdao_currentIndexChanged(int index)
+void SettingUI::onCbbImgTransSourceYoudao(int index)
 {
     CJ_SET("recognition.image_translate.youdao_cloud.souce_language", ui_sub_image_translate->cbb_source_youdao->currentData().toString().toStdString());
 }
 
 
-void SettingUI::on_img_trans_target_youdao_currentIndexChanged(int index)
+void SettingUI::onCbbImgTransTargetYoudao(int index)
 {
     CJ_SET("recognition.image_translate.youdao_cloud.target_language", ui_sub_image_translate->cbb_target_youdao->currentData().toString().toStdString());
 }

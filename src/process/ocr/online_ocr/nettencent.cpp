@@ -73,7 +73,7 @@ void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNI
         if (type == TYPE::T_tencent_cloud_pix_trans) {
             reqTencentCloudTMT(path, RECOGNITION::R_extract_text);
         } else if (type == TYPE::T_baidu_cloud_ocr) {
-            reqBaiduCloudOcr(path);
+            reqBaiduCloudOcr(path, recognition);
         } else if (type == TYPE::T_paddle_ocr) {
             return;
         }
@@ -81,9 +81,9 @@ void NetTencent::requestAPI(const QString &path, const TYPE &type, const RECOGNI
         if (type == TYPE::T_tencent_cloud_pix_trans) {
             reqTencentCloudTMT(path, RECOGNITION::R_img_trans);
         } else if (type == TYPE::T_baidu_cloud_pix_trans) {
-            reqBaiduCloudPixTrans(path);
+            reqBaiduCloudPixTrans(path, recognition);
         } else if (type == TYPE::T_youdao_cloud_pix_trans) {
-            // return;
+            reqYoudaoCloudPixTrans(path);
         }
     }
 }
@@ -125,8 +125,8 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
         {"SessionUuid", "session-00001"},
         {"Scene", "doc"}, // doc:文档扫描
         {"Data", base64DataUtf8.toStdString()},
-        {"Source", "auto"},
-        {"Target", "zh"},
+        {"Source", CJ_GET_STR("recognition.image_translate.tencent_cloud.souce_language")},
+        {"Target", CJ_GET_STR("recognition.image_translate.tencent_cloud.target_language")},
         {"ProjectId", 0}
     };
 
@@ -304,10 +304,18 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
     }
 }
 
-void NetTencent::getBaiduTokens()
+void NetTencent::getBaiduTokens(const RECOGNITION &recognition)
 {
-    const QString client_id = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.id"); //"";               //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.api_key"));
-    const QString client_secret = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.key"); //"";   //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.secret_key"));
+    QString client_id;
+    QString client_secret;
+    if (recognition == RECOGNITION::R_extract_text) {
+        client_id = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.id");       //"";               //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.api_key"));
+        client_secret = CJ_GET_QSTR("recognition.extract_text.account.baidu_cloud.key");  //"";   //CJ.decryptString(CJ_GET_STR("tokens.account.baidu.secret_key"));
+
+    } else if (recognition == RECOGNITION::R_img_trans) {
+        client_id = CJ_GET_QSTR("recognition.image_translate.baidu_cloud.id");
+        client_secret = CJ_GET_QSTR("recognition.image_translate.baidu_cloud.key");
+    }
 
     if (!validityBaiDuKey(client_id, client_secret)) return;
 
@@ -356,9 +364,9 @@ void NetTencent::getBaiduTokens()
     reply->deleteLater();
 }
 
-void NetTencent::reqBaiduCloudOcr(const QString &path)
+void NetTencent::reqBaiduCloudOcr(const QString &path, const RECOGNITION& recognition)
 {
-    if (property("baidu_get_token").toString().isEmpty()) getBaiduTokens(); // 若是为空，则执行一次
+    if (property("baidu_get_token").toString().isEmpty()) getBaiduTokens(recognition); // 若是为空，则执行一次
     const QString token = property("baidu_get_token").toString();
     if (token.isEmpty()) return;
 
@@ -416,7 +424,7 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
                         channel++;
                         setProperty("baidu_ocr_ohannel", QVariant::fromValue<BaiduOcrChannel>(channel));
                         const QString& path = property("img_path").toString();
-                        if (!path.isEmpty()) reqBaiduCloudOcr(path);
+                        if (!path.isEmpty()) reqBaiduCloudOcr(path, RECOGNITION::R_extract_text);
                         nCount++;
                     } else {
                         nCount = 0;
@@ -463,9 +471,9 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
     }
 }
 
-void NetTencent::reqBaiduCloudPixTrans(const QString &path)
+void NetTencent::reqBaiduCloudPixTrans(const QString &path, const RECOGNITION &recognition)
 {
-    if (property("baidu_get_token").toString().isEmpty()) getBaiduTokens(); // 若是为空，则执行一次
+    if (property("baidu_get_token").toString().isEmpty()) getBaiduTokens(recognition); // 若是为空，则执行一次
     const QString token = property("baidu_get_token").toString();
     if (token.isEmpty()) return;
 
@@ -487,8 +495,8 @@ void NetTencent::reqBaiduCloudPixTrans(const QString &path)
 
     // Convert query parameters to QHttpPart and append to multiPart
     QList<QPair<QString, QString>> queryParams = {
-        {"from", "auto"},
-        {"to", "zh"},
+        {"from", CJ_GET_QSTR("recognition.image_translate.baidu_cloud.souce_language")},
+        {"to", CJ_GET_QSTR("recognition.image_translate.baidu_cloud.target_language")},
         {"v", "3"},
         {"paste", "1"}
     };
@@ -569,18 +577,18 @@ void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
     // 构造POST请求
     QNetworkRequest request(QUrl("https://openapi.youdao.com/ocrtransapi"));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
-    request.setAttribute(QNetworkRequest::User, int(TYPE::T_youdao_cloud_pix_trans));
+    request.setAttribute(QNetworkRequest::User, QVariant::fromValue(TYPE::T_youdao_cloud_pix_trans));
 
     QUrlQuery postData;
     postData.addQueryItem("q", QUrl::toPercentEncoding(base64DataUtf8)); // fix 【重要】: 是 Qt 框架中用于将字符串转换为百分号编码（percent encoding）格式的函数。这个编码方式也称为 URL 编码或 URI 编码。它将字符串中的特殊字符以 % 符号后跟两位十六进制数字的形式进行编码，
-    postData.addQueryItem("from", "auto");
-    postData.addQueryItem("to", "zh-CHS");
+    postData.addQueryItem("from", CJ_GET_QSTR("recognition.image_translate.youdao_cloud.souce_language"));
+    postData.addQueryItem("to", CJ_GET_QSTR("recognition.image_translate.youdao_cloud.target_language"));
     postData.addQueryItem("render", "1");  // 是否需要服务端返回渲染的图片，0-否； 1-是
     postData.addQueryItem("type", "1");
 
     // 您的 YouDao 应用 ID / 应用密钥
-    QString APP_KEY = ""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.app_id"));
-    QString APP_SECRET = ""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.secret_key"));
+    QString APP_KEY = CJ_GET_QSTR("recognition.image_translate.youdao_cloud.id"); //""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.app_id"));
+    QString APP_SECRET = CJ_GET_QSTR("recognition.image_translate.youdao_cloud.key"); //""; //CJ.decryptString(CJ_GET_STR("tokens.account.youdao.secret_key"));
 
     // 创建 QMap 并添加参数
     QMap<QString, QString> params;
@@ -651,11 +659,11 @@ void NetTencent::onReqYoudaoCloudPixTrans(QNetworkReply *reply)
                     qDebug() << "Failed to create directory: " << dir;
                 }
 
-                const auto& path = dir + QString("OCR_%1_%2.png").arg(XPROJECT_NAME).arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
+                const auto& path = dir + QString("%1_youdao_%2.png").arg(XPROJECT_NAME).arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
                 image.save(path);
 
-                // emit COMM.sigOCRImageGenerateFinsh(size, path);
-                qDebug() << "OCR image size:" << size << "path:" << path;
+                emit COMM.sigImgTransFinshed(path);
+                qDebug() << "path:" << path;
             } else {
                 qDebug() << "Failed to load image.";
             }

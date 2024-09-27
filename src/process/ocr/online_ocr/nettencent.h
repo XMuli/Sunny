@@ -41,10 +41,10 @@ private:
     void reqTencentCloudTMT(const QString &path, const RECOGNITION& recognition);                 // send pix Translate Request
     void onReqTencentTmt(QNetworkReply *reply);
 
-    void reqBaiduCloudOcr(const QString& path);
+    void reqBaiduCloudOcr(const QString& path, const RECOGNITION& recognition);
     void onReqBaiduCloudOcr(QNetworkReply *reply);
 
-    void reqBaiduCloudPixTrans(const QString& path);
+    void reqBaiduCloudPixTrans(const QString& path, const RECOGNITION& recognition);
     void onReqBaiduCloudPixTrans(QNetworkReply *reply);
 
     void reqYoudaoCloudPixTrans(const QString& path);
@@ -57,7 +57,7 @@ private:
     QString base64FromFileContent(const QString& path, bool urlencoded = false);     // T_tencent_cloud_pix_trans + T_baidu_cloud_ocr
 
     // baidu
-    void getBaiduTokens();
+    void getBaiduTokens(const RECOGNITION& recognition);
     const bool validityBaiDuKey(const QString &id, const QString &secret) const;     // 校验 BaiDu key 的有效性
 
 private slots:

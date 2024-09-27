@@ -52,12 +52,12 @@ private slots:
     void onCbExtractTextCurrentIndexChanged(int index);
     void onCbImgTransCurrentIndexChanged(int index);
 
-    void on_img_trans_source_tenent_currentIndexChanged(int index);
-    void on_img_trans_target_tenent_currentIndexChanged(int index);
-    void on_img_trans_source_baidu_currentIndexChanged(int index);
-    void on_img_trans_target_baidu_currentIndexChanged(int index);
-    void on_img_trans_source_youdao_currentIndexChanged(int index);
-    void on_img_trans_target_youdao_currentIndexChanged(int index);
+    void onCbbImgTransSourceTenent(int index);
+    void onCbbImgTransTargetTenent(int index);
+    void onCbbImgTransSourceBaidu(int index);
+    void onCbbImgTransTargetBaidu(int index);
+    void onCbbImgTransSourceYoudao(int index);
+    void onCbbImgTransTargetYoudao(int index);
 
     //sub_output.ui
     void onImageQualityValueChanged(int arg1);

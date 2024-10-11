@@ -1,4 +1,5 @@
 ﻿#include "imageview.h"
+#include "communication.h"
 #include "configjson.h"
 #include <QMenu>
 #include <QContextMenuEvent>
@@ -225,6 +226,8 @@ void ImageView::updateZoomLabel()
     m_timerLabZoom->start(2000);  // 创建一个新的定时器，并在时间到达时隐藏标签
 }
 
+#include "../../ui/capture/helper/paintbarhelper.h"
+
 void ImageView::analysisExtractText(NetTencent::TYPE type, const QString imgOutput, NetTencent::RECOGNITION recog, QString path)
 {
     if (type != NetTencent::TYPE::T_paddle_ocr) {
@@ -232,6 +235,14 @@ void ImageView::analysisExtractText(NetTencent::TYPE type, const QString imgOutp
         m_netTencent.requestAPI(path, type, recog);
 
     } else {
+
+        if(!isSupportPaddleOCR()) {
+            QString text = "The current version does not support offline OCR, please go to the official website to download the corresponding CPU or GPU version of the DLL library, copy it to the root directory where the program is located, and then restart it to use it.\n"
+                           "- [SITE] https://sunny.xmuli.tech\n"
+                           "- [SITE] https://github.com/XMuli/SunnyPages/wiki/7.-How-to-Enable-Offline-OCR";
+            emit COMM.sigOcrFinished(text, "");
+            return;
+        }
 
         setPixmap(QPixmap(":/images/ocr/extract_text_loading.svg"), false);
         static PaddleOCR paddleOCR;
@@ -311,8 +322,8 @@ void ImageView::loadImageOCR(QString path)
 
     NetTencent::TYPE type = NetTencent::TYPE::T_baidu_cloud_ocr;
     QString engine;
-    const bool use_xtract_text = true;
-    if (use_xtract_text) { // 走 OCR 提取文字
+    const bool use_extract_text = true;
+    if (use_extract_text) { // 走 OCR 提取文字
         engine = CJ_GET_QSTR("recognition.extract_text.use_engine");
         if (engine == "tencent_cloud") type = NetTencent::TYPE::T_tencent_cloud_pix_trans;
         else if (engine == "baidu_cloud") type = NetTencent::TYPE::T_baidu_cloud_ocr;

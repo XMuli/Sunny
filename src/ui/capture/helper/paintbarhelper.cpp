@@ -174,18 +174,21 @@ QSize topBarIconSize()
     return size;
 }
 
-bool isSupportOCR()
+bool isSupportPaddleOCR()
 {
-    return true;
-    bool ret = false;
-
 #if defined(Q_OS_WIN)
-    QString filePath = qGuiApp->applicationDirPath() + "/sunny_ocr.dll";
-    QFileInfo fileInfo(filePath);
-    ret = fileInfo.exists() && fileInfo.isFile();
-#endif
+    QString fileCPU = qGuiApp->applicationDirPath() + "/sunny_ocr.dll";
+    QFileInfo fileInfoCPU(fileCPU);
+    bool ret1 = fileInfoCPU.exists() && fileInfoCPU.isFile();
 
-    return ret;
+    QString fileGPU = qGuiApp->applicationDirPath() + "/sunny_ocr_gpu.dll";
+    QFileInfo fileInfoGPU(fileGPU);
+    bool ret2 = fileInfoGPU.exists() && fileInfoGPU.isFile();
+
+    return ret1 || ret2;
+#else
+    return false;
+#endif
 }
 
 QColor highlightColor(const double& alphaf)

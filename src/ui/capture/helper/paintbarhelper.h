@@ -138,7 +138,7 @@ void addSpacerItem(QHBoxLayout *layout, QWidget* w, const int &length = 0);    /
 int countItemsformLayout(const QGridLayout* layout, const Qt::Orientation& orie, const int& idx = 0);
 double dpiScale(const QScreen* scrn = qGuiApp->primaryScreen());
 QSize topBarIconSize();
-bool isSupportOCR();
+bool isSupportPaddleOCR();
 
 QColor highlightColor(const double& alphaf = 1.0); // 高亮色，活动色，强调色
 QString crosshairColor(const bool enable = true);

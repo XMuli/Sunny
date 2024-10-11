@@ -112,17 +112,24 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
     // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
 
     json para;
-    QString secret_id;
-    QString secret_key;
+    std::string id;
+    std::string key;
 
     if (recognition == RECOGNITION::R_extract_text) {
-        secret_id = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.id"));
-        secret_key = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.key"));
+        id = CJ_GET_STR("recognition.extract_text.account.tencent_cloud.id");
+        key = CJ_GET_STR("recognition.extract_text.account.tencent_cloud.key");
 
     } else if (recognition == RECOGNITION::R_img_trans) {
-        secret_id = CJ.decryptString(CJ_GET_STR("recognition.image_translate.tencent_cloud.id"));
-        secret_key = CJ.decryptString(CJ_GET_STR("recognition.image_translate.tencent_cloud.key"));
+        id = CJ_GET_STR("recognition.image_translate.tencent_cloud.id");
+        key = CJ_GET_STR("recognition.image_translate.tencent_cloud.key");
     }
+
+    // // 使用默认的密码
+    // if (id.empty()) id = "";
+    // if (key.empty()) key = "";
+
+    QString secret_id = CJ.decryptString(id);
+    QString secret_key = CJ.decryptString(key);
 
     QString service = "tmt";
     QString host = "tmt.tencentcloudapi.com";
@@ -209,6 +216,7 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
 void NetTencent::onReqTencentTmt(QNetworkReply *reply)
 {
     const QStringList& dataHead = rawHeader(reply);
+    RECOGNITION recog = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).value<RECOGNITION>();
     QByteArray response = reply->readAll();
     qDebug().noquote() << "onReqTencentTmt reply -> Content:" << response;
     if (response.isEmpty()) {
@@ -228,27 +236,10 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
                              && j["Response"]["ImageRecord"].contains("Value") && j["Response"]["ImageRecord"]["Value"].size() > 0;
 
         if (!bValid) {
+
+            if (recog == RECOGNITION::R_extract_text) emit COMM.sigOcrFinished(text, "");
+            else if (recog == RECOGNITION::R_img_trans) generateErrorImage(text);
             return;
-            // if (!j.empty() && j.contains("error_code")) {
-            //     const int& error_code = j["error_code"];
-            //     return;
-
-                // if (error_code == 17) {   // 17 每天请求量超限额
-                //     static int nCount = 0;
-                //     if (nCount < 4) {  // 所有的线路全部失效的时候结束，不再尝试
-                //         channel++;
-                //         setProperty("baidu_ocr_ohannel", QVariant::fromValue<BaiduOcrChannel>(channel));
-                //         const QString& path = property("baidu_ocr_path").toString();
-                //         if (!path.isEmpty()) reqBaiduCloudOcr(path);
-                //         nCount++;
-                //     } else {
-                //         nCount = 0;
-                //         qDebug() << "All baidu ocr channel is failed! Open api daily request limit reached.";
-                //     }
-
-                //     return;
-                // }
-            // }
         } else {
 
 
@@ -317,7 +308,7 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
             imageA.save(imagePathA);
             imageB.save(imagePathB);
 
-            RECOGNITION recog = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).value<RECOGNITION>();
+
 
             if (recog == RECOGNITION::R_extract_text)
                 emit COMM.sigOcrFinished(ret, imagePathA);
@@ -326,27 +317,37 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
 
         }
     } else {
-        qWarning() << replyErrorShowText(dataHead);
+        // qWarning() << replyErrorShowText(dataHead);
+        generateErrorImage(replyErrorShowText(dataHead));
     }
 }
 
 void NetTencent::getBaiduTokens(const RECOGNITION &recognition)
 {
-    QString client_id;
-    QString client_secret;
     // Baidu 账号 → 加密后
     // "id": ""
     // "key": ""
+
+    std::string id;
+    std::string key;
+
     if (recognition == RECOGNITION::R_extract_text) {
-        client_id = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.baidu_cloud.id"));
-        client_secret = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.baidu_cloud.key"));
+        id = CJ_GET_STR("recognition.extract_text.account.baidu_cloud.id");
+        key = CJ_GET_STR("recognition.extract_text.account.baidu_cloud.key");
 
     } else if (recognition == RECOGNITION::R_img_trans) {
-        client_id = CJ.decryptString(CJ_GET_STR("recognition.image_translate.baidu_cloud.id"));
-        client_secret = CJ.decryptString(CJ_GET_STR("recognition.image_translate.baidu_cloud.key"));
+        id = CJ_GET_STR("recognition.image_translate.baidu_cloud.id");
+        key = CJ_GET_STR("recognition.image_translate.baidu_cloud.key");
     }
 
-    if (!validityBaiDuKey(client_id, client_secret)) return;
+    // 使用默认的密码
+    // if (id.empty()) id = "";
+    // if (key.empty()) key = "";
+
+    QString client_id = CJ.decryptString(id);
+    QString client_secret = CJ.decryptString(key);
+
+    if (!validityBaiDuKey(client_id, client_secret, recognition)) return;
 
     QNetworkRequest request(QUrl("https://openapi.baidu.com/oauth/2.0/token"));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
@@ -387,7 +388,9 @@ void NetTencent::getBaiduTokens(const RECOGNITION &recognition)
             qDebug() << "baidu_get_token:" << baiDuToken;
         }
     } else {
-        qWarning() << replyErrorShowText(dataHead);
+        // qWarning() << replyErrorShowText(dataHead);
+        if (recognition == RECOGNITION::R_extract_text) emit COMM.sigOcrFinished(replyErrorShowText(dataHead) + + "\n\n" + QString(response), "");
+        else if (recognition == RECOGNITION::R_img_trans) generateErrorImage(replyErrorShowText(dataHead) + "\n\n" + QString(response));
     }
 
     reply->deleteLater();
@@ -460,6 +463,9 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
                         qDebug() << "All baidu ocr channel is failed! Open api daily request limit reached.";
                     }
 
+                    return;
+                } else {
+                    emit COMM.sigOcrFinished(text, "");
                     return;
                 }
             }
@@ -592,10 +598,12 @@ void NetTencent::onReqBaiduCloudPixTrans(QNetworkReply *reply)
 
         } else {
             // emit COMM.sigImgTransFinshed(QString::fromStdString(j.dump()));   // 返回具体的错误码
+            generateErrorImage(QString::fromStdString(j.dump()));
         }
 
     } else {
-        qDebug() << replyErrorShowText(dataHead);
+        // qDebug() << replyErrorShowText(dataHead);
+        generateErrorImage(replyErrorShowText(dataHead));
     }
 }
 
@@ -617,8 +625,15 @@ void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
     // Youdao 账号 → 加密后
     // "id": ""
     // "key": ""
-    QString APP_KEY = CJ.decryptString(CJ_GET_STR("recognition.image_translate.youdao_cloud.id"));
-    QString APP_SECRET = CJ.decryptString(CJ_GET_STR("recognition.image_translate.youdao_cloud.key"));
+
+    std::string id = CJ_GET_STR("recognition.image_translate.youdao_cloud.id");
+    std::string key = CJ_GET_STR("recognition.image_translate.youdao_cloud.key");
+    // // 使用默认的密码
+    // if (id.empty()) id = "";
+    // if (key.empty()) key = "";
+
+    QString APP_KEY = CJ.decryptString(id);
+    QString APP_SECRET = CJ.decryptString(key);
 
     // 创建 QMap 并添加参数
     QMap<QString, QString> params;
@@ -705,10 +720,13 @@ void NetTencent::onReqYoudaoCloudPixTrans(QNetworkReply *reply)
         } else {
             qDebug() << "QString::fromStdString(j.dump()):" << QString::fromStdString(j.dump());
             // emit COMM.sigOCRImageGenerateFinsh(QSize(), QString::fromStdString(j.dump()));   // 返回具体的错误码
+            generateErrorImage(QString::fromStdString(j.dump()));
         }
 
     } else {
-        qWarning() << replyErrorShowText(dataHead);
+        // qWarning() << replyErrorShowText(dataHead);
+        // emit COMM.sigImgTransFinshed(replyErrorShowText(dataHead));
+        generateErrorImage(replyErrorShowText(dataHead));
     }
 }
 
@@ -760,7 +778,46 @@ QString NetTencent::base64FromFileContent(const QString &path, bool urlencoded)
     return base64Content;
 }
 
-const bool NetTencent::validityBaiDuKey(const QString &id, const QString &secret) const
+void NetTencent::generateErrorImage(const QString &errorMessage)
+{
+    // 创建一个 QImage
+    QString imgPath = property("img_path").toString();
+    QImage image(imgPath);  // 原始图片
+    image.fill(Qt::white); // 设置背景色为白色
+
+    // 创建 QPainter 来绘制文本
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::red); // 设置文本颜色为红色
+
+    // 创建文本选项，允许自动换行
+    QTextOption textOption;
+    textOption.setWrapMode(QTextOption::WordWrap); // 启用自动换行
+    textOption.setAlignment(Qt::AlignCenter); // 设置文本居中
+
+    // 计算文本的绘制区域
+    QRect textRect = image.rect(); // 使用整个图像区域
+    painter.drawText(textRect, errorMessage, textOption);
+
+    // 保存图像到指定路径
+    const QString dir = QStandardPaths::standardLocations(QStandardPaths::CacheLocation).first() + "/ocr/";
+    QDir directory(dir);
+    if (!directory.exists() && !directory.mkpath(dir)) {
+        qDebug() << "Failed to create directory: " << dir;
+        return;
+    }
+
+    const QString path = dir + QString("error_%1.png").arg(QDateTime::currentDateTime().toString("yyyyMMdd_hhmmss"));
+    if (image.save(path)) {
+        emit COMM.sigImgTransFinshed(path);
+    } else {
+        qDebug() << "Failed to save error image.";
+    }
+}
+
+
+
+const bool NetTencent::validityBaiDuKey(const QString &id, const QString &secret, const RECOGNITION &recognition)
 {
     if (id.isEmpty() || secret.isEmpty()) {
         const QString title(tr("Warning"));
@@ -768,7 +825,9 @@ const bool NetTencent::validityBaiDuKey(const QString &id, const QString &secret
 
         // qDebug() << title + msg;
         // QMessageBox::warning(nullptr, title, msg); // 暂时屏蔽
-        emit COMM.sigOcrFinished(title + msg, property("img_path").toString());
+        if (recognition == RECOGNITION::R_extract_text) emit COMM.sigOcrFinished(title + msg, property("img_path").toString());
+        else if (recognition == RECOGNITION::R_img_trans) generateErrorImage(title + msg);
+
         return false;
     } else {
         return true;

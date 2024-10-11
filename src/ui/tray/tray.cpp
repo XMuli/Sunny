@@ -107,7 +107,6 @@ void Tray::initUI()
     onLanguageChange("");
     m_trayIcon->show();
 
-    extractText->setVisible(isSupportOCR());
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
     connect(extractText, &QAction::triggered, &COMM, &Communication::onExtractText);

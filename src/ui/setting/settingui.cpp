@@ -267,9 +267,6 @@ void SettingUI::initSubShotrcutUI()
     w->hte_delay_capture->setEnabled(false);
     w->hte_scroll_capture->setEnabled(false);
     // w->hte_extract_text_capture->setEnabled(false);
-    if (!isSupportOCR()) {
-        w->hte_open_extract_text->setEnabled(false);
-    }
 
     for (auto& it : ui->shortcutDlg->findChildren<ShortcutLineEdit*>()) {
         qDebug() << "it:" << it;

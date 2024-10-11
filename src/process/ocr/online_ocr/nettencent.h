@@ -55,10 +55,11 @@ private:
     const QStringList rawHeader(const QNetworkReply* reply) const;                                 // 解析头部
     const QString replyErrorShowText(const QStringList& dataHead);
     QString base64FromFileContent(const QString& path, bool urlencoded = false);     // T_tencent_cloud_pix_trans + T_baidu_cloud_ocr
+    void generateErrorImage(const QString &errorMessage);
 
     // baidu
     void getBaiduTokens(const RECOGNITION& recognition);
-    const bool validityBaiDuKey(const QString &id, const QString &secret) const;     // 校验 BaiDu key 的有效性
+    const bool validityBaiDuKey(const QString &id, const QString &secret, const RECOGNITION &recognition);     // 校验 BaiDu key 的有效性
 
 private slots:
     void onRequestFinished(QNetworkReply* reply);

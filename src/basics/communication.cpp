@@ -215,7 +215,6 @@ void Communication::checkAllShortcutStatus()
 
 void Communication::onExtractText()
 {
-    if (!isSupportOCR()) return;
     if (!m_ocrUI) m_ocrUI = new OcrUI();
     m_ocrUI->show();
     m_ocrUI->activateWindow();

@@ -112,14 +112,14 @@ void ToolBar::initUI()
     ui_top_bar->tbScrollCapture->setDisabled(true);
     // ui_top_bar->tbTranslate->hide();
 
-#if defined(Q_OS_WIN)
-    const bool& haveOcrDll = isSupportOCR();
-    ui_top_bar->tbOcr->setVisible(haveOcrDll);
-    ui_top_bar->widget_2->setVisible(haveOcrDll);
-#else
-    ui_top_bar->tbOcr->hide();
-    ui_top_bar->widget_2->hide();
-#endif
+// #if defined(Q_OS_WIN)
+//     const bool& haveOcrDll = isSupportPaddleOCR();
+//     ui_top_bar->tbOcr->setVisible(haveOcrDll);
+//     ui_top_bar->widget_2->setVisible(haveOcrDll);
+// #else
+//     ui_top_bar->tbOcr->hide();
+//     ui_top_bar->widget_2->hide();
+// #endif
 
     #define CREATOR_QSHORTCUT(_keySequence, _tb) \
         new QShortcut(QKeySequence(_keySequence), this, [this]() { \

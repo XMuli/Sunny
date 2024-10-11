@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QPainter>
+#include <QMessageBox>
 #include "communication.h"
 #include "configjson.h"
 #include "helper.h"
@@ -110,11 +111,18 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
     // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
     // qDebug() << QString::fromStdString(CJ.encryptString("").c_str());
 
-
     json para;
-    QString SECRET_ID = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.id"));
-    QString SECRET_KEY = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.key"));
+    QString secret_id;
+    QString secret_key;
 
+    if (recognition == RECOGNITION::R_extract_text) {
+        secret_id = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.id"));
+        secret_key = CJ.decryptString(CJ_GET_STR("recognition.extract_text.account.tencent_cloud.key"));
+
+    } else if (recognition == RECOGNITION::R_img_trans) {
+        secret_id = CJ.decryptString(CJ_GET_STR("recognition.image_translate.tencent_cloud.id"));
+        secret_key = CJ.decryptString(CJ_GET_STR("recognition.image_translate.tencent_cloud.key"));
+    }
 
     QString service = "tmt";
     QString host = "tmt.tencentcloudapi.com";
@@ -167,7 +175,7 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
     // qDebug().noquote() << "[stringToSign]:" << stringToSign;
 
     // 步骤 3：计算签名
-    QString kKey = "TC3" + SECRET_KEY;
+    QString kKey = "TC3" + secret_key;
     QByteArray kDate = hmacSha256(kKey.toUtf8(), date.toUtf8());
     QByteArray kService = hmacSha256(kDate, service.toUtf8());
     QByteArray kSigning = hmacSha256(kService, QByteArray("tc3_request"));
@@ -181,7 +189,7 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
     qDebug() << "[Signature]:" << signature;
 
     // 步骤 4：拼接 Authorization
-    QString authorization = algorithm + " Credential=" + SECRET_ID + "/" + credentialScope + ", " + "SignedHeaders=" + signedHeaders + ", Signature=" + QString::fromUtf8(signature);
+    QString authorization = algorithm + " Credential=" + secret_id + "/" + credentialScope + ", " + "SignedHeaders=" + signedHeaders + ", Signature=" + QString::fromUtf8(signature);
     // qDebug() << "[Authorization]:" << authorization;
 
     QNetworkRequest request(QUrl("https://" + host));
@@ -758,8 +766,9 @@ const bool NetTencent::validityBaiDuKey(const QString &id, const QString &secret
         const QString title(tr("Warning"));
         const QString msg(tr("Your Baidu Yun API Secret [ID Or Key] is empty, please check and re-enter it!"));
 
-        qDebug() << title + msg;
-        //        QMessageBox::warning(nullptr, title, msg); // 暂时屏蔽
+        // qDebug() << title + msg;
+        // QMessageBox::warning(nullptr, title, msg); // 暂时屏蔽
+        emit COMM.sigOcrFinished(title + msg, property("img_path").toString());
         return false;
     } else {
         return true;

@@ -760,7 +760,8 @@ void SettingUI::onExtractTextLeKey(const QString &arg1)
 
 void SettingUI::onImgTransTextLeID(const QString &arg1)
 {
-    const QString data = ui_sub_extract_text->cbbExtractText->currentData().toString();
+    const QString data = ui_sub_image_translate->cbbImgTrans->currentData().toString();
+
     if (data == "tencent_cloud") {
         CJ_SET("recognition.image_translate.tencent_cloud.id", CJ.encryptString(arg1));
     } else if (data == "baidu_cloud") {
@@ -772,7 +773,7 @@ void SettingUI::onImgTransTextLeID(const QString &arg1)
 
 void SettingUI::onImgTransTextLeKey(const QString &arg1)
 {
-    const QString data = ui_sub_extract_text->cbbExtractText->currentData().toString();
+    const QString data = ui_sub_image_translate->cbbImgTrans->currentData().toString();
     if (data == "tencent_cloud") {
         CJ_SET("recognition.image_translate.tencent_cloud.key", CJ.encryptString(arg1));
     } else if (data == "baidu_cloud") {

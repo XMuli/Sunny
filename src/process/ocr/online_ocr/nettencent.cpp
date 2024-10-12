@@ -125,8 +125,8 @@ void NetTencent::reqTencentCloudTMT(const QString &path, const RECOGNITION &reco
     }
 
     // // 使用默认的密码
-    // if (id.empty()) id = "";
-    // if (key.empty()) key = "";
+    if (id.empty()) id = "";
+    if (key.empty()) key = "";
 
     QString secret_id = CJ.decryptString(id);
     QString secret_key = CJ.decryptString(key);
@@ -218,7 +218,7 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
     const QStringList& dataHead = rawHeader(reply);
     RECOGNITION recog = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).value<RECOGNITION>();
     QByteArray response = reply->readAll();
-    qDebug().noquote() << "onReqTencentTmt reply -> Content:" << response;
+    // qDebug().noquote() << "onReqTencentTmt reply -> Content:" << response;
     if (response.isEmpty()) {
         qWarning() << "reply->readAll() is empty!  retrn;!!!";
         return;
@@ -341,8 +341,8 @@ void NetTencent::getBaiduTokens(const RECOGNITION &recognition)
     }
 
     // 使用默认的密码
-    // if (id.empty()) id = "";
-    // if (key.empty()) key = "";
+    if (id.empty()) id = "";
+    if (key.empty()) key = "";
 
     QString client_id = CJ.decryptString(id);
     QString client_secret = CJ.decryptString(key);
@@ -430,7 +430,7 @@ void NetTencent::onReqBaiduCloudOcr(QNetworkReply *reply)
     BaiduOcrChannel channel = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).value<BaiduOcrChannel>();
     qDebug() << "onReqBaiduCloudOcr channel type:" <<  (int)channel;
     QByteArray response = reply->readAll();
-    qDebug().noquote() << "onReqBaiduCloudOcr reply -> Content:" << response;
+    // qDebug().noquote() << "onReqBaiduCloudOcr reply -> Content:" << response;
     if (response.isEmpty()) {
         qWarning() << "reply->readAll() is empty!  retrn;!!!";
         return;
@@ -554,7 +554,7 @@ void NetTencent::onReqBaiduCloudPixTrans(QNetworkReply *reply)
 {
     const QStringList& dataHead = rawHeader(reply);
     QByteArray response = reply->readAll();
-    qDebug().noquote() << " dealBaiDuImgTranslateRequest reply -> Content:" << response;
+    // qDebug().noquote() << " dealBaiDuImgTranslateRequest reply -> Content:" << response;
     if (response.isEmpty()) {
         qWarning()<<"reply->readAll() is empty!  retrn;!!!";
         return;
@@ -628,6 +628,7 @@ void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
 
     std::string id = CJ_GET_STR("recognition.image_translate.youdao_cloud.id");
     std::string key = CJ_GET_STR("recognition.image_translate.youdao_cloud.key");
+
     // // 使用默认的密码
     // if (id.empty()) id = "";
     // if (key.empty()) key = "";

@@ -346,11 +346,6 @@ void SettingUI::initSubAboutUI()
             <td>&nbsp;-&nbsp;</td>
             <td><a href='https://github.com/XMuli/SunnyPages/issues' style='color: #57a73f;'>github-issues</a></td>
         </tr>
-        <tr>
-            <td>QQ Group:</td>
-            <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://qm.qq.com/cgi-bin/qm/qr?authKey=5pYNrJL7%2F8biKzT5LMj8dbjkpPvUvdLVbAOcNTydiqTDNc49yg0wtVcub8Cu3Pqa&k=OluWZhjVMhwP-6RO9Y7FFkJcXGiS4CVk&noverify=0' style='color: #57a73f;'>418103279</a></td>
-        </tr>
     </table>
     <br><hr>
     <b>Translators +</b>

@@ -27,6 +27,7 @@
 #include <QThread>
 #include <QElapsedTimer>
 #include <QGraphicsProxyWidget>
+#include <QProcess>
 #include "configjson.h"
 #include "item/axesitem.h"
 #include "helper.h"
@@ -67,6 +68,11 @@ Capture::Capture(QWidget *parent)
     m_imgTransItem->setZValue(m_garyItem->zValue() + 3);                                     // 确保遮盖层位于背景图项上方: 标准 z = m_bakgPixItem->zValue() + 1; 这里 -1 代替，因为是 -2 开始
     m_imgTransItem->setFlag(QGraphicsItem::ItemIsSelectable, false);   // 禁用选择功能（可选）
     m_imgTransItem->setVisible(false);
+
+    // 检查系统平台和主题，并设置亮色背景
+#if defined(Q_OS_LINUX)
+    isDarkThemeChangeQss();
+#endif
 
     // m_view->setMouseTracking(m_actType == ActionType::AT_picking_detection_windows_rect);
 }
@@ -799,6 +805,30 @@ void Capture::imageQuickSave()
     const bool ok = imageSave(path);
     if (CJ_GET("output.quick_save.show_notification").get<bool>())
         COMM.sigShowSystemMessagebox(ok ? tr("Success") : tr("Failed"), tr("Image save to %1").arg(path));
+}
+
+void Capture::isDarkThemeChangeQss()
+{
+    if (XLINUX_DISTRO == "deepin_uos") {  // light-#f8f8f8  dark-#252525
+        QPalette pal = qApp->palette();
+        QColor bgColor = pal.color(QPalette::Window);
+//        qDebug() << "bgColor.lightness():" << bgColor.lightness();
+
+        if (bgColor.lightness() < 128)  // lightness 值小于 128 表示暗色
+            setStyleSheet("background-color: #f8f8f8");
+
+    } else if (XLINUX_DISTRO == "debian") {
+        QProcess process;
+        process.start("gsettings", QStringList() << "get" << "org.gnome.desktop.interface" << "color-scheme");
+        process.waitForFinished();
+        QString output = process.readAllStandardOutput().trimmed();
+
+        if (output == "'prefer-dark'")  // 如果输出为 "prefer-dark"，表示启用暗色主题
+            setStyleSheet("background-color: #f8f8f8");
+
+    } else {
+        setStyleSheet("background-color: #f8f8f8");
+    }
 }
 
 

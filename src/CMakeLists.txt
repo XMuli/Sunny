@@ -179,12 +179,15 @@ if(UNIX)  # using apt install qt5-devtools*
     if (LSB_ID MATCHES "Deepin" OR LSB_ID MATCHES "UOS")
         set(lupdate_path "/usr/lib/qt5/bin/lupdate")
         set(lrelease_path "/usr/lib/qt5/bin/lrelease")
-        set(linux_deepin_uos true)
+        set(linux_distro "deepin_uos")
         message("This is a Deepin or UOS system.")
+    elseif(LSB_ID MATCHES "Debian" OR LSB_ID MATCHES "Debian")
+        set(linux_distro "debian")
+        message("This is a Debian system.")
     else()
         set(lupdate_path "lupdate")
         set(lrelease_path "lrelease")
-        set(linux_deepin_uos false)
+        set(linux_distro "other")
         message("This is other linux system.")
     endif()
 
@@ -309,7 +312,7 @@ include_directories("${CMAKE_SOURCE_DIR}/tripartite/QHotkey/QHotkey"
 target_compile_definitions(${project_name} PRIVATE XPROJECT_NAME="${project_name}")
 target_compile_definitions(${project_name} PRIVATE XPROJECT_VERSION="${project_version}")
 target_compile_definitions(${project_name} PRIVATE XARCH_BIT="${arch_bit}")
-target_compile_definitions(${project_name} PRIVATE XLINUX_DEEPIN_UOS="${linux_deepin_uos}")
+target_compile_definitions(${project_name} PRIVATE XLINUX_DISTRO="${linux_distro}")
 target_compile_definitions(${project_name} PRIVATE XCOMPILER="${CMAKE_HOST_SYSTEM_PROCESSOR}")  # i386/i686/x86_64/unknown  Win: AMD64
 target_compile_definitions(${project_name} PRIVATE XCOMPILER_ID="${CMAKE_CXX_COMPILER_ID}")     # Clang/GCC/MSVC or GNU
 target_compile_definitions(${project_name} PRIVATE UNICODE _UNICODE)

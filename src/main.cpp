@@ -33,7 +33,7 @@ int main(int argc, char* argv[])
 #endif
 
 #if defined (Q_OS_LINUX)
-    if (XLINUX_DEEPIN_UOS)
+    if (XLINUX_DISTRO == "deepin_uos")
         a.setStyle(QStyleFactory::create("Fusion"));
     CJ.initPrepare();
 #endif

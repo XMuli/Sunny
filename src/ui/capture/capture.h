@@ -79,6 +79,9 @@ private:
     QPixmap finishPixmap();
     void imageQuickSave();
 
+    void isDarkThemeChangeQss();
+
+
 protected:
     void resizeEvent(QResizeEvent *e) override;
     void keyReleaseEvent(QKeyEvent *e) override;

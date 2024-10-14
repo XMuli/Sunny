@@ -111,6 +111,7 @@ void ToolBar::initUI()
     ui_bottom_bar->grp_point->setProperty("type", int(PaintType::PT_point));       // 特殊？;点不应该对应 PT_point，而是 PT_pencil ？
 
     ui_top_bar->tbScrollCapture->setDisabled(true);
+    ui_top_bar->tbScrollCapture->hide();
     // ui_top_bar->tbTranslate->hide();
 
 // #if defined(Q_OS_WIN)

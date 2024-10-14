@@ -635,8 +635,8 @@ void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
     std::string key = CJ_GET_STR("recognition.image_translate.youdao_cloud.key");
 
     // 使用默认的密码
-    if (id.empty()) id = "";
-    if (key.empty()) key = "";
+    // if (id.empty()) id = "";
+    // if (key.empty()) key = "";
 
     QString APP_KEY = CJ.decryptString(id);
     QString APP_SECRET = CJ.decryptString(key);

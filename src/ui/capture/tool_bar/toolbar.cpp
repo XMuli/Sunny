@@ -1,4 +1,5 @@
 ﻿#include "toolbar.h"
+#include "ui/capture/tool_bar/ui_bottombar.h"
 #include "ui_toolbar.h"
 #include "ui_topbar.h"
 #include "ui_bottombar.h"
@@ -500,6 +501,38 @@ void ToolBar::leaveEvent(QEvent *e)
 void ToolBar::setDa(const BottomBarOtherData &newDa)
 {
     m_da = newDa;
+}
+
+void ToolBar::setPenWidthPoint(int id)
+{
+    auto& w = ui_bottom_bar->grp_point;
+    qDebug() << "w:" << w << "id:" << id; // << w->children();
+
+    // QString name = "";
+    // ui_bottom_bar->tb_point_small->setChecked(false);
+    // ui_bottom_bar->tb_point_medium->setChecked(false);
+    // ui_bottom_bar->tb_point_large->setChecked(false);
+
+    // if (id == 0) ui_bottom_bar->tb_point_small->setChecked(true); //name = "tb_point_small";
+    // else if (id == 1) ui_bottom_bar->tb_point_medium->setChecked(true); //name = "tb_point_medium";
+    // else if (id == 2) ui_bottom_bar->tb_point_large->setChecked(true); //name = "tb_point_large";
+
+    // ui_bottom_bar->tb_point_medium->setChecked(true);
+
+    // const int idt = deteBottomBtnChecked(PaintType::PT_point);
+    // emit sigBottomBar(BottomBarData(PaintType::PT_point, id, true, ui_bottom_bar->grp_point, nullptr)); // 实际只有 id 被使用到了
+
+
+    // ui_bottom_bar->grp_point->update();
+    // emit w->idToggled(id, true);
+    // update();
+    // XToolButton* btn = w->findChild<XToolButton*>(name);
+    // if (btn) {
+    //     qDebug() << "btn:" << btn;
+    //     btn->setChecked(true);
+    //     w->update();
+    //     update();
+    // }
 }
 
 BottomBarOtherData ToolBar::da() const

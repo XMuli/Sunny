@@ -225,6 +225,19 @@ void Capture::onWheelEvent(QWheelEvent *e)
             width += stepY;
             width = qBound<int>(min, width, max);
             m_paintNode.pen.setWidthF(width);
+
+            static int id = -1;
+            if (width <= 4) {
+                id = 0;
+            } else if (4 < width && width <= 10) {
+                id = 1;
+            } else if (10 < width) {
+                id = 2;
+            }
+
+            // qDebug() << "@@-->" << id;
+            m_bar->setPenWidthPoint(id);
+            // emit m_bar->sigBottomBar(BottomBarData(PaintType::PT_point, id, true, nullptr, nullptr)); // 实际只有 id 被使用到了
         }
 
         updateLastShapeItem();

@@ -83,6 +83,7 @@ public:
     BottomBarOtherData da() const;
 
     void setDa(const BottomBarOtherData &newDa);
+    void setPenWidthPoint(int id = -1);            // 仅供外部，滑轮滚动，其点所在位置也更随改变
 
 private:
     void initUI();

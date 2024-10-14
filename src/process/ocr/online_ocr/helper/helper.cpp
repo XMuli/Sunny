@@ -1,4 +1,5 @@
 ﻿#include "helper.h"
+#include <map>
 #include <QDebug>
 #include <QDir>
 #include <QStandardPaths>
@@ -301,4 +302,28 @@ QString getCacheFolder(const ImgCacheDir type)
 
         return dir;
     }
+}
+
+QFont adjustFontSizeToFitRect(QPainter &pa, const QString &text, const QRect &rt, int maxFontSize)
+{
+    QFont font = pa.font();
+    int fontSize = 1;
+
+    while (fontSize < maxFontSize) {
+        font.setPointSize(fontSize);
+        pa.setFont(font);
+
+        QFontMetrics fm(font);
+        QRect textRect = fm.boundingRect(rt, Qt::AlignCenter, text);
+        const int margin = 0;
+
+        if (textRect.width() >= rt.width() - margin || textRect.height() >= rt.height() - margin) {
+            // qDebug() << "textRect:" << textRect << fontSize << font;
+            break;
+        }
+
+        fontSize++;
+    }
+
+    return font;
 }

@@ -260,7 +260,7 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
             painterB.setBrush(Qt::white); // No filling for rectangle
 
             QString ret;
-            static const int range = 5; // CJ_GET("advanced.customize_ui_parameters.ocr_bottom_align_rang").get<int>();
+            const int range = CJ_GET("recognition.extract_text.baseline_range").get<int>();
             int lastBottom = -1;
 
             for (const auto& it : j["Response"]["ImageRecord"]["Value"]) {
@@ -277,6 +277,7 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
 
                 // Draw green rectangle on image A
                 QRect rect(left, top, right - left, bottom - top);
+                // qDebug() << "rect:" << rect;
 
                 painterA.drawRect(rect);
 
@@ -286,6 +287,10 @@ void NetTencent::onReqTencentTmt(QNetworkReply *reply)
                 painterB.drawRect(rect);
                 painterB.setPen(QPen(Qt::black, 2));
                 painterB.setBrush(Qt::NoBrush);
+
+                // 调整字体大小以适应矩形
+                QFont adjustedFont = adjustFontSizeToFitRect(painterB, textTarget, rect);
+                painterB.setFont(adjustedFont);
                 painterB.drawText(rect, Qt::AlignCenter, textTarget);
 
                 // Handling text arrangement (ret for debugging/logging purposes)
@@ -629,9 +634,9 @@ void NetTencent::reqYoudaoCloudPixTrans(const QString &path)
     std::string id = CJ_GET_STR("recognition.image_translate.youdao_cloud.id");
     std::string key = CJ_GET_STR("recognition.image_translate.youdao_cloud.key");
 
-    // // 使用默认的密码
-    // if (id.empty()) id = "";
-    // if (key.empty()) key = "";
+    // 使用默认的密码
+    if (id.empty()) id = "";
+    if (key.empty()) key = "";
 
     QString APP_KEY = CJ.decryptString(id);
     QString APP_SECRET = CJ.decryptString(key);

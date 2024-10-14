@@ -20,13 +20,14 @@ VersionUpdater::VersionUpdater(const QString &localVersion, QObject *parent)
     connect(m_manager, &QNetworkAccessManager::finished, this, &VersionUpdater::onFinished);
 }
 
-void VersionUpdater::checkForUpdate()
+void VersionUpdater::checkForUpdate(const bool noUpdateNotShow)
 {
     // QUrl url("https://api.github.com/repos/XMuli/SunnyPages/releases/latest");
     QUrl url("https://api.github.com/repos/XMuli/SunnyPages/releases");  // 带有 prerelease
 
     QNetworkRequest request(url);
     request.setAttribute(QNetworkRequest::User, int(RESP_TYPE::RT_check_update));
+    request.setAttribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1), noUpdateNotShow);
     m_manager->get(request);
 
     QDateTime currentTime = QDateTime::currentDateTime();
@@ -172,7 +173,7 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
             break;
         }
     #elif defined(Q_OS_LINUX)
-        if (name.contains("deb")) {
+        if (name.contains("deb") || name.contains("AppImage")) {
             url = QString::fromStdString(it["browser_download_url"].get<std::string>());
             break;
         }
@@ -185,6 +186,7 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
     qDebug().noquote() << "------------->" << latestVersion << name << size << "url:" << url;
 
     if (QVersionNumber::fromString(m_localVersion) < QVersionNumber::fromString(latestVersion)) {
+
         emit COMM.sigShowSystemMessagebox(tr("Update Available"), tr("A new version %1 is available.").arg(latestVersion), 10 * 1000);
         // QDesktopServices::openUrl(url);  // 使用默认浏览器打开网址
         // const auto& ret = QMessageBox::information(nullptr, tr("Update Available"), tr("A new version %1 is available. Do you want to download it?\ndownload link: %2").arg(latestVersion, url), QMessageBox::Ok | QMessageBox::Cancel);
@@ -200,7 +202,10 @@ void VersionUpdater::dealCheckForUpdate(QNetworkReply *reply)
             // }
         // }
     } else {
-        emit COMM.sigShowSystemMessagebox(tr("No Update"), tr("You are already on the latest version."), 10 * 1000);
+
+        bool noUpdateNotShow = reply->request().attribute(static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1)).toBool();
+        if (!noUpdateNotShow)
+            emit COMM.sigShowSystemMessagebox(tr("No Update"), tr("You are already on the latest version."), 10 * 1000);
     }
 }
 

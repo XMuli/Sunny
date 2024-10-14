@@ -1,10 +1,15 @@
 ﻿#ifndef HELPER_H
 #define HELPER_H
 
-#include <map>
+
 #include <vector>
 #include <QObject>
 #include <QVector>
+#include <QFont>
+#include <QFontMetrics>
+#include <QPainter>
+#include <QString>
+#include <QRect>
 
 enum class BaiduOcrChannel
 {
@@ -46,6 +51,8 @@ std::vector<std::pair<QString, QString> > transListTenent(const bool source);
 std::vector<std::pair<QString, QString> > transListBaidu(const bool source);
 std::vector<std::pair<QString, QString> > transListYoudao(const bool source);
 QString findKeyByValue(const std::vector<std::pair<QString, QString>> vec, const QString &value);
+
+QFont adjustFontSizeToFitRect(QPainter& pa, const QString& text, const QRect& rt, int maxFontSize = 100);
 
 
 #endif // HELPER_H

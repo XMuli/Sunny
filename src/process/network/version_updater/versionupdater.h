@@ -39,7 +39,7 @@ public:
 
 public:
     bool userAllowCheckUpdate();
-    void checkForUpdate();
+    void checkForUpdate(const bool lastUpdateNotShow);
     void downLatestVersion(QString url);
     void testUrlConnectivity(const QStringList &urls);
     void setProxy(ProxyType proxyType, const QString &host = QString(), int port = 0);

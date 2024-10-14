@@ -987,7 +987,7 @@ void SettingUI::onCheckUpdateReleased()
 {
     // 尝试验证和下载网络
     CJ_SET("update.last_check_time", QDateTime::currentDateTime().toString("yyyy/MM/dd hh:mm:ss:zzz").toStdString());
-    COMM.verUpdate()->checkForUpdate();
+    COMM.verUpdate()->checkForUpdate(false);
 }
 
 void SettingUI::onLicensesRelease()

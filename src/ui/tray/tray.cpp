@@ -133,7 +133,7 @@ void Tray::initUI()
         const bool b = COMM.verUpdate()->userAllowCheckUpdate();
         qDebug() << "[userAllowCheckUpdate]: " <<  (b ? "true" : "false");
         if (b) {
-            COMM.verUpdate()->checkForUpdate();
+            COMM.verUpdate()->checkForUpdate(true);
         }
     });
 

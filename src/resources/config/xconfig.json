@@ -31,7 +31,7 @@
     "recognition": {
         "extract_text": {
             "use_engine": "baidu_cloud",
-            "baseline_range": "5",
+            "baseline_range": 5,
             "account": {
                 "tencent_cloud": {
                     "id": "",

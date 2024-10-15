@@ -177,6 +177,13 @@ void SettingUI::initSubInterfaceUI()
     w->cb_uppercase_hex->setChecked(CJ_GET("interface.magnifier.uppercase_hex").get<bool>());
     w->cb_show_usage_tips->setChecked(CJ_GET("interface.magnifier.show_usage_tips").get<bool>());
 
+    // auto_detect_windows
+    QButtonGroup *group = new QButtonGroup(w->gb_auto_detect_win);   // 将按钮添加到按钮组并设置 ID,互斥
+    group->addButton(w->rb_classical, 0);
+    group->addButton(w->tb_depth, 1);
+    group->addButton(w->tb_disable, 2);
+    group->button(CJ_GET("interface.auto_detect_windows.algorithm").get<int>())->setChecked(true);
+
     connect(w->cbb_tray_icon, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onTrayIconCurrentIndexChanged);
     connect(w->horColorPicker, &ColorPicker::sigPickedColor, this, &SettingUI::onThemeColorChanged);
 
@@ -190,6 +197,8 @@ void SettingUI::initSubInterfaceUI()
     connect(w->cb_no_sharp, &QCheckBox::toggled, this, &SettingUI::onNoSharp);
     connect(w->cb_uppercase_hex, &QCheckBox::toggled, this, &SettingUI::onUppercaseHex);
     connect(w->cb_show_usage_tips, &QCheckBox::toggled, this, &SettingUI::onShowUsageTips);
+
+    connect(group, QOverload<int>::of(&QButtonGroup::buttonClicked), this, &SettingUI::onAutoDetectWindows);
 }
 
 void SettingUI::initSubimageRecognitionUI()
@@ -652,6 +661,12 @@ void SettingUI::onShowUsageTips(bool checked)
     CJ_SET("interface.magnifier.show_usage_tips", checked);
 }
 
+void SettingUI::onAutoDetectWindows(int id)
+{
+    qDebug() << "Button with ID" << id << "was clicked";
+    CJ_SET("interface.auto_detect_windows.algorithm", id);
+}
+
 void SettingUI::onCbExtractTextCurrentIndexChanged(int index)
 {
     qDebug() << "index:" << index;
@@ -1088,5 +1103,11 @@ void SettingUI::onCbbImgTransSourceYoudao(int index)
 void SettingUI::onCbbImgTransTargetYoudao(int index)
 {
     CJ_SET("recognition.image_translate.youdao_cloud.target_language", ui_sub_image_translate->cbb_target_youdao->currentData().toString().toStdString());
+}
+
+
+void SettingUI::on_groupBox_2_clicked()
+{
+
 }
 

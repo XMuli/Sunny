@@ -86,6 +86,9 @@ Capture::~Capture()
 
 void Capture::startEnumWindowsRect()
 {
+    const int algorithm = CJ_GET("interface.auto_detect_windows.algorithm").get<int>();
+    if (algorithm == 2) return;
+
     // 获取截图主窗口的自身 hwnd
     CrossHwnd osHwnd;
     QElapsedTimer timer;
@@ -96,8 +99,8 @@ void Capture::startEnumWindowsRect()
     osHwnd.ntHWnd = hWnd;
 
     // 获取主窗口句柄
-    // enumWindowsRect(m_rectNodes, osHwnd); // 传统枚举窗口遍历
-    uiaTree(m_rectNodes, osHwnd);            // uia 遍历
+    if (algorithm == 0) enumWindowsRect(m_rectNodes, osHwnd); // 传统枚举窗口遍历;
+    else if (algorithm == 1) uiaTree(m_rectNodes, osHwnd);            // uia 遍历;
 
 #elif defined(Q_OS_LINUX)
     enumWindowsRect(m_rectNodes, osHwnd); // 传统枚举窗口遍历

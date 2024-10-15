@@ -26,6 +26,9 @@
             "no_sharp": false,
             "uppercase_hex": false,
             "show_usage_tips": true
+        },
+        "auto_detect_windows": {
+            "algorithm": 0
         }
     },
     "recognition": {

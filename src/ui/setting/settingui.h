@@ -48,6 +48,8 @@ private slots:
     void onUppercaseHex(bool checked);
     void onShowUsageTips(bool checked);
 
+    void onAutoDetectWindows(int id);
+
     // sub_image_recognition.ui: sub_extract_text.ui + sub_image_translate.ui
     void onCbExtractTextCurrentIndexChanged(int index);
     void onCbImgTransCurrentIndexChanged(int index);
@@ -96,6 +98,8 @@ private slots:
     void onLicensesRelease();
     // tabWidget
     void on_tabWidget_currentChanged(int index);
+
+    void on_groupBox_2_clicked();
 
 private:
     void initUI();

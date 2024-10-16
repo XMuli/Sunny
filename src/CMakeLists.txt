@@ -12,13 +12,15 @@ set(project_version_path 0)
 set(project_version ${project_version_major}.${project_version_minor}.${project_version_path})
 project(${project_name} VERSION ${project_version} LANGUAGES CXX)
 
-add_definitions(-DXBUILD_TIME="2024.10.15")
+add_definitions(-DXBUILD_TIME="2024.10.16")
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_definitions(NO_SEND_USER_DATA)             # 便于调试，打印更多的信息，包含文件名，行数函数名 等信息到日志里面
+
 
 set(qt_moduls Widgets Xml Svg Network)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
 set(qt_version_moduls)
@@ -41,6 +43,8 @@ set(basics_files
     basics/xapphelper.cpp
     basics/systeminfo.h
     basics/systeminfo.cpp
+    basics/xlog/xlog.h
+    basics/xlog/xlog.cpp
 
     process/network/version_updater/versionupdater.h
     process/network/version_updater/versionupdater.cpp
@@ -90,8 +94,8 @@ set(xwidgets_files
 set(tripartite_files
     ../tripartite/include/qt_aes/qaesencryption.h
     ../tripartite/include/qt_aes/qaesencryption.cpp
-    # ../tripartite/include/easyloggingpp/easylogging++.h
-    # ../tripartite/include/easyloggingpp/easylogging++.cc
+    ../tripartite/include/easyloggingpp/easylogging++.h
+    ../tripartite/include/easyloggingpp/easylogging++.cc
 )
 
 set(src_files
@@ -305,6 +309,7 @@ include_directories("${CMAKE_CURRENT_SOURCE_DIR}/xwidgets/include")
 include_directories("${CMAKE_SOURCE_DIR}/tripartite/QHotkey/QHotkey"
                     "${CMAKE_SOURCE_DIR}/tripartite/include/json"
                     "${CMAKE_SOURCE_DIR}/tripartite/include/qt_aes"
+                    "${CMAKE_SOURCE_DIR}/tripartite/include/easyloggingpp"
                     "${CMAKE_SOURCE_DIR}/tripartite/include/toojpeg"
                     "${CMAKE_SOURCE_DIR}/tripartite/include/stackblur")
 
@@ -316,6 +321,11 @@ target_compile_definitions(${project_name} PRIVATE XLINUX_DISTRO="${linux_distro
 target_compile_definitions(${project_name} PRIVATE XCOMPILER="${CMAKE_HOST_SYSTEM_PROCESSOR}")  # i386/i686/x86_64/unknown  Win: AMD64
 target_compile_definitions(${project_name} PRIVATE XCOMPILER_ID="${CMAKE_CXX_COMPILER_ID}")     # Clang/GCC/MSVC or GNU
 target_compile_definitions(${project_name} PRIVATE UNICODE _UNICODE)
+
+target_compile_definitions(${project_name} PRIVATE ELPP_QT_LOGGING ELPP_UNICODE)  # ELPP_QT_LOGGING 是 easylogging++ 输出 qt 的宏, ELPP_UNICODE 使用宽字符
+# add_compile_definitions(LOG_MORE_INFO_DEVELOP)         # 便于调试，打印更多的信息，包含文件名，行数函数名 等信息到日志里面
+# add_compile_definitions(QT_MESSAGELOGCONTEXT)          # Release 日志也可以输出 文件名 和 路径
+
 
 message("------------1. Qt install path, base build and generate macro------------")
 message("Qt5_DIR:" ${Qt5_DIR})

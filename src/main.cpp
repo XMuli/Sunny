@@ -20,6 +20,10 @@
 #include <QStyleFactory>
 #include "qhotkey.h"
 
+#include "xlog/xlog.h"
+#include "easylogging++.h"
+INITIALIZE_EASYLOGGINGPP    // easylogging++.h 和此宏，必须放在 main.cpp 中
+
 int main(int argc, char* argv[])
 {
     qApp->setAttribute(Qt::AA_UseHighDpiPixmaps);
@@ -30,6 +34,18 @@ int main(int argc, char* argv[])
 
 #ifdef _MSC_VER
     SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)ApplicationCrashHandler); //注冊异常捕获函数
+#endif
+
+// #ifdef QT_DEBUG
+#if 0
+    // qInstallMessageHandler(customQtMessageHandler);
+    // qSetMessagePattern("[%{type}] [%{file} %{line}] %{message} ");
+    qSetMessagePattern("[%{type} %{line}] %{message} ");
+#else
+    // QtCrator 左侧 Project-Run-Run in Terminal 选项勾选即可，即可 F5 终端调试出现
+    START_EASYLOGGINGPP(argc, argv);
+    qInstallMessageHandler(easylogingppMessageHandler);
+    setEasyloggingppConfig();
 #endif
 
 #if defined (Q_OS_LINUX)
@@ -51,3 +67,4 @@ int main(int argc, char* argv[])
     // pinUI.show();
     return a.exec();
 }
+

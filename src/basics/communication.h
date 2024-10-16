@@ -20,6 +20,7 @@ enum class HotKeyType{
     HKT_capture,                    // 正常的立刻截图，不会有任何预设
     HKT_delay_capture,              // 延迟    截图: 计时器 + HKT_capture 截图效果
     HKT_scroll_capture,             // 滚动    截图
+    HKT_image_translate_capture,    // 图片翻译
     HKT_extract_text_capture,       // OCR    截图:
     HKT_open_extract_text           // 打开 OCR 窗口
 };
@@ -71,6 +72,7 @@ private:
     QHotkey*                  m_hkCapture;
     QHotkey*                  m_hkDelayCapture;
     QHotkey*                  m_hkScrollCapture;
+    QHotkey*                  m_hkImageTranslateCapture;
     QHotkey*                  m_hkExtractTextCapture;
     QHotkey*                  m_hkOpenExtractText;
     QPointer<VersionUpdater>  m_verUpdate;

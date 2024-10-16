@@ -16,7 +16,9 @@ void Tray::capture(const HotKeyType &type)
 {
     qDebug() << "capture type:" << hotKeyTypeToString(type);
 
-    if (type == HotKeyType::HKT_capture || type == HotKeyType::HKT_extract_text_capture) {
+    if (type == HotKeyType::HKT_capture
+        || type == HotKeyType::HKT_image_translate_capture
+        || type == HotKeyType::HKT_extract_text_capture) {
         if (!m_capture) m_capture = new Capture();
 
         #ifdef Q_OS_WIN
@@ -26,20 +28,23 @@ void Tray::capture(const HotKeyType &type)
         #endif
 
         if (type == HotKeyType::HKT_capture) {
-            qDebug() << "capture() HKT_capture  1";
+            qDebug() << "capture() [HKT_capture]";
+        } else if (type == HotKeyType::HKT_image_translate_capture) {
+            qDebug() << "capture() [HKT_image_translate_capture]";
+            m_capture->setProperty("image_translate_capture", true);
         } else if (type == HotKeyType::HKT_extract_text_capture) {
             m_capture->setProperty("extract_text_capture", true);
-            qDebug() << "capture() HKT_extract_text_capture  4";
+            qDebug() << "capture() [HKT_extract_text_capture]";
         }
 
     } else if (type == HotKeyType::HKT_delay_capture) {
         // delayAndCustomFunction();
-        qDebug() << "capture() HKT_delay_capture  2";
+        qDebug() << "capture() [HKT_delay_capture]";
     } else if (type == HotKeyType::HKT_scroll_capture) {
-        qDebug() << "capture() HKT_scroll_capture  3";
+        qDebug() << "capture() [HKT_scroll_capture]";
     } else if (type == HotKeyType::HKT_open_extract_text) {
         COMM.onExtractText();
-        qDebug() << "capture() HKT_open_extract_text  5";
+        qDebug() << "capture() [HKT_open_extract_text]";
     }
 
     if (!m_capture) return;

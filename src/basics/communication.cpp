@@ -105,6 +105,7 @@ Communication::Communication(QObject *parent)
     , m_hkCapture(new QHotkey(CJ_GET_QSTR("shortcuts.capture"), true, qApp))              //The hotkey will be automatically registered
     , m_hkDelayCapture(new QHotkey(CJ_GET_QSTR("shortcuts.delay_capture"), true, qApp))
     , m_hkScrollCapture(new QHotkey(CJ_GET_QSTR("shortcuts.scroll_capture"), true, qApp))
+    , m_hkImageTranslateCapture(new QHotkey(CJ_GET_QSTR("shortcuts.image_translate_capture"), true, qApp))
     , m_hkExtractTextCapture(new QHotkey(CJ_GET_QSTR("shortcuts.extract_text_capture"), true, qApp))
     , m_hkOpenExtractText(new QHotkey(CJ_GET_QSTR("shortcuts.open_extract_text"), true, qApp))
     , m_verUpdate(new VersionUpdater(QString(XPROJECT_VERSION), this))
@@ -141,6 +142,8 @@ bool Communication::resetShortcut(const QKeySequence &keySequence, const HotKeyT
         hk = m_hkDelayCapture;
     } else if (type == HotKeyType::HKT_scroll_capture) {
         hk = m_hkScrollCapture;
+    } else if (type == HotKeyType::HKT_image_translate_capture) {
+        hk = m_hkImageTranslateCapture;
     } else if (type == HotKeyType::HKT_extract_text_capture) {
         hk = m_hkExtractTextCapture;
     } else if (type == HotKeyType::HKT_open_extract_text) {
@@ -169,6 +172,8 @@ bool Communication::shortcutStatus(const HotKeyType &type) const
         hk = m_hkDelayCapture;
     } else if (type == HotKeyType::HKT_scroll_capture) {
         hk = m_hkScrollCapture;
+    } else if (type == HotKeyType::HKT_image_translate_capture) {
+        hk = m_hkImageTranslateCapture;
     } else if (type == HotKeyType::HKT_extract_text_capture) {
         hk = m_hkExtractTextCapture;
     } else if (type == HotKeyType::HKT_open_extract_text) {
@@ -186,30 +191,36 @@ void Communication::checkAllShortcutStatus()
     qDebug() << "m_hkCapture Is segistered:" << m_hkCapture->isRegistered() << m_hkCapture->shortcut().toString()
     << "\nm_hkDelayCapture Is segistered:" << m_hkDelayCapture->isRegistered() << m_hkDelayCapture->shortcut().toString()
     << "\nm_hkScrollCapture Is segistered:" << m_hkScrollCapture->isRegistered() << m_hkScrollCapture->shortcut().toString()
+             << "\nm_hkImageTranslateCapture Is segistered:" << m_hkImageTranslateCapture->isRegistered() << m_hkImageTranslateCapture->shortcut().toString()
     << "\nm_hkExtractTextCapture Is segistered:" << m_hkExtractTextCapture->isRegistered() << m_hkExtractTextCapture->shortcut().toString()
     << "\nm_hkOpenExtractText Is segistered:" << m_hkOpenExtractText->isRegistered() << m_hkOpenExtractText->shortcut().toString();
 
     QString text = "";
-// 定义一个宏来封装 QHotkey 状态检查和调试输出
-#define CHECK_HOTKEY_STATUS(hotkeyPtr) \
-    const bool b##hotkeyPtr = (hotkeyPtr)->isRegistered(); \
-        const QString str##hotkeyPtr = (hotkeyPtr)->shortcut().toString(); \
-        qDebug() << #hotkeyPtr << "Is registered:" << b##hotkeyPtr << str##hotkeyPtr;
 
 #define CREAT_MSG(hotkeyPtr) \
     if (!b##hotkeyPtr) text += tr("Failed to register shortcut: %1\n").arg(str##hotkeyPtr);
 
+// 定义一个宏来封装 QHotkey 状态检查和调试输出
+#define CHECK_HOTKEY_STATUS(hotkeyPtr) \
+    const bool b##hotkeyPtr = (hotkeyPtr)->isRegistered(); \
+    const QString str##hotkeyPtr = (hotkeyPtr)->shortcut().toString(); \
+    qDebug() << #hotkeyPtr << "Is registered:" << b##hotkeyPtr << str##hotkeyPtr; \
+    if (!str##hotkeyPtr.isEmpty()) \
+        CREAT_MSG(hotkeyPtr)
+
     CHECK_HOTKEY_STATUS(m_hkCapture)
     CHECK_HOTKEY_STATUS(m_hkDelayCapture)
     CHECK_HOTKEY_STATUS(m_hkScrollCapture)
+    CHECK_HOTKEY_STATUS(m_hkImageTranslateCapture)
     CHECK_HOTKEY_STATUS(m_hkExtractTextCapture)
     CHECK_HOTKEY_STATUS(m_hkOpenExtractText)
 
-    CREAT_MSG(m_hkCapture)
-    CREAT_MSG(m_hkDelayCapture)
-    CREAT_MSG(m_hkScrollCapture)
-    CREAT_MSG(m_hkExtractTextCapture)
-    CREAT_MSG(m_hkOpenExtractText)
+    // CREAT_MSG(m_hkCapture)
+    // CREAT_MSG(m_hkDelayCapture)
+    // CREAT_MSG(m_hkScrollCapture)
+    // CREAT_MSG(m_hkImageTranslateCapture)
+    // CREAT_MSG(m_hkExtractTextCapture)
+    // CREAT_MSG(m_hkOpenExtractText)
     if (!text.isEmpty()) emit sigShowSystemMessagebox(tr("ERROR"), text);
 }
 
@@ -226,6 +237,7 @@ void Communication::init()
     connect(m_hkCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_capture); });
     connect(m_hkDelayCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_delay_capture); });
     connect(m_hkScrollCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_scroll_capture); });
+    connect(m_hkImageTranslateCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_image_translate_capture); });
     connect(m_hkExtractTextCapture, &QHotkey::activated, this, [](){ TRAY.capture(HotKeyType::HKT_extract_text_capture); });
     connect(m_hkOpenExtractText, &QHotkey::activated, this, &Communication::onExtractText);
 }

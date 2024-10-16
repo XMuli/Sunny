@@ -504,7 +504,10 @@ void Capture::dealMouseRelease(QMouseEvent *e)
         m_pickRt = m_paintNode.node.pickedRect;
         m_actType = ActionType::AT_wait;
 
-        if (property("extract_text_capture").toBool()) {
+        if (property("image_translate_capture").toBool()) {
+            onImgTrans();
+            setProperty("image_translate_capture", false);
+        } else if (property("extract_text_capture").toBool()) {
             onExtractText();
             setProperty("extract_text_capture", false);
         }

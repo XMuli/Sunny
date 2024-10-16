@@ -257,6 +257,7 @@ void SettingUI::initSubShotrcutUI()
     const auto& capture = CJ_GET_QSTR("shortcuts.capture");
     const auto& delay_capture = CJ_GET_QSTR("shortcuts.delay_capture");
     const auto& scroll_capture = CJ_GET_QSTR("shortcuts.scroll_capture");
+    const auto& image_translate_capture = CJ_GET_QSTR("shortcuts.image_translate_capture");
     const auto& extract_text_capture = CJ_GET_QSTR("shortcuts.extract_text_capture");
     const auto& open_extract_text = CJ_GET_QSTR("shortcuts.open_extract_text");
 
@@ -264,12 +265,14 @@ void SettingUI::initSubShotrcutUI()
     w->hte_cpature->setText(capture);
     w->hte_delay_capture->setText(delay_capture);
     w->hte_scroll_capture->setText(scroll_capture);
+    w->hte_image_i18n_capture->setText(image_translate_capture);
     w->hte_extract_text_capture->setText(extract_text_capture);
     w->hte_open_extract_text->setText(open_extract_text);
 
     setHotkeyIconStatus(w->lab_cpature, HotKeyType::HKT_capture);
     setHotkeyIconStatus(w->lab_delay_capture, HotKeyType::HKT_delay_capture);
     setHotkeyIconStatus(w->lab_scroll_capture, HotKeyType::HKT_scroll_capture);
+    setHotkeyIconStatus(w->lab_image_i18n_capture, HotKeyType::HKT_image_translate_capture);
     setHotkeyIconStatus(w->lab_extract_text_capture, HotKeyType::HKT_extract_text_capture);
     setHotkeyIconStatus(w->lab_open_extract_text, HotKeyType::HKT_open_extract_text);
 
@@ -902,13 +905,17 @@ void SettingUI::onKeySeqChanged(const QKeySequence &keySequence)
         type = HotKeyType::HKT_scroll_capture;
         name = "shortcuts.scroll_capture";
         lab = ui_sub_shortcut->lab_scroll_capture;
+    } else if (keyEdit == ui_sub_shortcut->hte_image_i18n_capture) {
+        type = HotKeyType::HKT_image_translate_capture;
+        name = "shortcuts.image_translate_capture";
+        lab = ui_sub_shortcut->lab_image_i18n_capture;
     } else if (keyEdit == ui_sub_shortcut->hte_extract_text_capture) {
         type = HotKeyType::HKT_extract_text_capture;
         name = "shortcuts.extract_text_capture";
         lab = ui_sub_shortcut->lab_extract_text_capture;
     } else if (keyEdit == ui_sub_shortcut->hte_open_extract_text) {
         type = HotKeyType::HKT_open_extract_text;
-        name = "hortcuts.open_extract_text";
+        name = "shortcuts.open_extract_text";
         lab = ui_sub_shortcut->lab_open_extract_text;
     } else {
         qDebug() << "keyEdit does not any know XKeySequenceEdit object!";

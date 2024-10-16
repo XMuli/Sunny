@@ -92,8 +92,9 @@
     "shortcuts": {
         "disable": false,
         "capture": "F1",
-        "delay_capture": "ScrollLock",
-        "scroll_capture": "Pause",
+        "delay_capture": "",
+        "scroll_capture": "",
+        "image_translate_capture": "Shift+F1",
         "extract_text_capture": "Alt+F1",
         "open_extract_text": "Ctrl+Shift+T"
     },

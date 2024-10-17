@@ -6,6 +6,7 @@ All other functionalities operate locally without the need for any network permi
 
 Privacy policies of API providers:
 
+- Baidu API: https://cloud.baidu.com/doc/Agreements/s/Plr0fi68q
 - YouDao API: https://fanyi.youdao.com/openapi
 - Baidu API: https://ai.baidu.com/ai-doc/REFERENCE/kk3dwjg7d
 

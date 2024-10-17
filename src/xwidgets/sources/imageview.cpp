@@ -258,7 +258,9 @@ void ImageView::analysisExtractText(NetTencent::TYPE type, const QString imgOutp
         // commandList << "--det_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_det_infer";
         // commandList << "--rec_model_dir=D:/projects/OCR/PaddleOCR-2.8.1/deploy/cpp_infer/build/Release/infer/ch_PP-OCRv4_rec_infer";
 
-        const bool& useGpu = false;
+        QFile file(qApp->applicationDirPath() + "/cudnn_cnn_infer64_8.dll");
+        const bool& useGpu = file.exists();
+
         auto& tDir = qGuiApp->applicationDirPath() + "/infer/";
         commandList << "--det_model_dir=" + tDir + "ch_PP-OCRv4_det_infer";
         commandList << "--rec_model_dir=" + tDir + "ch_PP-OCRv4_rec_infer";
@@ -268,6 +270,7 @@ void ImageView::analysisExtractText(NetTencent::TYPE type, const QString imgOutp
         // commandList << "--rec_batch_num=1";
         // commandList << "--cpu_threads=1";
 
+        qDebug() << "OCR commandList:" << commandList;
         std::vector<std::string> stringList;
         std::vector<char*> args;
 

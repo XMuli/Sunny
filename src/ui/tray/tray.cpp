@@ -17,15 +17,32 @@ void Tray::capture(const HotKeyType &type)
     qDebug() << "capture type:" << hotKeyTypeToString(type);
 
     if (type == HotKeyType::HKT_capture
+        || type == HotKeyType::HKT_delay_capture
         || type == HotKeyType::HKT_image_translate_capture
         || type == HotKeyType::HKT_extract_text_capture) {
         if (!m_capture) m_capture = new Capture();
 
-        #ifdef Q_OS_WIN
-            m_capture->show();
-        #else
-            m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
-        #endif
+
+        if (type == HotKeyType::HKT_delay_capture) {
+            qDebug() << "capture() [HKT_delay_capture]";
+            const int s = CJ_GET("shortcuts.delay_capture_time_s").get<int>();
+            QTimer::singleShot(s * 1000, this, [=]() { // 延时10秒（10000毫秒）
+                qDebug() << "capture() [HKT_delay_capture]";
+
+            #ifdef Q_OS_WIN
+                m_capture->show();
+            #else
+                m_capture->showFullScreen();  // Linux 支持虚拟多屏，Mac 仅支持一个屏幕
+            #endif
+            });
+        } else {
+
+            #ifdef Q_OS_WIN
+                m_capture->show();
+            #else
+                m_capture->showFullScreen();         // Linux supports virtual multi-screen, Mac only one screen
+            #endif
+        }
 
         if (type == HotKeyType::HKT_capture) {
             qDebug() << "capture() [HKT_capture]";
@@ -38,8 +55,8 @@ void Tray::capture(const HotKeyType &type)
         }
 
     } else if (type == HotKeyType::HKT_delay_capture) {
-        // delayAndCustomFunction();
-        qDebug() << "capture() [HKT_delay_capture]";
+
+
     } else if (type == HotKeyType::HKT_scroll_capture) {
         qDebug() << "capture() [HKT_scroll_capture]";
     } else if (type == HotKeyType::HKT_open_extract_text) {

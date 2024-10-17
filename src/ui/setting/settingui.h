@@ -60,6 +60,9 @@ private slots:
     void onImgTransTextLeID(const QString &arg1);
     void onImgTransTextLeKey(const QString &arg1);
 
+    void onExtractTextTokenToggled(bool checked);
+    void onImgTransTokenToggled(bool checked);
+
     void onCbbImgTransSourceTenent(int index);
     void onCbbImgTransTargetTenent(int index);
     void onCbbImgTransSourceBaidu(int index);
@@ -98,8 +101,6 @@ private slots:
     void onLicensesRelease();
     // tabWidget
     void on_tabWidget_currentChanged(int index);
-
-    void on_groupBox_2_clicked();
 
 private:
     void initUI();

@@ -428,8 +428,10 @@ void SettingUI::initSubExtractTextUI()
 
     w_cbb->setCurrentText(findKeyByValue(list, CJ_GET_QSTR("recognition.extract_text.use_engine")));
     onCbExtractTextCurrentIndexChanged(w_cbb->currentIndex());
+    onExtractTextTokenToggled(false);
 
     connect(w_cbb,   QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbExtractTextCurrentIndexChanged);
+    connect(w->tbToken, &QToolButton::toggled, this, &SettingUI::onExtractTextTokenToggled);
     connect(w->leID, &QLineEdit::textChanged, this, &SettingUI::onExtractTextLeID);
     connect(w->leKey, &QLineEdit::textChanged, this, &SettingUI::onExtractTextLeKey);
 }
@@ -475,11 +477,13 @@ void SettingUI::initSubImageTranslateUI()
     w_cbb->setCurrentText(findKeyByValue(imageTranslateList, CJ_GET_QSTR("recognition.image_translate.use_engine")));
 
     onCbImgTransCurrentIndexChanged(w_cbb->currentIndex());
+    onImgTransTokenToggled(false);
     // 连接信号和槽
     connect(w_cbb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbImgTransCurrentIndexChanged);
 
     connect(w->leID, &QLineEdit::textChanged, this, &SettingUI::onImgTransTextLeID);
     connect(w->leKey, &QLineEdit::textChanged, this, &SettingUI::onImgTransTextLeKey);
+    connect(w->tbToken, &QToolButton::toggled, this, &SettingUI::onImgTransTokenToggled);
     connect(w->cbb_source_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceTenent);
     connect(w->cbb_target_tenent, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransTargetTenent);
     connect(w->cbb_source_baidu, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceBaidu);
@@ -791,6 +795,16 @@ void SettingUI::onImgTransTextLeKey(const QString &arg1)
     } else if (data == "youdao_cloud") {
         CJ_SET("recognition.image_translate.youdao_cloud.key", CJ.encryptString(arg1));
     }
+}
+
+void SettingUI::onExtractTextTokenToggled(bool checked)
+{
+    ui_sub_extract_text->gbAccount->setVisible(checked);
+}
+
+void SettingUI::onImgTransTokenToggled(bool checked)
+{
+    ui_sub_image_translate->gbAccount->setVisible(checked);
 }
 
 
@@ -1111,10 +1125,3 @@ void SettingUI::onCbbImgTransTargetYoudao(int index)
 {
     CJ_SET("recognition.image_translate.youdao_cloud.target_language", ui_sub_image_translate->cbb_target_youdao->currentData().toString().toStdString());
 }
-
-
-void SettingUI::on_groupBox_2_clicked()
-{
-
-}
-

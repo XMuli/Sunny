@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>373</width>
+    <width>399</width>
     <height>180</height>
    </rect>
   </property>
@@ -54,6 +54,9 @@
       </item>
       <item>
        <widget class="QToolButton" name="tbToken">
+        <property name="toolTip">
+         <string>If it is empty, the built-in account is used by default (stability is not guaranteed); if it is not empty, the filled-in key is preferred.</string>
+        </property>
         <property name="text">
          <string/>
         </property>

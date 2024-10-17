@@ -181,11 +181,11 @@ bool isSupportPaddleOCR()
     QFileInfo fileInfoCPU(fileCPU);
     bool ret1 = fileInfoCPU.exists() && fileInfoCPU.isFile();
 
-    QString fileGPU = qGuiApp->applicationDirPath() + "/sunny_ocr_gpu.dll";
-    QFileInfo fileInfoGPU(fileGPU);
-    bool ret2 = fileInfoGPU.exists() && fileInfoGPU.isFile();
+    // QString fileGPU = qGuiApp->applicationDirPath() + "/sunny_ocr_gpu.dll";
+    // QFileInfo fileInfoGPU(fileGPU);
+    // bool ret2 = fileInfoGPU.exists() && fileInfoGPU.isFile();
 
-    return ret1 || ret2;
+    return ret1/* || ret2*/;
 #else
     return false;
 #endif

@@ -33,7 +33,7 @@
     },
     "recognition": {
         "extract_text": {
-            "use_engine": "baidu_cloud",
+            "use_engine": "tencent_cloud",
             "baseline_range": 5,
             "account": {
                 "tencent_cloud": {
@@ -47,7 +47,7 @@
             }
         },
         "image_translate": {
-            "use_engine": "tencent_cloud",
+            "use_engine": "baidu_cloud",
             "tencent_cloud": {
                 "id": "",
                 "key": "",

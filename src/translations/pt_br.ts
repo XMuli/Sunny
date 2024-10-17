@@ -1363,6 +1363,14 @@ e especifique -1 para deixar Sunny decidir por você.</translation>
         <source>Extract Text</source>
         <translation>Extrair Texto</translation>
     </message>
+    <message>
+        <source>Image translation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open OCR Window</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>VersionUpdater</name>

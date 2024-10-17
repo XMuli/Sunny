@@ -16,8 +16,8 @@ class Tray : public QObject
     Q_OBJECT
 
 public:
-    void capture(const HotKeyType& type = HotKeyType::HKT_capture);
     void setAppFont(const QString& tFont);
+    void capture(const HotKeyType& type = HotKeyType::HKT_capture);
 
 private:
     void initUI();

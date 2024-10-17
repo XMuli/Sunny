@@ -84,22 +84,29 @@ void Tray::initUI()
 {
     qApp->setStyleSheet(QString("QToolTip { background-color: %1; border: 1px solid black; }").arg(QPalette().color(QPalette::Window).name()));
     setAppFont("");
-    QAction* capture     = new QAction(this);
-    QAction* extractText = new QAction(this);
-    QAction* setting     = new QAction(this);
-    QAction* restart     = new QAction(this);
-    QAction* quit        = new QAction(this);
+    QAction* capture        = new QAction(this);
+    QAction* igmTrans       = new QAction(this);
+    QAction* extractText    = new QAction(this);
+    QAction* openOcrWindow  = new QAction(this);
+    QAction* setting        = new QAction(this);
+    QAction* restart        = new QAction(this);
+    QAction* quit           = new QAction(this);
     capture->setObjectName("actCapture");
+    igmTrans->setObjectName("actIgmTrans");
     extractText->setObjectName("actExtractText");
+    openOcrWindow->setObjectName("actOpenOcrWindow");
     setting->setObjectName("actSetting");
     restart->setObjectName("actRestart");
     quit->setObjectName("actQuit");
 
     m_trayMenu->addAction(capture);
+    m_trayMenu->addAction(igmTrans);
     m_trayMenu->addAction(extractText);
-    m_trayMenu->addAction(setting);
+    m_trayMenu->addAction(openOcrWindow);
     m_trayMenu->addSeparator();
+    m_trayMenu->addAction(setting);
     m_trayMenu->addAction(restart);
+    m_trayMenu->addSeparator();
     m_trayMenu->addAction(quit);
 
     m_trayMenu->setStyleSheet("QMenu { background-color: #f0f0f0; color: black; border: 1px solid #a0a0a0; }"
@@ -114,7 +121,9 @@ void Tray::initUI()
 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &Tray::onTrayIcon);
     connect(capture, &QAction::triggered, this, &Tray::onCapture);
-    connect(extractText, &QAction::triggered, &COMM, &Communication::onExtractText);
+    connect(igmTrans, &QAction::triggered, this, [this](){ this->capture(HotKeyType::HKT_image_translate_capture);});
+    connect(extractText, &QAction::triggered, [this](){ this->capture(HotKeyType::HKT_extract_text_capture);});
+    connect(openOcrWindow, &QAction::triggered, &COMM, &Communication::onExtractText);
     connect(setting, &QAction::triggered, this, &Tray::onSetting);
     connect(restart, &QAction::triggered, this, &Tray::onRestart);
     connect(quit, &QAction::triggered, [](){ qApp->quit(); });
@@ -242,15 +251,19 @@ void Tray::onTrayIconColorChange(QString text)
 void Tray::onLanguageChange(const QString qmName)
 {
     Q_UNUSED(qmName)
-    QAction * actCapture = findChild<QAction*>("actCapture");
-    QAction * actExtractText = findChild<QAction*>("actExtractText");
-    QAction * actSetting = findChild<QAction*>("actSetting");
-    QAction * actRestart = findChild<QAction*>("actRestart");
-    QAction * actQuit = findChild<QAction*>("actQuit");
+    QAction * actCapture       = findChild<QAction*>("actCapture");
+    QAction * actIgmTrans      = findChild<QAction*>("actIgmTrans");
+    QAction * actExtractText   = findChild<QAction*>("actExtractText");
+    QAction * actOpenOcrWindow = findChild<QAction*>("actOpenOcrWindow");
+    QAction * actSetting       = findChild<QAction*>("actSetting");
+    QAction * actRestart       = findChild<QAction*>("actRestart");
+    QAction * actQuit          = findChild<QAction*>("actQuit");
 
     m_trayIcon->setToolTip(tr("Sunny Capture %1").arg(XPROJECT_VERSION));
     if (actCapture) actCapture->setText(tr("Capture"));
+    if (actIgmTrans) actIgmTrans->setText(tr("Image translation"));
     if (actExtractText) actExtractText->setText(tr("Extract Text"));
+    if (actOpenOcrWindow) actOpenOcrWindow->setText(tr("Open OCR Window"));
     if (actSetting) actSetting->setText(tr("Setting"));
     if (actRestart) actRestart->setText(tr("Restart"));
     if (actQuit) actQuit->setText(tr("Quit"));

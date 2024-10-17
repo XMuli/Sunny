@@ -1365,6 +1365,14 @@ and specify -1 to let Sunny decide for you.</source>
         <source>Quit</source>
         <translation>退出</translation>
     </message>
+    <message>
+        <source>Image translation</source>
+        <translation>圖片翻譯</translation>
+    </message>
+    <message>
+        <source>Open OCR Window</source>
+        <translation>打開 OCR 窗口</translation>
+    </message>
 </context>
 <context>
     <name>VersionUpdater</name>

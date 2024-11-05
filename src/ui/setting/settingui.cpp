@@ -342,7 +342,6 @@ void SettingUI::initSubUpdateUI()
     connect(ui_sub_update->btnCheckUpdate, &QPushButton::released, this, &SettingUI::onCheckUpdateReleased);
 }
 
-
 void SettingUI::initSubAboutUI()
 {
     QString htmlContent = R"(
@@ -492,7 +491,6 @@ void SettingUI::initSubImageTranslateUI()
     connect(w->cbb_source_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransSourceYoudao);
     connect(w->cbb_target_youdao, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &SettingUI::onCbbImgTransTargetYoudao);
 }
-
 
 void SettingUI::updateSubOutputUI()
 {

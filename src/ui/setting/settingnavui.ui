@@ -28,12 +28,18 @@
    </property>
    <item>
     <widget class="QTreeWidget" name="treeWidget">
+     <property name="minimumSize">
+      <size>
+       <width>250</width>
+       <height>0</height>
+      </size>
+     </property>
      <property name="styleSheet">
       <string notr="true">/*---------------------------------- QTreeView, QTreeWidget -------------------------------*/
 QTreeView {
     border: none;
     show-decoration-selected: 1;
-    font-size: 15px;
+    font-size: 17px;
     color: #415058;
 }
 QTreeView::item {
@@ -48,6 +54,37 @@ QTreeView::item:selected {
     color: #4F8BFB;
     background: #E6F7FF;
     border-right: 4px solid #4F8BFB;
+}
+QTreeView::branch:has-siblings:!adjoins-item {
+    /* border-image: url(:/images/tree/vline.png); */
+    border-image: none;
+}
+QTreeView::branch::selected {
+    background: white;
+}
+QTreeView::branch:has-siblings:adjoins-item {
+    /* border-image: url(:/images/tree/branch-more.png); */
+    border-image: none;
+}
+QTreeView::branch:!has-children:!has-siblings:adjoins-item {
+    /* border-image: url(:/images/tree/branch-end.png); */
+    border-image: none;
+}
+QTreeView::branch:has-children:!has-siblings:closed,
+QTreeView::branch:closed:has-children:has-siblings {
+    border-image: none;
+    /* image: url(:/images/tree/branch-closed.svg); */
+    image: none;
+}
+QTreeView::branch:open:has-children:!has-siblings,
+QTreeView::branch:open:has-children:has-siblings  {
+    border-image: none;
+    /* image: url(:/images/tree/branch-open.svg); */
+    image: none;
+}
+QTreeView::indicator {
+    width: 20px;
+    height: 20px;
 }</string>
      </property>
      <attribute name="headerVisible">
@@ -62,8 +99,13 @@ QTreeView::item:selected {
    </item>
    <item>
     <widget class="QStackedWidget" name="stackedWidget">
-     <widget class="QWidget" name="aboutDlg"/>
+     <widget class="QWidget" name="interfaceDlg"/>
      <widget class="QWidget" name="generalDlg"/>
+     <widget class="QWidget" name="shortcutDlg"/>
+     <widget class="QWidget" name="outputDlg"/>
+     <widget class="QWidget" name="imgTransDlg"/>
+     <widget class="QWidget" name="extractTextDlg"/>
+     <widget class="QWidget" name="aboutDlg"/>
      <widget class="QWidget" name="updateDlg"/>
     </widget>
    </item>

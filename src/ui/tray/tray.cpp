@@ -234,7 +234,7 @@ void Tray::onCapture()
 
 void Tray::onSetting()
 {
-    if (!m_setting) m_setting = new SettingUI();
+    if (!m_setting) m_setting = new SettingNavUI();
     // m_setting->adjustSize();
     m_setting->show();
 }

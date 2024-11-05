@@ -266,7 +266,8 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${tripartite_files} ${xwidgets_files} ${basics_files})
+add_executable(${project_name} ${src_files} ${tripartite_files} ${xwidgets_files} ${basics_files}
+    ui/setting/settingnavui.h ui/setting/settingnavui.cpp ui/setting/settingnavui.ui)
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名

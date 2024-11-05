@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <QSystemTrayIcon>
 #include "../setting/settingui.h"
+#include "../setting/settingnavui.h"
 #include "../capture/capture.h"
 #include "../../data_analytics/dbanalytics.h"
 
@@ -51,7 +52,7 @@ protected:
 private:
     QPointer<QMenu>                  m_trayMenu;
     QPointer<QSystemTrayIcon>        m_trayIcon;
-    QPointer<SettingUI>              m_setting;
+    QPointer<SettingNavUI>              m_setting;
     QPointer<Capture>                m_capture;
     DbAnalytics                      m_dbAnalytics;
 };

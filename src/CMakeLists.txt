@@ -76,6 +76,7 @@ set(xwidgets_files
     xwidgets/include/xtextedit.h
     xwidgets/include/imageview.h
     xwidgets/include/shortcutlineedit.h
+    xwidgets/include/switchbutton.h
 
     xwidgets/sources/xtoolbutton.cpp
     xwidgets/sources/xcolorbutton.cpp
@@ -89,6 +90,7 @@ set(xwidgets_files
     xwidgets/sources/xtextedit.cpp
     xwidgets/sources/imageview.cpp
     xwidgets/sources/shortcutlineedit.cpp
+    xwidgets/sources/switchbutton.cpp
 )
 
 set(tripartite_files

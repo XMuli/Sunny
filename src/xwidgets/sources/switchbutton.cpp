@@ -49,7 +49,7 @@ void SwitchButton::drawBackGround(QPainter *painter)
 
     QColor bgColor = m_checked ? m_bgColorOn : m_bgColorOff;
     if (isEnabled()) {
-        bgColor.setAlpha(60);
+        bgColor.setAlpha(0.8 * 255);
     }
 
     painter->setBrush(bgColor);

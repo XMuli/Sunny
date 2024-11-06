@@ -157,17 +157,17 @@ void SettingNavUI::initSubGeneralUI()
     for (const auto& it : languages) ui_sub_general->cbbLanguage->addItem(it.first, it.second);
     ui_sub_general->cbbLanguage->setCurrentText(currLanguage);
     ui_sub_general->btnFont->setText(CJ_GET_QSTR("general.font"));
-    ui_sub_general->cbAutostart->setChecked(CJ_GET("general.autostart").get<bool>());
+    ui_sub_general->swbt_autostart->setChecked(CJ_GET("general.autostart").get<bool>());
     ui_sub_general->btnFont->resize(ui_sub_general->cbbLanguage->size());
 
 #if defined(Q_OS_MACOS)
-    ui_sub_general->cbAutostart->hide();
+    ui_sub_general->swbt_cbAutostart->hide();
 #endif
     // sub_general.ui
     onLanguageChanged("");
     connect(ui_sub_general->cbbLanguage, &QComboBox::currentTextChanged, this, &SettingNavUI::onLanguageChanged);
     connect(ui_sub_general->btnFont, &QPushButton::released, this, &SettingNavUI::onFontChanged);
-    connect(ui_sub_general->cbAutostart, &QCheckBox::clicked, this, &SettingNavUI::onAutostart);
+    connect(ui_sub_general->swbt_autostart, &SwitchButton::statusChanged, this, &SettingNavUI::onAutostart);
 }
 
 void SettingNavUI::initSubInterfaceUI()
@@ -257,14 +257,14 @@ void SettingNavUI::initSubOutputUI()
     const auto& manual_save_file_name_real= formatToFileName(manual_save_file_name);
     w->lab_manual_save_file_name_preview->setText(manual_save_file_name_real);
     w->lab_manual_save_file_name_preview->setToolTip(manual_save_file_name_real);
-    w->cb_remeber_last_image_extension->setChecked(manual_save_remeber_last_image_extension);
+    w->swbt_remeber_last_image_extension->setChecked(manual_save_remeber_last_image_extension);
 
     w->le_quick_save_path->setText(quick_save_path);
     const auto& quick_save_path_real= formatToFileName(quick_save_path);
     w->lab_quick_save_path_preview->setText(formatToFileName(quick_save_path_real));
     w->lab_quick_save_path_preview->setToolTip(formatToFileName(quick_save_path_real));
-    w->cb_quick_save_show_notification->setChecked(quick_save_show_notification);
-    w->gb_auto_save->setChecked(auto_save_disable);
+    w->swbt_quick_save_show_notification->setChecked(quick_save_show_notification);
+    w->swbt_gb_auto_save->setChecked(auto_save_disable);
     w->le_auto_save_path->setText(auto_save_path);
     const auto& auto_save_path_real= formatToFileName(auto_save_path);
     w->lab_auto_save_path_preview->setText(auto_save_path_real);
@@ -272,15 +272,15 @@ void SettingNavUI::initSubOutputUI()
 
     connect(w->sb_image_quality, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingNavUI::onImageQualityValueChanged);
     connect(w->le_manual_save_file_name, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditManualSaveFileName);
-    connect(w->cb_remeber_last_image_extension, &QCheckBox::toggled, this, &SettingNavUI::onRemeberLastImageExtension);
+    connect(w->swbt_remeber_last_image_extension, &SwitchButton::statusChanged, this, &SettingNavUI::onRemeberLastImageExtension);
 
     connect(w->le_quick_save_path, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditQuickSavePath);
-    connect(w->cb_quick_save_show_notification, &QCheckBox::toggled, this, &SettingNavUI::onQuickSaveShowNotification);
+    connect(w->swbt_quick_save_show_notification, &SwitchButton::statusChanged, this, &SettingNavUI::onQuickSaveShowNotification);
     connect(w->tb_quick_save_open_folder, &QToolButton::released, this, &SettingNavUI::onQuickSaveOpenFolder);
     connect(w->tb_quick_save_change_folder, &QToolButton::released, this, &SettingNavUI::onQuickSaveChangeFolder);
 
     connect(w->le_auto_save_path, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditAutoSavePath);
-    connect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingNavUI::onAutoSaveSetDiasble);
+    connect(w->swbt_gb_auto_save, &SwitchButton::statusChanged, this, &SettingNavUI::onAutoSaveSetDiasble);
     connect(w->tb_auto_save_open_folder, &QToolButton::released, this, &SettingNavUI::onAutoSaveOpenFolder);
     connect(w->tb_auto_save_change_folder, &QToolButton::released, this, &SettingNavUI::onAutoSaveChangeFolder);
 }
@@ -413,8 +413,8 @@ void SettingNavUI::initSubAboutUI()
     <p>0xHugoC</p>
 )";
 
-    QTextEdit *textBrowser = ui_sub_about->textBrowser;
-    textBrowser->insertHtml(htmlContent);
+    // QTextEdit *textBrowser = ui_sub_about->textBrowser;
+    // textBrowser->insertHtml(htmlContent);
 
     connect(ui_sub_about->btnLicenses, &QPushButton::released, this, &SettingNavUI::onLicensesRelease);
     connect(COMM.verUpdate(), &VersionUpdater::sigDownloadProgress, this, &SettingNavUI::onDownloadProgress);
@@ -531,15 +531,15 @@ void SettingNavUI::updateSubOutputUI()
     auto& w = ui_sub_output;
     disconnect(w->sb_image_quality, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingNavUI::onImageQualityValueChanged);
     disconnect(w->le_manual_save_file_name, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditManualSaveFileName);
-    disconnect(w->cb_remeber_last_image_extension, &QCheckBox::toggled, this, &SettingNavUI::onRemeberLastImageExtension);
+    disconnect(w->swbt_remeber_last_image_extension, &SwitchButton::statusChanged, this, &SettingNavUI::onRemeberLastImageExtension);
 
     disconnect(w->le_quick_save_path, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditQuickSavePath);
-    disconnect(w->cb_quick_save_show_notification, &QCheckBox::toggled, this, &SettingNavUI::onQuickSaveShowNotification);
+    disconnect(w->swbt_quick_save_show_notification, &SwitchButton::statusChanged, this, &SettingNavUI::onQuickSaveShowNotification);
     disconnect(w->tb_quick_save_open_folder, &QToolButton::released, this, &SettingNavUI::onQuickSaveOpenFolder);
     disconnect(w->tb_quick_save_change_folder, &QToolButton::released, this, &SettingNavUI::onQuickSaveChangeFolder);
 
     disconnect(w->le_auto_save_path, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditAutoSavePath);
-    disconnect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingNavUI::onAutoSaveSetDiasble);
+    // disconnect(w->gb_auto_save, &QGroupBox::toggled, this, &SettingNavUI::onAutoSaveSetDiasble);
     disconnect(w->tb_auto_save_open_folder, &QToolButton::released, this, &SettingNavUI::onAutoSaveOpenFolder);
     disconnect(w->tb_auto_save_change_folder, &QToolButton::released, this, &SettingNavUI::onAutoSaveChangeFolder);
 
@@ -588,7 +588,8 @@ void SettingNavUI::onLanguageChanged(const QString &arg1)
     ui_sub_general->btnFont->setText(CJ_GET_QSTR("general.font")); // fix: 切换语言后会被刷新掉
     ui_sub_about->labProject->setText(QString("%1").arg(QString(XPROJECT_NAME).toUpper()));
     ui_sub_about->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
-    ui_sub_about->labVersion->setText(tr("Version %1 (%2) - %3 %4").arg(XPROJECT_VERSION).arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
+    ui_sub_about->labVersion->setText(tr("%1").arg(XPROJECT_VERSION)); //  (%2) - %3 %4 .arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
+    ui_sub_about->lab_buildtime->setText(tr("%1").arg(XBUILD_TIME));
     // updateI18nAllQCombobox();
     setWindowTitle(tr("%1 Setting").arg(XPROJECT_NAME));
 
@@ -905,6 +906,13 @@ void SettingNavUI::onLineEditAutoSavePath(const QString &arg1)
 
 void SettingNavUI::onAutoSaveSetDiasble(bool arg1)
 {
+    auto& w = ui_sub_output;
+    w->label_10->setDisabled(!arg1);
+    w->le_auto_save_path->setDisabled(!arg1);
+    w->label_13->setDisabled(!arg1);
+    w->label_15->setDisabled(!arg1);
+    w->tb_auto_save_open_folder->setDisabled(!arg1);
+    w->tb_auto_save_change_folder->setDisabled(!arg1);
     CJ_SET("output.auto_save.enable", arg1);
 }
 
@@ -1096,3 +1104,5 @@ void SettingNavUI::onCbbImgTransTargetYoudao(int index)
 {
     CJ_SET("recognition.image_translate.youdao_cloud.target_language", ui_sub_image_translate->cbb_target_youdao->currentData().toString().toStdString());
 }
+
+

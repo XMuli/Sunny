@@ -7,12 +7,12 @@ cmake_minimum_required(VERSION 3.5)
 
 set(project_name Sunny)
 set(project_version_major 2)
-set(project_version_minor 3)
+set(project_version_minor 4)
 set(project_version_path 0)
 set(project_version ${project_version_major}.${project_version_minor}.${project_version_path})
 project(${project_name} VERSION ${project_version} LANGUAGES CXX)
 
-add_definitions(-DXBUILD_TIME="2024.10.18")
+add_definitions(-DXBUILD_TIME="2024.11.06")
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -151,9 +151,6 @@ set(src_files
     ui/tray/tray.h
     ui/tray/tray.cpp
 
-    ui/setting/settingui.h
-    ui/setting/settingui.cpp
-    ui/setting/settingui.ui
     ui/setting/sub_page/sub_general.ui
     ui/setting/sub_page/sub_interface.ui
     ui/setting/sub_page/sub_image_recognition.ui

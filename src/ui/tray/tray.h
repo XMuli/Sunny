@@ -5,7 +5,6 @@
 #include <QObject>
 #include <QPointer>
 #include <QSystemTrayIcon>
-#include "../setting/settingui.h"
 #include "../setting/settingnavui.h"
 #include "../capture/capture.h"
 #include "../../data_analytics/dbanalytics.h"

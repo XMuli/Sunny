@@ -1,6 +1,5 @@
 ﻿#include <QApplication>
 #include "singleapplication.h"
-#include "ui/setting/settingui.h"
 #include "ui/capture/capture.h"
 #include "ui/tray/tray.h"
 #include "communication.h"

@@ -16,6 +16,8 @@
 #include <QSpacerItem>
 #include <QDateTime>
 #include <qtimer.h>
+#include "communication.h"
+#include "configjson.h"
 #include "horspacerline.h"
 #include "verspacerline.h"
 #include "xtoolbutton.h"
@@ -144,8 +146,9 @@ bool ColorLens::bHex() const
 void ColorLens::setBHex(const bool &newBHex)
 {
     m_bHex = newBHex;
-    QString rgbString = QString("(%1, %2, %3)").arg(m_color.red()).arg(m_color.green()).arg(m_color.blue());
+    QString rgbString = QString("(%1,%2,%3)").arg(m_color.red()).arg(m_color.green()).arg(m_color.blue());
     ui->labColorName->setText(m_bHex ? m_color.name() : rgbString);
+    CJ_SET("interface.magnifier.color_value", m_bHex ? "HEX" : "RGB");
 }
 
 const QString ColorLens::colorString() const

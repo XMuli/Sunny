@@ -29,8 +29,8 @@ SwitchButton::SwitchButton(QWidget *parent) : QWidget(parent)
 
     m_textColor = QColor(255, 255, 255);
 
-    m_textOn = "On";
-    m_textOff = "Off";
+    m_textOn = ""; //tr("On");
+    m_textOff = ""; //tr("Off");
 
     m_step = 0;
     m_startX = 0;

@@ -64,7 +64,7 @@ void LicenseUI::displayLicenses()
 
     // qDebug() << "--->m_readmeBlocks:" << m_readmeBlocks.size();
     for (const QString &block : m_readmeBlocks) {
-        qDebug() << "--->block:" << block;
+        // qDebug() << "--->block:" << block;
         QStringList lines = block.split('\n');
 
         if (lines.size() >= 4) {
@@ -104,7 +104,7 @@ void LicenseUI::displayLicenses()
     auto& textBrowser = ui->textBrowser;
     for (auto it = m_licenseBlocks.begin(); it != m_licenseBlocks.end(); ++it) {
          const LicenseBlock &licenseBlock = *it;
-        qDebug() << "--->licenseBlock:" << licenseBlock.repositoryURL << m_licenseBlocks.count();
+        // qDebug() << "--->licenseBlock:" << licenseBlock.repositoryURL << m_licenseBlocks.count();
         // Library Name
 //        textBrowser->append(QString("<font size='+1'><b>%1</b></font>").arg(licenseBlock.libraryName));
 

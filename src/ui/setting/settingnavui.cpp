@@ -163,6 +163,7 @@ void SettingNavUI::initSubGeneralUI()
     ui_sub_general->btnFont->resize(ui_sub_general->cbbLanguage->size());
 
 #if defined(Q_OS_MACOS)
+    lab_autostart->swbt_cbAutostart->hide();
     ui_sub_general->swbt_cbAutostart->hide();
 #endif
     // sub_general.ui
@@ -219,6 +220,10 @@ void SettingNavUI::initSubInterfaceUI()
     w->cb_show_usage_tips->setChecked(CJ_GET("interface.magnifier.show_usage_tips").get<bool>());
 
     // auto_detect_windows
+    #if defined(Q_OS_WIN)
+    #else
+        w->tb_depth->hide();
+    #endif
     QButtonGroup *group = new QButtonGroup(w->gb_auto_detect_win);   // 将按钮添加到按钮组并设置 ID,互斥
     group->addButton(w->rb_classical, 0);
     group->addButton(w->tb_depth, 1);
@@ -271,6 +276,7 @@ void SettingNavUI::initSubOutputUI()
     const auto& auto_save_path_real= formatToFileName(auto_save_path);
     w->lab_auto_save_path_preview->setText(auto_save_path_real);
     w->lab_auto_save_path_preview->setToolTip(auto_save_path_real);
+    onAutoSaveSetDiasble(auto_save_disable);
 
     connect(w->sb_image_quality, QOverload<int>::of(&QSpinBox::valueChanged), this, &SettingNavUI::onImageQualityValueChanged);
     connect(w->le_manual_save_file_name, &QLineEdit::textChanged, this, &SettingNavUI::onLineEditManualSaveFileName);

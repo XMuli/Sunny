@@ -177,7 +177,7 @@ void Capture::onMouseDoubleClickEvent(QMouseEvent *e)
 
 void Capture::onKeyReleaseEvent(QKeyEvent *e)
 {
-    qInfo() << "------onKeyReleaseEvent()";
+    // qInfo() << "------Capture::onKeyReleaseEvent()" << e->key();
 
     int keyEnumValue = e->key();
     QMetaEnum keyEnum = QMetaEnum::fromType<Qt::Key>();
@@ -693,23 +693,23 @@ void Capture::adjustPickedRect(QKeyEvent *e)
     //     turn = !turn;
     // }
 
-    // const bool& showMagnifyingGlass = m_actType == ActionType::AT_picking_detection_windows_rect || m_actType == ActionType::AT_picking_custom_rect;
-    // if (showMagnifyingGlass) {
-    //     QPoint currentPos = QCursor::pos();
-    //     const int moveAmount = 1; // 设置移动像素数
-    //     if (left) QCursor::setPos(currentPos.x() - moveAmount, currentPos.y());
-    //     if (top) QCursor::setPos(currentPos.x(), currentPos.y() - moveAmount);
-    //     if (right) QCursor::setPos(currentPos.x() + moveAmount, currentPos.y());
-    //     if (down) QCursor::setPos(currentPos.x(), currentPos.y() + moveAmount);
+    const bool& showColorLens = m_actType == ActionType::AT_picking_detection_windows_rect || m_actType == ActionType::AT_picking_custom_rect;
+    if (showColorLens) {
+        QPoint currentPos = QCursor::pos();
+        const int moveAmount = 1; // 设置移动像素数
+        if (left) QCursor::setPos(currentPos.x() - moveAmount, currentPos.y());
+        if (top) QCursor::setPos(currentPos.x(), currentPos.y() - moveAmount);
+        if (right) QCursor::setPos(currentPos.x() + moveAmount, currentPos.y());
+        if (down) QCursor::setPos(currentPos.x(), currentPos.y() + moveAmount);
 
-    //     if (e->key() == Qt::Key_C) {
-    //         qGuiApp->clipboard()->setText(m_magnifyingGlass->colorString());
-    //         close();
-    //     } else if (e->key() == Qt::Key_Shift) {
-    //         m_magnifyingGlass->setBHex(!m_magnifyingGlass->bHex());
-    //     }
-    //     bUpdate = true;
-    // }
+        if (e->key() == Qt::Key_C) {
+            qGuiApp->clipboard()->setText(m_colorLens->colorString());
+            close();
+        } else if (e->key() == Qt::Key_Shift) {
+            m_colorLens->setBHex(!m_colorLens->bHex());
+        }
+        bUpdate = true;
+    }
 
     if (bUpdate) {
         // setGrayCoverPixmap();
@@ -717,7 +717,7 @@ void Capture::adjustPickedRect(QKeyEvent *e)
         // showPickedRectTips();
         // update();
 
-        // if (showMagnifyingGlass) return;
+        if (showColorLens) return;
     }
 
     if (m_actType == ActionType::AT_drawing_shap_without_text || m_actType == ActionType::AT_drawing_only_text) return;
@@ -853,7 +853,8 @@ void Capture::resizeEvent(QResizeEvent *e)
 
 void Capture::keyReleaseEvent(QKeyEvent *e)
 {
-    // qInfo() << "------keyReleaseEvent()" << e->key();
+    if (m_bFistUse) return;
+    // qInfo() << "------Capture::keyReleaseEvent()" << e->key() << "!m_bFistUse:" << !m_bFistUse;
     if (e->key() == Qt::Key_Escape) {
         close();
     } else if (e->key() == Qt::Key_Tab) { // 阻止 Tab 键的默认焦点切换行为
@@ -866,6 +867,7 @@ void Capture::keyReleaseEvent(QKeyEvent *e)
         return;
     }
 
+    adjustPickedRect(e);
     QWidget::keyReleaseEvent(e);
 }
 
@@ -1264,6 +1266,8 @@ void Capture::hideBorderItem()
     if (m_garyItem) m_garyItem->hide();
     if (m_borderItem) m_borderItem->hide();
     if (m_colorLens) m_colorLens->hide();
+    if (m_bar) m_bar->hide(); // fix:#54
+
     m_view->update();
     QApplication::processEvents(); // 处理所有挂起的事件, 会处理所有挂起的事件，包括 hide() 和 update() 的效果
 }

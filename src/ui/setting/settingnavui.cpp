@@ -29,6 +29,8 @@
 #include "licenseui.h"
 #include "communication.h"
 #include "configjson.h"
+// #include "aboutinfo.h"
+#include "systeminfo.h"
 #include "../capture/helper/paintbarhelper.h"
 #include "../../process/ocr/online_ocr/helper/helper.h"
 
@@ -77,25 +79,25 @@ void SettingNavUI::initUI()
     // 单独的 .ui 添加到 TabWidget 子对象中
     ui_sub_general->setupUi(ui->generalDlg);
     ui_sub_interface->setupUi(ui->interfaceDlg);
-        ui_sub_extract_text->setupUi(ui->extractTextDlg);
-        ui_sub_image_translate->setupUi(ui->imgTransDlg);
+    ui_sub_extract_text->setupUi(ui->extractTextDlg);
+    ui_sub_image_translate->setupUi(ui->imgTransDlg);
     ui_sub_output->setupUi(ui->outputDlg);
     ui_sub_shortcut->setupUi(ui->shortcutDlg);
-        ui_sub_update->setupUi(ui->updateDlg);
-        ui_sub_about->setupUi(ui->aboutDlg);
+    ui_sub_update->setupUi(ui->updateDlg);
+    ui_sub_about->setupUi(ui->aboutDlg);
 
     auto& tree = ui->treeWidget;
     auto& stacked = ui->stackedWidget;
     QTreeWidgetItem* itemGeneral = new QTreeWidgetItem(tree, QStringList(tr("General")));
     QTreeWidgetItem* itemInterface = new QTreeWidgetItem(tree, QStringList(tr("Interface")));
-    QTreeWidgetItem* itemOCR = new QTreeWidgetItem(tree, QStringList(tr("OCR")));
-        QTreeWidgetItem* itemExtractText = new QTreeWidgetItem(itemOCR, QStringList(tr("Extract text")));
-        QTreeWidgetItem* itemImageTrans = new QTreeWidgetItem(itemOCR, QStringList(tr("Image translation")));
+    // QTreeWidgetItem* itemOCR = new QTreeWidgetItem(tree, QStringList(tr("OCR")));
+    QTreeWidgetItem* itemExtractText = new QTreeWidgetItem(tree, QStringList(tr("Extract text")));
+    QTreeWidgetItem* itemImageTrans = new QTreeWidgetItem(tree, QStringList(tr("Image translation")));
     QTreeWidgetItem* itemOutput = new QTreeWidgetItem(tree, QStringList(tr("Output")));
     QTreeWidgetItem* itemShortcuts = new QTreeWidgetItem(tree, QStringList(tr("Shortcuts")));
-    QTreeWidgetItem* itemInfo = new QTreeWidgetItem(tree, QStringList(tr("Info")));
-        QTreeWidgetItem* itemUpdates = new QTreeWidgetItem(itemInfo, QStringList(tr("Updates")));
-        QTreeWidgetItem* itemAbout = new QTreeWidgetItem(itemInfo, QStringList(tr("About")));
+    // QTreeWidgetItem* itemInfo = new QTreeWidgetItem(tree, QStringList(tr("Info")));
+    QTreeWidgetItem* itemUpdates = new QTreeWidgetItem(tree, QStringList(tr("Updates")));
+    QTreeWidgetItem* itemAbout = new QTreeWidgetItem(tree, QStringList(tr("About")));
 
     tree->expandAll();
 
@@ -378,40 +380,40 @@ void SettingNavUI::initSubUpdateUI()
 
 void SettingNavUI::initSubAboutUI()
 {
-    QString htmlContent = R"(
-    <b>Support</b>
-    <hr>
-    <table>
-        <tr>
-            <td>Home Page</td>
-            <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://sunny.xmuli.tech/' style='color: #57a73f;'>https://sunny.xmuli.tech</a></td>
-        </tr>
-        <tr>
-            <td>Feedback</td>
-            <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://github.com/XMuli/SunnyPages/issues' style='color: #57a73f;'>github-issues</a></td>
-        </tr>
-    </table>
-    <br><hr>
-    <b>Translators +</b>
-    <table>
-        <tr>
-            <td>Portuguese-Brazilian</td>
-            <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://github.com/thiagodalsoto' style='color: #57a73f;'>Thiago Dalsoto</a></td>
-        </tr>
-        <tr>
-            <td>German</td>
-            <td>&nbsp;-&nbsp;</td>
-            <td><a href='https://github.com/tomsphotoart' style='color: #57a73f;'>Toms Photoart</a></td>
-        </tr>
-        <!-- Add more translators as needed -->
-    </table>
-    <br><hr>
-    <b>UI</b>
-    <p>0xHugoC</p>
-)";
+//     QString htmlContent = R"(
+//     <b>Support</b>
+//     <hr>
+//     <table>
+//         <tr>
+//             <td>Home Page</td>
+//             <td>&nbsp;-&nbsp;</td>
+//             <td><a href='https://sunny.xmuli.tech/' style='color: #57a73f;'>https://sunny.xmuli.tech</a></td>
+//         </tr>
+//         <tr>
+//             <td>Feedback</td>
+//             <td>&nbsp;-&nbsp;</td>
+//             <td><a href='https://github.com/XMuli/SunnyPages/issues' style='color: #57a73f;'>github-issues</a></td>
+//         </tr>
+//     </table>
+//     <br><hr>
+//     <b>Translators +</b>
+//     <table>
+//         <tr>
+//             <td>Portuguese-Brazilian</td>
+//             <td>&nbsp;-&nbsp;</td>
+//             <td><a href='https://github.com/thiagodalsoto' style='color: #57a73f;'>Thiago Dalsoto</a></td>
+//         </tr>
+//         <tr>
+//             <td>German</td>
+//             <td>&nbsp;-&nbsp;</td>
+//             <td><a href='https://github.com/tomsphotoart' style='color: #57a73f;'>Toms Photoart</a></td>
+//         </tr>
+//         <!-- Add more translators as needed -->
+//     </table>
+//     <br><hr>
+//     <b>UI</b>
+//     <p>0xHugoC</p>
+// )";
 
     // QTextEdit *textBrowser = ui_sub_about->textBrowser;
     // textBrowser->insertHtml(htmlContent);
@@ -587,9 +589,34 @@ void SettingNavUI::onLanguageChanged(const QString &arg1)
 
     ui_sub_general->btnFont->setText(CJ_GET_QSTR("general.font")); // fix: 切换语言后会被刷新掉
     ui_sub_about->labProject->setText(QString("%1").arg(QString(XPROJECT_NAME).toUpper()));
-    ui_sub_about->labBit->setText(tr("%1-bit").arg(XARCH_BIT));
-    ui_sub_about->labVersion->setText(tr("%1").arg(XPROJECT_VERSION)); //  (%2) - %3 %4 .arg(XBUILD_TIME).arg(XCOMPILER).arg(XCOMPILER_ID));
-    ui_sub_about->lab_buildtime->setText(tr("%1").arg(XBUILD_TIME));
+    ui_sub_about->labBit->setText(XARCH_BIT);
+    ui_sub_about->lab_version->setText(QString("%1 (%2)").arg(XPROJECT_VERSION).arg(XBUILD_TIME));
+    ui_sub_about->lab_qt_version->setText(QT_VERSION_STR);
+
+
+
+    QString szEdition;
+    QString szVersion;
+#if defined(Q_OS_WIN)
+    QString edition = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "ProductName");     // Edition: "Windows 10 Pro"
+    QString version = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "DisplayVersion");  // Version: "22H2"
+    QString currentBuild = SYSINFO.getRegistryValue("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuild");
+
+    szEdition = edition;
+    szVersion = version + " " + currentBuild;
+#else
+    szEdition = QSysInfo::prettyProductName();
+    szVersion = QSysInfo::kernelVersion();
+#endif
+
+    ui_sub_about->lab_os_edition->setText(szEdition);
+    ui_sub_about->lab_os_version->setText(szVersion);
+    ui_sub_about->lab_compiler->setText(QString(XCOMPILER).toLower());
+    ui_sub_about->lab_compiler_id->setText(QString(XCOMPILER_ID).toLower());
+    ui_sub_about->lab_processors->setText(SYSINFO.getCPUInfo());
+    ui_sub_about->lab_memory->setText(SYSINFO.getMemoryInfo());
+
+
     // updateI18nAllQCombobox();
     setWindowTitle(tr("%1 Setting").arg(XPROJECT_NAME));
 

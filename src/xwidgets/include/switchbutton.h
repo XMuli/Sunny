@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2023-2024 XMuli
 // SPDX-GitHub: https://github.com/XMuli/Sunny
 // SPDX-Author: XMuli <xmulitech@gmail.com>
+// see: https://github.com/xiezhongyuan/switchButton
+    // fix: https://github.com/xiezhongyuan/switchButton/pull/2
 
 #ifndef SWITCHBUTTON_H
 #define SWITCHBUTTON_H

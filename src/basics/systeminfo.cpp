@@ -371,7 +371,7 @@ QString SystemInfo::getCPUInfo()
             return cpuInfo;
         }
 
-        cpuInfo += QString(" (") + QString::number(vtProp.uiVal) + QString(" Cores, ");
+        cpuInfo += QString(" (") + QString::number(vtProp.uiVal) + QString(" / ");
 
         hr = pclsObj->Get(L"NumberOfLogicalProcessors", 0, &vtProp, 0, 0);
         if (FAILED(hr)) {
@@ -383,7 +383,7 @@ QString SystemInfo::getCPUInfo()
             return cpuInfo;
         }
 
-        cpuInfo += QString::number(vtProp.uiVal) + QString(" Threads)");
+        cpuInfo += QString::number(vtProp.uiVal) + QString(")");
         VariantClear(&vtProp);
 
         pclsObj->Release();

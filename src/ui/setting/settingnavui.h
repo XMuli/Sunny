@@ -1,9 +1,10 @@
-#ifndef SETTINGNAVUI_H
+﻿#ifndef SETTINGNAVUI_H
 #define SETTINGNAVUI_H
 
 #include <QWidget>
 #include <QBoxLayout>
 #include <QLabel>
+#include <QTreeWidgetItem>
 #include "communication.h"
 
 namespace Ui {
@@ -135,7 +136,14 @@ private:
     Ui::SubUpdate*            ui_sub_update;
     Ui::SubAbout*             ui_sub_about;
 
-
+    QTreeWidgetItem* m_itemGeneral;
+    QTreeWidgetItem* m_itemInterface;
+    QTreeWidgetItem* m_itemExtractText;
+    QTreeWidgetItem* m_itemImageTrans;
+    QTreeWidgetItem* m_itemOutput;
+    QTreeWidgetItem* m_itemShortcuts;
+    QTreeWidgetItem* m_itemUpdates;
+    QTreeWidgetItem* m_itemAbout;
 };
 
 #endif // SETTINGNAVUI_H

@@ -1,7 +1,5 @@
-#include "settingnavui.h"
+﻿#include "settingnavui.h"
 #include "ui/setting/ui_settingnavui.h"
-#include "ui/setting/ui_SettingNavUI.h"
-#include "ui_SettingNavUI.h"
 #include "./sub_page/ui_sub_general.h"
 #include "./sub_page/ui_sub_image_recognition.h"
 #include "./sub_page/ui_sub_interface.h"
@@ -88,28 +86,27 @@ void SettingNavUI::initUI()
 
     auto& tree = ui->treeWidget;
     auto& stacked = ui->stackedWidget;
-    QTreeWidgetItem* itemGeneral = new QTreeWidgetItem(tree, QStringList(tr("General")));
-    QTreeWidgetItem* itemInterface = new QTreeWidgetItem(tree, QStringList(tr("Interface")));
-    // QTreeWidgetItem* itemOCR = new QTreeWidgetItem(tree, QStringList(tr("OCR")));
-    QTreeWidgetItem* itemExtractText = new QTreeWidgetItem(tree, QStringList(tr("Extract text")));
-    QTreeWidgetItem* itemImageTrans = new QTreeWidgetItem(tree, QStringList(tr("Image translation")));
-    QTreeWidgetItem* itemOutput = new QTreeWidgetItem(tree, QStringList(tr("Output")));
-    QTreeWidgetItem* itemShortcuts = new QTreeWidgetItem(tree, QStringList(tr("Shortcuts")));
-    // QTreeWidgetItem* itemInfo = new QTreeWidgetItem(tree, QStringList(tr("Info")));
-    QTreeWidgetItem* itemUpdates = new QTreeWidgetItem(tree, QStringList(tr("Updates")));
-    QTreeWidgetItem* itemAbout = new QTreeWidgetItem(tree, QStringList(tr("About")));
+
+    m_itemGeneral = new QTreeWidgetItem(tree);
+    m_itemInterface = new QTreeWidgetItem(tree);
+    m_itemExtractText = new QTreeWidgetItem(tree);
+    m_itemImageTrans = new QTreeWidgetItem(tree);
+    m_itemOutput = new QTreeWidgetItem(tree);
+    m_itemShortcuts = new QTreeWidgetItem(tree);
+    m_itemUpdates = new QTreeWidgetItem(tree);
+    m_itemAbout = new QTreeWidgetItem(tree);
 
     tree->expandAll();
 
     QMap<QTreeWidgetItem*, int> itemToPageMap;
-    itemToPageMap[itemGeneral] = stacked->indexOf(ui->generalDlg);
-    itemToPageMap[itemInterface] = stacked->indexOf(ui->interfaceDlg);
-        itemToPageMap[itemExtractText] = stacked->indexOf(ui->extractTextDlg);
-        itemToPageMap[itemImageTrans] = stacked->indexOf(ui->imgTransDlg);
-    itemToPageMap[itemOutput] = stacked->indexOf(ui->outputDlg);
-    itemToPageMap[itemShortcuts] = stacked->indexOf(ui->shortcutDlg);
-    itemToPageMap[itemUpdates] = stacked->indexOf(ui->updateDlg);
-    itemToPageMap[itemAbout] = stacked->indexOf(ui->aboutDlg);
+    itemToPageMap[m_itemGeneral] = stacked->indexOf(ui->generalDlg);
+    itemToPageMap[m_itemInterface] = stacked->indexOf(ui->interfaceDlg);
+    itemToPageMap[m_itemExtractText] = stacked->indexOf(ui->extractTextDlg);
+    itemToPageMap[m_itemImageTrans] = stacked->indexOf(ui->imgTransDlg);
+    itemToPageMap[m_itemOutput] = stacked->indexOf(ui->outputDlg);
+    itemToPageMap[m_itemShortcuts] = stacked->indexOf(ui->shortcutDlg);
+    itemToPageMap[m_itemUpdates] = stacked->indexOf(ui->updateDlg);
+    itemToPageMap[m_itemAbout] = stacked->indexOf(ui->aboutDlg);
 
     // // 遍历并打印 QMap 的内容
     // for (auto it = itemToPageMap.begin(); it != itemToPageMap.end(); ++it) {
@@ -147,7 +144,9 @@ void SettingNavUI::initUI()
     // ui->tabWidget->tabBar()->setTabVisible(2, false);  // 仅隐藏标签页
     ui_sub_shortcut->resetDlg->hide();
 
-    connect(&COMM, &Communication::sigLanguageChange, this, [this]() { ui->retranslateUi(this);});
+    connect(&COMM, &Communication::sigLanguageChange, this, [this]() {
+        ui->retranslateUi(this);
+    });
 
     adjustSize();
 }
@@ -367,7 +366,7 @@ void SettingNavUI::initSubUpdateUI()
         "    border-radius: 4px;"
         "}"
         );
-    ui_sub_update->downProgessDlg->hide();
+    ui_sub_update->progressBar->hide();
     ui_sub_update->btnTest->hide();
 
     // sub_update.ui
@@ -599,8 +598,6 @@ void SettingNavUI::onLanguageChanged(const QString &arg1)
     ui_sub_about->lab_version->setText(QString("%1 (%2)").arg(XPROJECT_VERSION).arg(XBUILD_TIME));
     ui_sub_about->lab_qt_version->setText(QT_VERSION_STR);
 
-
-
     QString szEdition;
     QString szVersion;
 #if defined(Q_OS_WIN)
@@ -625,6 +622,15 @@ void SettingNavUI::onLanguageChanged(const QString &arg1)
 
     // updateI18nAllQCombobox();
     setWindowTitle(tr("%1 Setting").arg(XPROJECT_NAME));
+
+    m_itemGeneral->setText(0, tr("General"));
+    m_itemInterface->setText(0, tr("Interface"));
+    m_itemExtractText->setText(0, tr("Extract text"));
+    m_itemImageTrans->setText(0, tr("Image translation"));
+    m_itemOutput->setText(0, tr("Output"));
+    m_itemShortcuts->setText(0, tr("Shortcuts"));
+    m_itemUpdates->setText(0, tr("Updates"));
+    m_itemAbout->setText(0, tr("About"));
 
     CJ_SET("general.language", arg1.toStdString());
 }

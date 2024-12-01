@@ -29,44 +29,38 @@
       <property name="bottomMargin">
        <number>0</number>
       </property>
-      <item row="5" column="1">
-       <widget class="ShortcutLineEdit" name="hte_extract_text_capture"/>
-      </item>
-      <item row="2" column="1" rowspan="2">
-       <widget class="ShortcutLineEdit" name="hte_scroll_capture"/>
-      </item>
-      <item row="0" column="2">
-       <widget class="QLabel" name="lab_cpature">
-        <property name="text">
-         <string notr="true"/>
-        </property>
-        <property name="pixmap">
-         <pixmap resource="../../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
-        </property>
-        <property name="scaledContents">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="5" column="2">
-       <widget class="QLabel" name="lab_extract_text_capture">
-        <property name="text">
-         <string notr="true"/>
-        </property>
-        <property name="pixmap">
-         <pixmap resource="../../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
-        </property>
-       </widget>
-      </item>
-      <item row="6" column="1">
-       <widget class="ShortcutLineEdit" name="hte_open_extract_text"/>
-      </item>
       <item row="0" column="0">
        <widget class="QLabel" name="label">
         <property name="text">
          <string>Cpature:</string>
         </property>
        </widget>
+      </item>
+      <item row="3" column="2">
+       <widget class="QLabel" name="lab_scroll_capture">
+        <property name="text">
+         <string notr="true"/>
+        </property>
+        <property name="pixmap">
+         <pixmap resource="../../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="label_2">
+        <property name="text">
+         <string>Delay capture:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="1">
+       <widget class="ShortcutLineEdit" name="hte_open_extract_text"/>
+      </item>
+      <item row="1" column="1">
+       <widget class="ShortcutLineEdit" name="hte_delay_capture"/>
+      </item>
+      <item row="5" column="1">
+       <widget class="ShortcutLineEdit" name="hte_extract_text_capture"/>
       </item>
       <item row="6" column="2">
        <widget class="QLabel" name="lab_open_extract_text">
@@ -81,6 +75,12 @@
         </property>
        </widget>
       </item>
+      <item row="2" column="1" rowspan="2">
+       <widget class="ShortcutLineEdit" name="hte_scroll_capture"/>
+      </item>
+      <item row="0" column="1">
+       <widget class="ShortcutLineEdit" name="hte_cpature"/>
+      </item>
       <item row="1" column="2">
        <widget class="QLabel" name="lab_delay_capture">
         <property name="text">
@@ -94,43 +94,20 @@
         </property>
        </widget>
       </item>
-      <item row="4" column="0">
-       <widget class="QLabel" name="label_6">
+      <item row="5" column="0">
+       <widget class="QLabel" name="label_3">
         <property name="text">
-         <string>Image translation:</string>
+         <string>Extract text:</string>
         </property>
        </widget>
-      </item>
-      <item row="1" column="0">
-       <widget class="QLabel" name="label_2">
-        <property name="text">
-         <string>Delay capture:</string>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="2">
-       <widget class="QLabel" name="lab_scroll_capture">
-        <property name="text">
-         <string notr="true"/>
-        </property>
-        <property name="pixmap">
-         <pixmap resource="../../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="1">
-       <widget class="ShortcutLineEdit" name="hte_cpature"/>
       </item>
       <item row="4" column="1">
        <widget class="ShortcutLineEdit" name="hte_image_i18n_capture"/>
       </item>
-      <item row="1" column="1">
-       <widget class="ShortcutLineEdit" name="hte_delay_capture"/>
-      </item>
-      <item row="6" column="0">
-       <widget class="QLabel" name="label_5">
+      <item row="4" column="0">
+       <widget class="QLabel" name="label_6">
         <property name="text">
-         <string>Open ocr window:</string>
+         <string>Image translation:</string>
         </property>
        </widget>
       </item>
@@ -144,6 +121,26 @@
         </property>
        </widget>
       </item>
+      <item row="6" column="0">
+       <widget class="QLabel" name="label_5">
+        <property name="text">
+         <string>Open ocr window:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <widget class="QLabel" name="lab_cpature">
+        <property name="text">
+         <string notr="true"/>
+        </property>
+        <property name="pixmap">
+         <pixmap resource="../../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
+        </property>
+        <property name="scaledContents">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
       <item row="3" column="0">
        <widget class="QLabel" name="label_4">
         <property name="text">
@@ -151,25 +148,15 @@
         </property>
        </widget>
       </item>
-      <item row="5" column="0">
-       <widget class="QLabel" name="label_3">
+      <item row="5" column="2">
+       <widget class="QLabel" name="lab_extract_text_capture">
         <property name="text">
-         <string>Extract text:</string>
+         <string notr="true"/>
+        </property>
+        <property name="pixmap">
+         <pixmap resource="../../../resources/resources.qrc">:/images/setting/shortcut_widget/correct.svg</pixmap>
         </property>
        </widget>
-      </item>
-      <item row="0" column="3">
-       <spacer name="horizontalSpacer_2">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
       </item>
      </layout>
     </widget>
@@ -177,10 +164,10 @@
    <item>
     <spacer name="verticalSpacer">
      <property name="orientation">
-      <enum>Qt::Orientation::Vertical</enum>
+      <enum>Qt::Vertical</enum>
      </property>
      <property name="sizeType">
-      <enum>QSizePolicy::Policy::Expanding</enum>
+      <enum>QSizePolicy::Expanding</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
@@ -215,7 +202,7 @@
       <item>
        <spacer name="horizontalSpacer">
         <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
+         <enum>Qt::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>

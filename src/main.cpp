@@ -31,9 +31,9 @@ int main(int argc, char* argv[])
     SingleApplication a(argc, argv);
     a.setQuitOnLastWindowClosed(false); // fix: 默认情况下，当关闭最后一个窗口时，Qt 应用程序会自动退出
 
-#ifdef _MSC_VER
-    SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)ApplicationCrashHandler); //注冊异常捕获函数
-#endif
+// #ifdef _MSC_VER
+    // SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)ApplicationCrashHandler); //注冊异常捕获函数
+// #endif
 
 // #ifdef QT_DEBUG
 #if 0
@@ -58,7 +58,7 @@ int main(int argc, char* argv[])
     CJ.initOutputDefaulValue(); // 完整的 m_j = 读取 .josn + 填充为空 path 的一些路len径
 
     COMM.loadTranslation("");
-    COMM.trialVersion();
+    // COMM.trialVersion();
     TRAY;
     // TRAY.onSetting();
 

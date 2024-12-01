@@ -12,14 +12,14 @@ set(project_version_path 0)
 set(project_version ${project_version_major}.${project_version_minor}.${project_version_path})
 project(${project_name} VERSION ${project_version} LANGUAGES CXX)
 
-add_definitions(-DXBUILD_TIME="2024.11.26")
+add_definitions(-DXBUILD_TIME="2024.12.01")
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_compile_definitions(NO_SEND_USER_DATA)             # 便于调试，打印更多的信息，包含文件名，行数函数名 等信息到日志里面
+# add_compile_definitions(NO_SEND_USER_DATA)             # 便于调试，打印更多的信息，包含文件名，行数函数名 等信息到日志里面
 
 
 set(qt_moduls Widgets Xml Svg Network)    # Network Multimedia WebSockets Xml Svg Network Charts 是区分大小写
@@ -163,6 +163,9 @@ set(src_files
     ui/setting/sub_page/sub_about.ui
     ui/setting/sub_recognition/sub_extract_text.ui
     ui/setting/sub_recognition/sub_image_translate.ui
+    ui/setting/settingnavui.h
+    ui/setting/settingnavui.cpp
+    ui/setting/settingnavui.ui
 
     resources/resources.qrc
     resources/logo/resources.rc        # Exe 在大图模式和窗口标题栏都指定 logo 图片
@@ -268,8 +271,7 @@ link_directories(${trage_runtime_output_dir})                                   
 #***************************************************************************************************************************
 
 
-add_executable(${project_name} ${src_files} ${tripartite_files} ${xwidgets_files} ${basics_files}
-    ui/setting/settingnavui.h ui/setting/settingnavui.cpp ui/setting/settingnavui.ui)
+add_executable(${project_name} ${src_files} ${tripartite_files} ${xwidgets_files} ${basics_files})
 
 
 # 依据不同 build type, 生成实际 link 的 real dll 名

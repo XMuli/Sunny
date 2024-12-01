@@ -5,47 +5,47 @@
     <name>AboutInfo</name>
     <message>
         <source>System Info</source>
-        <translation type="unfinished"></translation>
+        <translation>系统信息</translation>
     </message>
     <message>
         <source>CPU</source>
-        <translation type="unfinished"></translation>
+        <translation>CPU</translation>
     </message>
     <message>
         <source>Qt Version</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt 版本</translation>
     </message>
     <message>
         <source>Edition</source>
-        <translation type="unfinished"></translation>
+        <translation>发行版</translation>
     </message>
     <message>
         <source>Build Time</source>
-        <translation type="unfinished"></translation>
+        <translation>构建时间</translation>
     </message>
     <message>
         <source>Version</source>
-        <translation type="unfinished"></translation>
+        <translation>版本</translation>
     </message>
     <message>
         <source>Memory</source>
-        <translation type="unfinished"></translation>
+        <translation>内存</translation>
     </message>
     <message>
         <source>Build Kits</source>
-        <translation type="unfinished"></translation>
+        <translation>构建套件</translation>
     </message>
     <message>
         <source>Project</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">复制</translation>
+        <translation>复制</translation>
     </message>
     <message>
         <source> Detailed</source>
-        <translation type="unfinished"></translation>
+        <translation> 详细</translation>
     </message>
 </context>
 <context>
@@ -804,83 +804,83 @@ Reason Phrase: </source>
     <name>SettingNavUI</name>
     <message>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished">常规</translation>
+        <translation>常规</translation>
     </message>
     <message>
         <source>Interface</source>
-        <translation type="unfinished">界面</translation>
+        <translation>界面</translation>
     </message>
     <message>
         <source>Extract text</source>
-        <translation type="unfinished">提取文本</translation>
+        <translation>提取文本</translation>
     </message>
     <message>
         <source>Image translation</source>
-        <translation type="unfinished">图片翻译</translation>
+        <translation>图片翻译</translation>
     </message>
     <message>
         <source>Output</source>
-        <translation type="unfinished">输出</translation>
+        <translation>输出</translation>
     </message>
     <message>
         <source>Shortcuts</source>
-        <translation type="unfinished">快捷键</translation>
+        <translation>快捷键</translation>
     </message>
     <message>
         <source>Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <source>About</source>
-        <translation type="unfinished">关于</translation>
+        <translation>关于</translation>
     </message>
     <message>
         <source>auto</source>
-        <translation type="unfinished">自动</translation>
+        <translation>自动</translation>
     </message>
     <message>
         <source>colours</source>
-        <translation type="unfinished">彩色</translation>
+        <translation>彩色</translation>
     </message>
     <message>
         <source>balck</source>
-        <translation type="unfinished">黑色</translation>
+        <translation>黑色</translation>
     </message>
     <message>
         <source>white</source>
-        <translation type="unfinished">白色</translation>
+        <translation>白色</translation>
     </message>
     <message>
         <source>No Proxy</source>
-        <translation type="unfinished">不使用代理</translation>
+        <translation>不使用代理</translation>
     </message>
     <message>
         <source>System Proxy</source>
-        <translation type="unfinished">系统代理</translation>
+        <translation>系统代理</translation>
     </message>
     <message>
         <source>%1 Setting</source>
-        <translation type="unfinished">%1 设置</translation>
+        <translation>%1 设置</translation>
     </message>
     <message>
         <source>Select Font</source>
-        <translation type="unfinished">选择字体</translation>
+        <translation>选择字体</translation>
     </message>
     <message>
         <source> Account</source>
-        <translation type="unfinished"> 账号</translation>
+        <translation> 账号</translation>
     </message>
     <message>
         <source>Select Quick Save Directory</source>
-        <translation type="unfinished">选择快速保存目录</translation>
+        <translation>选择快速保存目录</translation>
     </message>
     <message>
         <source>Select Auto Save Directory</source>
-        <translation type="unfinished">选择自动保存目录</translation>
+        <translation>选择自动保存目录</translation>
     </message>
 </context>
 <context>
@@ -906,59 +906,59 @@ Reason Phrase: </source>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://sunny.xmuli.tech/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#57a73f;&quot;&gt;https://sunny.xmuli.tech/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://sunny.xmuli.tech/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#57a73f;&quot;&gt;https://sunny.xmuli.tech/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Bit:</source>
-        <translation type="unfinished"></translation>
+        <translation>位数:</translation>
     </message>
     <message>
         <source>Qt Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt 版本:</translation>
     </message>
     <message>
         <source>labVersion</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <source>Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>版本:</translation>
     </message>
     <message>
         <source>Software</source>
-        <translation type="unfinished"></translation>
+        <translation>软件</translation>
     </message>
     <message>
         <source>Compiler ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>编译器 ID:</translation>
     </message>
     <message>
         <source>Memory:</source>
-        <translation type="unfinished"></translation>
+        <translation>内存:</translation>
     </message>
     <message>
         <source>OS Edition:</source>
-        <translation type="unfinished"></translation>
+        <translation>系统版本号:</translation>
     </message>
     <message>
         <source>OS Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>系统发行版:</translation>
     </message>
     <message>
         <source>Processors:</source>
-        <translation type="unfinished"></translation>
+        <translation>处理器:</translation>
     </message>
     <message>
         <source>64 GB</source>
-        <translation type="unfinished"></translation>
+        <translation>64 GB</translation>
     </message>
     <message>
         <source>Compiler:</source>
-        <translation type="unfinished"></translation>
+        <translation>编译器:</translation>
     </message>
     <message>
         <source>Hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>硬件</translation>
     </message>
 </context>
 <context>

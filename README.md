@@ -32,6 +32,7 @@ cpack -G DEB
 
 $ sudo apt install ./Sunny-1.5.0.deb    # 安装
 $ sudo apt remove sunny                 # 卸载
+$ sudo rm -rf ~/.config/Sunny/*
 
 # 注意大小写等
 dpkg -I ./Sunny-1.5.0.deb            # 查看软件包的信息

@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TopBar</class>
+ <widget class="QWidget" name="TopBar">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>954</width>
+    <height>34</height>
+   </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QHBoxLayout" name="horizontalLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="XToolButton" name="tbRect">
+     <property name="toolTip">
+      <string>Rectangle (Ctrl+1)</string>
+     </property>
+     <property name="text">
+      <string notr="true">rectangle.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/rectangle.svg</normaloff>:/images/top_bar/rectangle.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbEllipse">
+     <property name="toolTip">
+      <string>Ellipse (Ctrl+2)</string>
+     </property>
+     <property name="text">
+      <string notr="true">ellipse.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/ellipse.svg</normaloff>:/images/top_bar/ellipse.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbArrow">
+     <property name="toolTip">
+      <string>Arrow (Ctrl+3)</string>
+     </property>
+     <property name="text">
+      <string notr="true">arrow.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/arrow.svg</normaloff>:/images/top_bar/arrow.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbPencil">
+     <property name="toolTip">
+      <string>Pencil (Ctrl+4) (B)</string>
+     </property>
+     <property name="text">
+      <string notr="true">pencil.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/pencil.svg</normaloff>:/images/top_bar/pencil.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbMarkerPen">
+     <property name="toolTip">
+      <string>Marker pen (Ctrl+5)</string>
+     </property>
+     <property name="text">
+      <string notr="true">marker_pen.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/marker_pen.svg</normaloff>:/images/top_bar/marker_pen.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbBlur">
+     <property name="toolTip">
+      <string>Blur/Mosaic (Ctrl+6)</string>
+     </property>
+     <property name="text">
+      <string notr="true">mosaic.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/mosaic.svg</normaloff>:/images/top_bar/mosaic.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbText">
+     <property name="toolTip">
+      <string>Text (Ctrl+7) (T)</string>
+     </property>
+     <property name="text">
+      <string notr="true">text.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/text.svg</normaloff>:/images/top_bar/text.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbSerial">
+     <property name="toolTip">
+      <string>Serial (Ctrl+8) (S)</string>
+     </property>
+     <property name="text">
+      <string notr="true">serial.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/serial.svg</normaloff>:/images/top_bar/serial.svg</iconset>
+     </property>
+     <property name="checkable">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="VerLineWithSpace" name="widget" native="true"/>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbScrollCapture">
+     <property name="toolTip">
+      <string>Scroll capture</string>
+     </property>
+     <property name="text">
+      <string notr="true">scroll_capture.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/scroll_capture.svg</normaloff>:/images/top_bar/scroll_capture.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbTranslate">
+     <property name="toolTip">
+      <string>Translate</string>
+     </property>
+     <property name="text">
+      <string notr="true">translate.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/translate.svg</normaloff>:/images/top_bar/translate.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbOcr">
+     <property name="toolTip">
+      <string>Extract text</string>
+     </property>
+     <property name="text">
+      <string notr="true">ocr_text.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/ocr_text.svg</normaloff>:/images/top_bar/ocr_text.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="VerLineWithSpace" name="widget_2" native="true"/>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbUndo">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="toolTip">
+      <string>Undo (Ctrl+Z)</string>
+     </property>
+     <property name="text">
+      <string notr="true">undo.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/undo.svg</normaloff>:/images/top_bar/undo.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbRedo">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="toolTip">
+      <string>Redo (Ctrl+Y)</string>
+     </property>
+     <property name="text">
+      <string notr="true">redo.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/redo.svg</normaloff>:/images/top_bar/redo.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="VerLineWithSpace" name="widget_3" native="true"/>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbQuit">
+     <property name="toolTip">
+      <string>Cancel Capture (Esc)</string>
+     </property>
+     <property name="text">
+      <string notr="true">cancel.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/cancel.svg</normaloff>:/images/top_bar/cancel.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbPin">
+     <property name="toolTip">
+      <string>Pin to screen (Ctrl+T)</string>
+     </property>
+     <property name="text">
+      <string notr="true">pin.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/pin.svg</normaloff>:/images/top_bar/pin.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbSave">
+     <property name="toolTip">
+      <string>Save to file (Ctrl+S)</string>
+     </property>
+     <property name="text">
+      <string notr="true">save.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/save.svg</normaloff>:/images/top_bar/save.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="XToolButton" name="tbCopy">
+     <property name="toolTip">
+      <string>Copy to clipboard (Ctrl+C)</string>
+     </property>
+     <property name="text">
+      <string notr="true">copy.svg</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../../resources/resources.qrc">
+       <normaloff>:/images/top_bar/copy.svg</normaloff>:/images/top_bar/copy.svg</iconset>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="horizontalSpacer">
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Policy::Expanding</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>1</width>
+       <height>1</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>XToolButton</class>
+   <extends>QToolButton</extends>
+   <header>xtoolbutton.h</header>
+  </customwidget>
+  <customwidget>
+   <class>VerLineWithSpace</class>
+   <extends>QWidget</extends>
+   <header>verlinewithspace.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources>
+  <include location="../../../resources/resources.qrc"/>
+ </resources>
+ <connections/>
+</ui>

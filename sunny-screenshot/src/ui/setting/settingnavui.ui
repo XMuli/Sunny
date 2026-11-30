@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SettingNavUI</class>
+ <widget class="QWidget" name="SettingNavUI">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>624</width>
+    <height>387</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,1">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QTreeWidget" name="treeWidget">
+     <property name="minimumSize">
+      <size>
+       <width>250</width>
+       <height>0</height>
+      </size>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">/*---------------------------------- QTreeView, QTreeWidget -------------------------------*/
+QTreeView {
+    border: none;
+    show-decoration-selected: 1;
+    font-size: 17px;
+    color: #415058;
+}
+QTreeView::item {
+    outline: none;
+    min-height: 48px;
+    padding-left: 6px;
+}
+QTreeView::item:hover {
+    background: #F7F7F7;
+}
+QTreeView::item:selected {
+    color: #4F8BFB;
+    background: #E6F7FF;
+    border-right: 4px solid #4F8BFB;
+}
+QTreeView::branch:has-siblings:!adjoins-item {
+    /* border-image: url(:/images/tree/vline.png); */
+    border-image: none;
+}
+QTreeView::branch::selected {
+    background: white;
+}
+QTreeView::branch:has-siblings:adjoins-item {
+    /* border-image: url(:/images/tree/branch-more.png); */
+    border-image: none;
+}
+QTreeView::branch:!has-children:!has-siblings:adjoins-item {
+    /* border-image: url(:/images/tree/branch-end.png); */
+    border-image: none;
+}
+QTreeView::branch:has-children:!has-siblings:closed,
+QTreeView::branch:closed:has-children:has-siblings {
+    border-image: none;
+    /* image: url(:/images/tree/branch-closed.svg); */
+    image: none;
+}
+QTreeView::branch:open:has-children:!has-siblings,
+QTreeView::branch:open:has-children:has-siblings  {
+    border-image: none;
+    /* image: url(:/images/tree/branch-open.svg); */
+    image: none;
+}
+QTreeView::indicator {
+    width: 20px;
+    height: 20px;
+}</string>
+     </property>
+     <attribute name="headerVisible">
+      <bool>false</bool>
+     </attribute>
+     <column>
+      <property name="text">
+       <string notr="true">1</string>
+      </property>
+     </column>
+    </widget>
+   </item>
+   <item>
+    <widget class="QStackedWidget" name="stackedWidget">
+     <widget class="QWidget" name="interfaceDlg"/>
+     <widget class="QWidget" name="generalDlg"/>
+     <widget class="QWidget" name="shortcutDlg"/>
+     <widget class="QWidget" name="outputDlg"/>
+     <widget class="QWidget" name="imgTransDlg"/>
+     <widget class="QWidget" name="extractTextDlg"/>
+     <widget class="QWidget" name="aboutDlg"/>
+     <widget class="QWidget" name="updateDlg"/>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
